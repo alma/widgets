@@ -63,7 +63,7 @@ const meta = {
       options: Object.values(Locale),
     },
   },
-  parameters: { controls: { include: ['locale'] } },
+  parameters: { controls: { include: ['locale'] }, fullViewport: true },
   render: (options) => {
     const openButton = document.createElement('button')
     openButton.id = OPEN_BUTTON_ID

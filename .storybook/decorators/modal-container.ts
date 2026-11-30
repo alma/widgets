@@ -7,6 +7,8 @@ import { createIntl } from '@/shared/i18n/create-intl'
 import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
 import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
+import { fullViewportTemplate } from './full-viewport'
+
 // Opens the story's dialog as a modal, as the widget does, so it gets the backdrop and the top layer.
 // Lit sets a ref before it adds the element to the document, and showModal() needs it there.
 const openAsModal = (element?: Element): void => {
@@ -38,11 +40,9 @@ export const withModalContainer: Decorator = (story, { parameters, globals }) =>
           intl: createIntl(globals.locale),
         })
       : story()
-  return html`<dialog
-    id="alma-widget-modal-main-container"
-    class=${styles.modal}
-    ${ref(openAsModal)}
-  >
-    <div class=${styles.frame}>${content}</div>
-  </dialog>`
+  return fullViewportTemplate(
+    html`<dialog id="alma-widget-modal-main-container" class=${styles.modal} ${ref(openAsModal)}>
+      <div class=${styles.frame}>${content}</div>
+    </dialog>`,
+  )
 }
