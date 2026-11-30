@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url'
 
 import { JSDOM } from 'jsdom'
 
+import { stubDialogMethods } from './dialog'
+
 const repoRoot = resolve(__dirname, '../../../..')
 
 const distDir = resolve(repoRoot, 'dist')
@@ -76,6 +78,7 @@ type AnyFunction = (...args: unknown[]) => unknown
  */
 export const loadUmdInNewWindow = (scriptsBefore: string[]) => {
   const { window } = new JSDOM('', { runScripts: 'outside-only' })
+  stubDialogMethods((window as unknown as typeof globalThis).HTMLDialogElement.prototype)
   SHARED_VALUES.forEach((name) => {
     Object.defineProperty(window, name, {
       configurable: true,
