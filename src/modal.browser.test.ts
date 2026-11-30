@@ -1,4 +1,3 @@
-import { html, render } from 'lit'
 import { page, userEvent } from 'vitest/browser'
 
 import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
@@ -148,27 +147,25 @@ describe('the modal portal', () => {
   })
 })
 
-// Headless Chromium says HeadlessChrome, which react-modal's check takes for desktop Safari.
-const CHROME_USER_AGENT =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
-const SAFARI_USER_AGENT =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15'
-
-describe('the focus trap', () => {
+describe('the keyboard focus', () => {
   let host: ModalPortalHost
+  let outside: HTMLButtonElement[]
+  let inside: HTMLButtonElement[]
 
-  const appendButton = (label: string, attributes: Record<string, string> = {}) => {
+  const appendButton = (parent: Element, label: string) => {
     const button = document.createElement('button')
     button.type = 'button'
     button.textContent = label
-    Object.entries(attributes).forEach(([name, value]) => button.setAttribute(name, value))
-    host.modal.content.append(button)
+    parent.append(button)
     return button
   }
 
   beforeEach(() => {
     host = document.createElement('test-modal-portal-host') as ModalPortalHost
+    outside = [appendButton(document.body, 'Before')]
     document.body.append(host)
+    outside.push(appendButton(document.body, 'After'))
+    inside = ['First', 'Middle', 'Last'].map((label) => appendButton(host.modal.content, label))
     host.modal.open()
   })
 
@@ -176,214 +173,34 @@ describe('the focus trap', () => {
     host.modal.close()
   })
 
-  describe('with buttons that are not tabbable after the last real control', () => {
-    let first: HTMLButtonElement
-    let last: HTMLButtonElement
+  const pressedOn = async (press: () => Promise<void>) => {
+    const reached = new Set<Element | null>()
+    for (let step = 0; step < 8; step += 1) {
+      // eslint-disable-next-line no-await-in-loop -- each press depends on the previous focus.
+      await press()
+      reached.add(document.activeElement)
+    }
+    return reached
+  }
 
-    beforeEach(() => {
-      first = appendButton('First')
-      appendButton('Middle')
-      last = appendButton('Last')
-      appendButton('Disabled', { disabled: '' })
-      appendButton('Hidden', { style: 'display: none' })
-      appendButton('Not tabbable', { tabindex: '-1' })
-    })
+  it('should keep Tab inside the dialog', async () => {
+    const reached = await pressedOn(() => userEvent.tab())
 
-    it('should wrap from the last real control to the first one on Tab', async () => {
-      last.focus()
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(first)
-    })
-
-    it('should wrap from the first control to the last real one on Shift+Tab', async () => {
-      first.focus()
-
-      await userEvent.tab({ shift: true })
-
-      expect(document.activeElement).toBe(last)
-    })
+    outside.forEach((button) => expect(reached).not.toContain(button))
+    inside.forEach((button) => expect(reached).toContain(button))
   })
 
-  it('should count the controls inside an open shadow root', async () => {
-    const first = appendButton('First')
-    const shadowHost = document.createElement('div')
-    const shadowButton = document.createElement('button')
-    // eslint-disable-next-line no-restricted-syntax -- react-modal's tabbable.js looks inside open shadow roots.
-    shadowHost.attachShadow({ mode: 'open' }).append(shadowButton)
-    host.modal.content.append(shadowHost)
-    first.focus()
+  it('should keep Shift+Tab inside the dialog', async () => {
+    const reached = await pressedOn(() => userEvent.tab({ shift: true }))
 
-    await userEvent.tab()
-
-    expect(shadowHost.shadowRoot?.activeElement).toBe(shadowButton)
-
-    await userEvent.tab()
-
-    expect(document.activeElement).toBe(first)
+    outside.forEach((button) => expect(reached).not.toContain(button))
+    inside.forEach((button) => expect(reached).toContain(button))
   })
 
-  // Each counted element is alone before the elements that react-modal skips,
-  // so Tab wraps to it only when none of them counts.
-  describe('with an element followed by the elements that react-modal skips', () => {
-    /* eslint-disable lit-a11y/anchor-is-valid -- react-modal skips a link with no href. */
-    const SKIPPED = html` <a>No href</a>
-      <div hidden><button type="button">In a hidden element</button></div>
-      <input style="width: 0; height: 0; padding: 0; border: 0" />
-      <div style="width: 0; height: 0; overflow: hidden">
-        <button type="button">Clipped</button>
-      </div>
-      <span tabindex="0" style="display: contents"></span>
-      <svg style="display: none"><g tabindex="0"></g></svg>`
-    /* eslint-enable lit-a11y/anchor-is-valid */
+  it('should not give the focus to the page behind', () => {
+    outside[0].focus()
 
-    // In desktop Safari, a wrong walk would call focus() on a hidden element, which does nothing.
-    beforeEach(() => {
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(CHROME_USER_AGENT)
-    })
-
-    it.each([
-      ['a link', html`<a href="#top">Link</a>`],
-      [
-        'a button in display contents',
-        html`<div style="display: contents"><button type="button">Button</button></div>`,
-      ],
-      [
-        'a button that overflows a zero-size box',
-        html`<div style="width: 0; height: 0"><button type="button">Button</button></div>`,
-      ],
-      ['an element with a tabindex', html`<span tabindex="0">Span</span>`],
-    ])('should keep the focus on %s on Tab', async (_, counted) => {
-      render(html`${counted}${SKIPPED}`, host.modal.content)
-      const element = host.modal.content.querySelector<HTMLElement>('a[href], button, [tabindex]')
-      element?.focus()
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(element)
-    })
-  })
-
-  it('should let the browser move the focus from a container that a skip link focused', async () => {
-    appendButton('First')
-    const container = document.createElement('div')
-    container.tabIndex = -1
-    container.textContent = 'Schedule'
-    host.modal.content.append(container)
-    const next = appendButton('Next')
-    appendButton('Last')
-    container.focus()
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(CHROME_USER_AGENT)
-
-    await userEvent.tab()
-
-    expect(document.activeElement).toBe(next)
-  })
-
-  describe('with a control that the browser focuses but react-modal skips', () => {
-    let middle: HTMLButtonElement
-    let clipped: HTMLButtonElement
-    let last: HTMLButtonElement
-
-    beforeEach(() => {
-      appendButton('First')
-      middle = appendButton('Middle')
-      const clip = document.createElement('div')
-      clip.style.cssText = 'width: 0; height: 0; overflow: hidden'
-      clipped = document.createElement('button')
-      clip.append(clipped)
-      host.modal.content.append(clip)
-      last = appendButton('Last')
-      middle.focus()
-    })
-
-    it.each([
-      ['in Chrome', CHROME_USER_AGENT, () => clipped],
-      ['in desktop Safari', SAFARI_USER_AGENT, () => last],
-      ['in Safari on an iPad', SAFARI_USER_AGENT.replace('Macintosh', 'iPad'), () => clipped],
-    ])('should move the focus as react-modal does %s', async (_, userAgent, expected) => {
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(expected())
-    })
-
-    it('should walk back past it on Shift+Tab in desktop Safari', async () => {
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(SAFARI_USER_AGENT)
-      last.focus()
-
-      await userEvent.tab({ shift: true })
-
-      expect(document.activeElement).toBe(middle)
-    })
-  })
-
-  it.each([
-    ['Tab', false, 'First'],
-    ['Shift+Tab', true, 'Last'],
-  ])(
-    'should send the focus from a container that a skip link focused on %s in desktop Safari',
-    async (_, shift, expected) => {
-      appendButton('First')
-      const container = document.createElement('div')
-      container.tabIndex = -1
-      host.modal.content.append(container)
-      appendButton('Last')
-      container.focus()
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(SAFARI_USER_AGENT)
-
-      await userEvent.tab({ shift })
-
-      expect(document.activeElement?.textContent).toBe(expected)
-    },
-  )
-
-  it('should read the keyCode when the event has no code', () => {
-    const first = appendButton('First')
-    const last = appendButton('Last')
-    last.focus()
-
-    last.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 9, bubbles: true }))
-
-    expect(document.activeElement).toBe(first)
-  })
-
-  it('should focus the dialog on a backdrop click when no callback closes the modal', async () => {
-    appendButton('First').focus()
-
-    await userEvent.click(host.modal.dialog, { position: BACKDROP_POSITION })
-
-    expect(document.activeElement).toBe(host.modal.dialog)
-  })
-
-  describe('with the focus on the content', () => {
-    it('should focus the first tabbable element on Tab', async () => {
-      const first = appendButton('First')
-      appendButton('Last')
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(first)
-    })
-
-    it('should focus the last tabbable element on Shift+Tab', async () => {
-      appendButton('First')
-      const last = appendButton('Last')
-
-      await userEvent.tab({ shift: true })
-
-      expect(document.activeElement).toBe(last)
-    })
-
-    it('should keep the focus on the content when nothing is tabbable', async () => {
-      appendButton('Disabled', { disabled: '' })
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(host.modal.dialog)
-    })
+    expect(document.activeElement).not.toBe(outside[0])
   })
 })
 

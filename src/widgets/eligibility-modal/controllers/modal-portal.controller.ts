@@ -3,7 +3,6 @@ import noScroll from 'no-scroll'
 
 import { warnOnce } from '@/lib/errors'
 import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
-import { scopeTab } from '@/widgets/eligibility-modal/utils/focus-trap'
 
 export type ModalPortalHost = ReactiveControllerHost & HTMLElement
 
@@ -12,7 +11,6 @@ export type RequestClose = (event: KeyboardEvent | MouseEvent) => void
 const modalsByHost = new WeakMap<Element, ModalPortalController>()
 
 // Also reads the deprecated keyCode, as 4.x does.
-const isTabKey = (event: KeyboardEvent): boolean => event.code === 'Tab' || event.keyCode === 9
 const isEscKey = (event: KeyboardEvent): boolean => event.code === 'Escape' || event.keyCode === 27
 
 // Renders the modal <dialog> in the host, so it follows the host into a shadow root. The top layer
@@ -127,9 +125,6 @@ export class ModalPortalController implements ReactiveController {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (isTabKey(event)) {
-      scopeTab(this.dialog, event)
-    }
     if (isEscKey(event)) {
       // Else the dialog closes itself and onRequestClose gets no KeyboardEvent.
       event.preventDefault()
