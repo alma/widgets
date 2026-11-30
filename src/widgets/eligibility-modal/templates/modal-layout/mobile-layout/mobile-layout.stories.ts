@@ -17,7 +17,15 @@ const meta: Meta<MobileLayoutArgs> = {
       children: loadingIndicatorTemplate(),
       intl: createIntl(globals.locale),
     }),
-  parameters: { modalContainer: 'shell' },
+  parameters: {
+    modalContainer: 'shell',
+    chromatic: {
+      modes: {
+        desktop: { disable: true },
+        mobile: { viewport: 'mobile' },
+      },
+    },
+  },
   args: { isCurrentPlanP1X: false, isSomePlanDeferred: false, cards: mockCards },
   globals: { viewport: { value: 'mobile' } },
 }
