@@ -112,7 +112,6 @@ const infoTemplate = (
   const notEligible = !plans[current]?.eligible
   const classes = classMap({
     [styles.info]: true,
-    [styles.notEligible]: notEligible,
     [STATIC_CUSTOMISATION_CLASSES.notEligibleOption]: notEligible,
     [styles.clickable]: isInfoClickable,
     [STATIC_CUSTOMISATION_CLASSES.paymentInfo]: true,

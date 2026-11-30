@@ -76,25 +76,12 @@
   border: 0;
 }
 
-.notEligible {
-  color: var(--dark-gray);
-}
-
-.loader {
-  overflow: hidden;
-  align-items: center;
-}
-
 .pending {
   align-items: center;
 }
 
 .clickable {
   cursor: pointer;
-}
-
-.unClickable {
-  cursor: not-allowed;
 }
 
 .knowMore {
