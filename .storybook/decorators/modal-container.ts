@@ -3,7 +3,7 @@ import { html } from 'lit'
 import { action } from 'storybook/actions'
 
 import { createIntl } from '@/shared/i18n/create-intl'
-import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
+import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
 import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
 // main.css scopes some rules, .sr-only among them, to the open modal's container.
