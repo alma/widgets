@@ -103,6 +103,16 @@ describe('the modal portal', () => {
     expect(button.matches(':focus')).toBe(false)
   })
 
+  it('should keep the modal on top when the host moves in the same task', () => {
+    host.modal.open()
+
+    host.remove()
+    document.body.append(host)
+
+    expect(host.modal.dialog.matches(':modal')).toBe(true)
+    expect(document.activeElement).toBe(host.modal.dialog)
+  })
+
   it('should follow the browser when it closes the dialog by itself', async () => {
     host.modal.open()
 

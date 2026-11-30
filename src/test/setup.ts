@@ -22,8 +22,7 @@ beforeEach(() => {
   imageSrc = vi.spyOn(HTMLImageElement.prototype, 'src', 'set')
 })
 
-// Light DOM elements and the modal portal leave their DOM in <body>, so each test starts from an
-// empty page.
+// Light DOM elements leave their DOM in <body>, so each test starts from an empty page.
 afterEach(() => {
   vi.restoreAllMocks()
   vi.clearAllMocks()

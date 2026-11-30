@@ -35,7 +35,7 @@ export interface AlmaEligibilityModalProperties {
 }
 
 // The standalone modal of add(Modal).
-// It renders nothing in its container and the modal <dialog> at the end of <body>.
+// It renders only its <dialog>, in the host.
 @safeCustomElement(ELIGIBILITY_MODAL_TAG)
 export class AlmaEligibilityModal
   extends LightDomElement

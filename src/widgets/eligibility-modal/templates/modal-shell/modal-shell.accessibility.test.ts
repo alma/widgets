@@ -37,7 +37,7 @@ type ModalProps = {
   page?: TemplateResult
 }
 
-// The modal sits at the end of <body>, after the page.
+// The modal sits in its host, after the page.
 const renderModal = ({ isOpen, onClose, children, page }: ModalProps): HTMLElement => {
   const container = renderTemplate(html`${page ?? nothing}`)
   const modal = document.createElement('test-modal-shell') as TestModal

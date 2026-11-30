@@ -15,8 +15,8 @@ const modalsByHost = new WeakMap<Element, ModalPortalController>()
 const isTabKey = (event: KeyboardEvent): boolean => event.code === 'Tab' || event.keyCode === 9
 const isEscKey = (event: KeyboardEvent): boolean => event.code === 'Escape' || event.keyCode === 27
 
-// Renders a modal <dialog> at the end of <body>, not in the host: the top layer escapes the page's
-// overflow and z-index, but not a `display: none` container that a merchant may put on add(Modal).
+// Renders the modal <dialog> in the host, so it follows the host into a shadow root. The top layer
+// escapes the page's overflow and z-index, but not a `display: none` ancestor.
 export class ModalPortalController implements ReactiveController {
   readonly dialog: HTMLDialogElement
 
@@ -63,6 +63,15 @@ export class ModalPortalController implements ReactiveController {
     return this.opened
   }
 
+  // Moving the host takes its open dialog out of the top layer,
+  // even when it is back in the same task and keeps its modal open.
+  hostConnected(): void {
+    if (!this.opened) return
+    this.dialog.close()
+    this.dialog.showModal()
+    this.dialog.focus({ preventScroll: true })
+  }
+
   hostDisconnected(): void {
     // A host moved in the same task is connected again by then, and keeps its modal open.
     queueMicrotask(() => {
@@ -84,7 +93,7 @@ export class ModalPortalController implements ReactiveController {
     this.returnFocusTo = document.activeElement as HTMLElement | null
     this.shouldClose = null
     this.toggleListeners(true)
-    document.body.append(this.dialog)
+    this.host.append(this.dialog)
     this.dialog.showModal()
     // showModal() focuses the close button, and the dialog took the focus before.
     this.dialog.focus({ preventScroll: true })

@@ -65,13 +65,14 @@ describe('ModalPortalController', () => {
   })
 
   describe('open', () => {
-    it('should render the dialog last in <body> and open it as a modal', () => {
+    it('should render the dialog in the host and open it as a modal', () => {
       const button = appendButton()
       const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
       const host = openModal()
       runFrames()
 
-      expect([...document.body.children]).toEqual([button, host, host.modal.dialog])
+      expect([...document.body.children]).toEqual([button, host])
+      expect(host.modal.dialog.parentElement).toBe(host)
       expect(host.modal.dialog.outerHTML).toBe(DIALOG)
       expect(host.modal.content.parentElement).toBe(host.modal.dialog)
       expect(showModal).toHaveBeenCalledTimes(1)
@@ -253,7 +254,19 @@ describe('ModalPortalController', () => {
       await Promise.resolve()
 
       expect(host.modal.isOpen).toBe(true)
-      expect(document.body.lastElementChild).toBe(host.modal.dialog)
+      expect(host.modal.dialog.parentElement).toBe(host)
+    })
+
+    it('should open the dialog as a modal again, because moving the host closes it', async () => {
+      const host = openModal()
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
+
+      host.remove()
+      document.body.prepend(host)
+      await Promise.resolve()
+
+      expect(showModal).toHaveBeenCalledTimes(1)
+      expect(host.modal.dialog.open).toBe(true)
     })
 
     it('should open again once the host is back', async () => {
@@ -267,7 +280,7 @@ describe('ModalPortalController', () => {
       host.modal.open()
 
       expect(host.modal.isOpen).toBe(true)
-      expect(document.body.lastElementChild).toBe(host.modal.dialog)
+      expect(host.modal.dialog.parentElement).toBe(host)
     })
   })
 })

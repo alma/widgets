@@ -71,14 +71,13 @@ describe('AlmaEligibilityModal', () => {
   })
 
   describe('rendering', () => {
-    it('should render nothing in its container and the modal in <body>', async () => {
+    it('should render the modal in the host and nothing else in its container', async () => {
       const host = appendModal()
 
       await screen.findByText('M+1')
 
-      expect(host.childElementCount).toBe(0)
+      expect([...host.children]).toEqual([...portals()])
       expect(portals()).toHaveLength(1)
-      expect(portals()[0].parentElement).toBe(document.body)
     })
 
     it('should show the loader until the plans arrive', async () => {
