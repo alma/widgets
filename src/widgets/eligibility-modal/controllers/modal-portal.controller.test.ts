@@ -12,7 +12,7 @@ class ModalPortalHost extends LightDomElement {
 customElements.define('test-modal-portal-host', ModalPortalHost)
 
 const DIALOG =
-  '<dialog id="alma-widget-modal-main-container" class="modal" tabindex="-1" aria-labelledby="modal-title" aria-describedby="modal-info-element" open="">' +
+  '<dialog id="alma-widget-modal-main-container" class="modal" tabindex="-1" aria-labelledby="modal-title" aria-describedby="payment-info-description" open="">' +
   '<div class="frame"></div>' +
   '</dialog>'
 

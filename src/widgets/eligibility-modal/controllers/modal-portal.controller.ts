@@ -53,9 +53,7 @@ export class ModalPortalController implements ReactiveController {
     this.content.className = styles.frame
     this.dialog.setAttribute('tabindex', '-1')
     this.dialog.setAttribute('aria-labelledby', 'modal-title')
-    // Known bug: no element has this ID, so the dialog has no description. Merchant scripts may
-    // select the modal's DOM, so only a release that may break them can fix it.
-    this.dialog.setAttribute('aria-describedby', 'modal-info-element')
+    this.dialog.setAttribute('aria-describedby', 'payment-info-description')
     this.dialog.append(this.content)
     modalsByHost.set(host, this)
     host.addController(this)

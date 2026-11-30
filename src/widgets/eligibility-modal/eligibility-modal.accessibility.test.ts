@@ -138,6 +138,16 @@ describe.each([
 })
 
 describe('AlmaEligibilityModal', () => {
+  it('should name the dialog from its title and describe it with the steps', async () => {
+    server.use(eligibilityPlans(mockButtonPlans))
+    appendModal()
+    await screen.findByText('M+1')
+
+    const dialog = modalPortal()
+    expect(dialog).toHaveAccessibleName(screen.getByTestId('modal-title-element').textContent)
+    expect(dialog).toHaveAccessibleDescription(expect.stringContaining('Choisissez Alma'))
+  })
+
   it('should put the loader in a status region until the plans arrive', async () => {
     server.use(eligibilityPlans(mockButtonPlans))
     appendModal()
