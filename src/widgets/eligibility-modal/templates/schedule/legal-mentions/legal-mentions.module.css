@@ -3,10 +3,10 @@
   border: none;
   padding: 4px;
   text-decoration: none;
-  font-size: var(--font-tiny);
+  font-size: var(--alma-font-tiny);
   font-family: 'Venn', sans-serif;
-  font-weight: var(--weight-normal);
-  color: var(--dark-gray);
+  font-weight: var(--alma-weight-normal);
+  color: var(--alma-dark-gray);
 }
 
 .disclaimerLink {

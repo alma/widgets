@@ -115,7 +115,7 @@ span {
 .open-modal-ctas a:visited {
   display: block;
   margin: 8px 0;
-  font-size: var(--font-small);
+  font-size: 14px;
   color: #00425d;
 }
 

@@ -67,7 +67,7 @@ const knowMoreTemplate = (
     ${almaLogoTemplate({
       testId: 'Alma-Logo',
       className: styles.logo,
-      color: monochrome ? 'var(--off-black)' : undefined,
+      color: monochrome ? 'var(--alma-off-black)' : undefined,
     })}
   </button>`
 }
