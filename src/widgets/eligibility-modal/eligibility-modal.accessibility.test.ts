@@ -28,7 +28,7 @@ import type { AlmaEligibilityModalProperties } from '@/widgets/eligibility-modal
 const axeWithPlans = configureAxe({ rules: { 'landmark-unique': { enabled: false } } })
 
 const modalPortal = (): HTMLElement => {
-  const portal = document.querySelector<HTMLElement>('.ReactModalPortal')
+  const portal = document.querySelector<HTMLElement>('dialog')
   if (!portal) throw new Error('The modal is not open')
   return portal
 }

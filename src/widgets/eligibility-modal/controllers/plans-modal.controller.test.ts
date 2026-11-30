@@ -47,7 +47,7 @@ const paramsOf = (params: Partial<PlansModalParams> = {}): PlansModalParams => (
   ...params,
 })
 
-const portals = () => document.querySelectorAll('.ReactModalPortal')
+const portals = () => document.querySelectorAll('dialog')
 const activePlan = () => document.querySelector('.alma-eligibility-modal-active-option')
 
 const appendHost = async (params?: PlansModalParams): Promise<PlansModalHost> => {

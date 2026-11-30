@@ -26,6 +26,17 @@ Object.defineProperty(window, 'matchMedia', {
 
 vi.mock('no-scroll', () => ({ default: { on: vi.fn(), off: vi.fn(), toggle: vi.fn() } }))
 
+// jsdom has no showModal() and no close(). The stubs only toggle "open",
+//  and close() fires the "close" event in a microtask, as a browser does in a task.
+HTMLDialogElement.prototype.showModal = function showModal() {
+  this.setAttribute('open', '')
+}
+HTMLDialogElement.prototype.close = function close() {
+  if (!this.open) return
+  this.removeAttribute('open')
+  queueMicrotask(() => this.dispatchEvent(new Event('close')))
+}
+
 // axe-core draws text on a canvas to detect icon fonts, and jsdom has no canvas.
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   value: vi.fn(() => ({

@@ -24,7 +24,7 @@ import {
 const FROZEN =
   'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never add, remove, rename or retype one.'
 
-const portals = () => document.querySelectorAll('.ReactModalPortal')
+const portals = () => document.querySelectorAll('dialog')
 
 const appendModal = (properties: Partial<AlmaEligibilityModalProperties> = {}) => {
   const host = document.createElement('alma-eligibility-modal')

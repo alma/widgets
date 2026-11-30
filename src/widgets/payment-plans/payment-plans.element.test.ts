@@ -500,7 +500,7 @@ describe('AlmaPaymentPlans behaviour', () => {
   })
 
   describe('modal', () => {
-    const portals = () => document.querySelectorAll('.ReactModalPortal')
+    const portals = () => document.querySelectorAll('dialog')
     const modalPlan = () =>
       document.querySelector('.alma-eligibility-modal-active-option')?.textContent
     const knowMore = () =>
@@ -571,12 +571,12 @@ describe('AlmaPaymentPlans behaviour', () => {
             ),
       ],
       [
-        'an overlay click',
+        'a backdrop click',
         'click',
         () => {
-          const overlay = document.querySelector('.ReactModal__Overlay') as Element
+          const dialog = document.querySelector('dialog') as Element
           ;['mousedown', 'mouseup', 'click'].forEach((type) =>
-            overlay.dispatchEvent(new MouseEvent(type, { bubbles: true })),
+            dialog.dispatchEvent(new MouseEvent(type, { bubbles: true })),
           )
         },
       ],

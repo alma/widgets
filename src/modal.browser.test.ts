@@ -1,5 +1,5 @@
 import { html, render } from 'lit'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
 import { mockButtonPlans } from '@/test/fixtures/plans'
@@ -50,12 +50,12 @@ describe('the modal portal', () => {
     window.scrollTo(0, 0)
   })
 
-  it('should focus the content without scrolling, then lock the scroll one frame later', async () => {
+  it('should focus the dialog without scrolling, then lock the scroll one frame later', async () => {
     const root = document.documentElement
 
     host.modal.open()
 
-    expect(document.activeElement).toBe(host.modal.content)
+    expect(document.activeElement).toBe(host.modal.dialog)
     expect(window.scrollY).toBe(SCROLL_Y)
     expect(root.style.position).toBe('')
 
@@ -66,11 +66,51 @@ describe('the modal portal', () => {
     expect(root.style.top).toBe(`-${SCROLL_Y}px`)
   })
 
-  it('should style the portal with the real CSS module', () => {
+  it('should style the dialog with the real CSS module', () => {
     host.modal.open()
 
-    expect(styles.overlay).not.toBe('overlay')
-    expect(window.getComputedStyle(host.modal.overlay).position).toBe('fixed')
+    expect(styles.modal).not.toBe('modal')
+    expect(window.getComputedStyle(host.modal.dialog).position).toBe('fixed')
+  })
+
+  describe('layout', () => {
+    afterEach(() => page.viewport(414, 896))
+
+    it('should centre an 800 by 550 box on desktop', async () => {
+      await page.viewport(1000, 800)
+
+      host.modal.open()
+
+      const box = host.modal.dialog.getBoundingClientRect()
+      expect([box.width, box.height, box.left, box.top]).toEqual([800, 550, 100, 125])
+    })
+
+    it('should stick a box 83vh high, plus the 48px of the frame, to the bottom on mobile', async () => {
+      await page.viewport(400, 800)
+
+      host.modal.open()
+
+      const box = host.modal.dialog.getBoundingClientRect()
+      expect([box.width, box.height, box.left, box.bottom]).toEqual([400, 0.83 * 800 + 48, 0, 800])
+      expect(window.getComputedStyle(host.modal.content).paddingTop).toBe('48px')
+    })
+  })
+
+  it('should block the page behind the dialog', () => {
+    host.modal.open()
+
+    expect(host.modal.dialog.matches(':modal')).toBe(true)
+    expect(button.matches(':focus')).toBe(false)
+  })
+
+  it('should follow the browser when it closes the dialog by itself', async () => {
+    host.modal.open()
+
+    host.modal.dialog.close()
+    await vi.waitFor(() => expect(host.modal.isOpen).toBe(false))
+
+    expect(host.modal.dialog.isConnected).toBe(false)
+    expect(document.activeElement).toBe(button)
   })
 
   it('should restore the scroll position and the focus on close', async () => {
@@ -300,12 +340,12 @@ describe('the focus trap', () => {
     expect(document.activeElement).toBe(first)
   })
 
-  it('should focus the content on an overlay click when no callback closes the modal', async () => {
+  it('should focus the dialog on a backdrop click when no callback closes the modal', async () => {
     appendButton('First').focus()
 
-    await userEvent.click(host.modal.overlay, { position: { x: 5, y: 5 } })
+    await userEvent.click(host.modal.dialog, { position: BACKDROP_POSITION })
 
-    expect(document.activeElement).toBe(host.modal.content)
+    expect(document.activeElement).toBe(host.modal.dialog)
   })
 
   describe('with the focus on the content', () => {
@@ -332,13 +372,15 @@ describe('the focus trap', () => {
 
       await userEvent.tab()
 
-      expect(document.activeElement).toBe(host.modal.content)
+      expect(document.activeElement).toBe(host.modal.dialog)
     })
   })
 })
 
+// A click above the dialog's top edge, on the backdrop, whatever the viewport.
+const BACKDROP_POSITION = { x: 5, y: -5 }
+
 describe('closing the modal', () => {
-  const OVERLAY_POSITION = { x: 5, y: 5 }
   let host: ModalCloseHost
 
   beforeEach(() => {
@@ -371,8 +413,8 @@ describe('closing the modal', () => {
     expect(host.onRequestClose).toHaveBeenCalledTimes(1)
   })
 
-  it('should request the close on a click on the overlay', async () => {
-    await userEvent.click(host.modal.overlay, { position: OVERLAY_POSITION })
+  it('should request the close on a click on the backdrop', async () => {
+    await userEvent.click(host.modal.dialog, { position: BACKDROP_POSITION })
 
     expect(host.onRequestClose).toHaveBeenCalledTimes(1)
     expect(host.onRequestClose.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
@@ -389,53 +431,38 @@ describe('closing the modal', () => {
     host.modal.close()
     host.modal.open()
 
-    await userEvent.click(host.modal.overlay, { position: OVERLAY_POSITION })
+    await userEvent.click(host.modal.dialog, { position: BACKDROP_POSITION })
 
     expect(host.onRequestClose).toHaveBeenCalledTimes(1)
   })
 
-  describe('when the press and the release are not both on the overlay', () => {
-    // Proves that the browser fired the click on the overlay.
-    let overlayClicks: number
+  describe('when the press and the release are not both on the backdrop', () => {
+    // Proves that the browser fired the click on the dialog.
+    let dialogClicks: number
 
     beforeEach(() => {
-      overlayClicks = 0
-      host.modal.overlay.addEventListener('click', (event) => {
-        if (event.target === host.modal.overlay) overlayClicks += 1
+      dialogClicks = 0
+      host.modal.dialog.addEventListener('click', (event) => {
+        if (event.target === host.modal.dialog) dialogClicks += 1
       })
     })
 
     it('should not request the close for a press in the content', async () => {
-      await userEvent.dragAndDrop(host.modal.content, host.modal.overlay, {
-        targetPosition: OVERLAY_POSITION,
+      await userEvent.dragAndDrop(host.modal.content, host.modal.dialog, {
+        targetPosition: BACKDROP_POSITION,
       })
 
-      expect(overlayClicks).toBe(1)
+      expect(dialogClicks).toBe(1)
       expect(host.onRequestClose).not.toHaveBeenCalled()
     })
 
     it('should not request the close for a release in the content', async () => {
-      await userEvent.dragAndDrop(host.modal.overlay, host.modal.content, {
-        sourcePosition: OVERLAY_POSITION,
+      await userEvent.dragAndDrop(host.modal.dialog, host.modal.content, {
+        sourcePosition: BACKDROP_POSITION,
       })
 
-      expect(overlayClicks).toBe(1)
+      expect(dialogClicks).toBe(1)
       expect(host.onRequestClose).not.toHaveBeenCalled()
-    })
-  })
-
-  it('should send the focus from either sentinel to the content', () => {
-    const outside = document.createElement('button')
-    document.body.insertBefore(outside, host)
-    const sentinels = document.querySelectorAll<HTMLElement>('[data-react-modal-body-trap]')
-
-    expect(sentinels).toHaveLength(2)
-    sentinels.forEach((sentinel) => {
-      outside.focus()
-
-      sentinel.focus()
-
-      expect(document.activeElement).toBe(host.modal.content)
     })
   })
 })
@@ -452,7 +479,7 @@ describe('the modal opened from the PaymentPlans widget', () => {
     await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
     await vi.waitFor(() => expect(knowMore()).not.toBeNull())
     await userEvent.click(knowMore())
-    await vi.waitFor(() => expect(document.querySelector('.ReactModalPortal')).not.toBeNull())
+    await vi.waitFor(() => expect(document.querySelector('dialog')).not.toBeNull())
   })
 
   it.each([
@@ -464,7 +491,7 @@ describe('the modal opened from the PaymentPlans widget', () => {
   ])('should give the focus back to the know-more button after %s', async (_name, close) => {
     await close()
 
-    await vi.waitFor(() => expect(document.querySelector('.ReactModalPortal')).toBeNull())
+    await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull())
     expect(document.activeElement).toBe(knowMore())
   })
 })
