@@ -68,7 +68,7 @@ describe('ModalPortalController', () => {
     })
   })
 
-  // The sentinels and the body class are shared by every modal, so no modal stays open.
+  // The sentinels are shared by every modal, so no modal stays open.
   afterEach(() => {
     hosts.splice(0).forEach((host) => host.modal.close())
     frames.clear()
@@ -93,7 +93,6 @@ describe('ModalPortalController', () => {
       expect(children).toEqual([sentinels()[0], button, host, sentinels()[1], host.modal.portal])
       expect(host.modal.portal.outerHTML).toBe(MASTER_PORTAL)
       sentinels().forEach((sentinel) => expect(sentinel.outerHTML).toBe(MASTER_SENTINEL))
-      expect(document.body.classList.contains('ReactModal__Body--open')).toBe(true)
       expect(noScroll.on).toHaveBeenCalledTimes(1)
     })
 
@@ -123,7 +122,6 @@ describe('ModalPortalController', () => {
 
       expect(host.modal.isOpen).toBe(false)
       expect(document.body.children).toHaveLength(0)
-      expect(document.body.classList.contains('ReactModal__Body--open')).toBe(false)
       expect(window.requestAnimationFrame).not.toHaveBeenCalled()
     })
   })
@@ -180,7 +178,7 @@ describe('ModalPortalController', () => {
   })
 
   describe('with two open modals', () => {
-    it('should keep the sentinels and the body class until the last one closes', () => {
+    it('should keep the sentinels until the last one closes', () => {
       const first = openModal()
       const second = openModal()
       const [before, after] = sentinels()
@@ -197,12 +195,9 @@ describe('ModalPortalController', () => {
 
       expect(sentinels()).toEqual([before, after])
       expect(document.body.firstChild).toBe(before)
-      expect(document.body.classList.contains('ReactModal__Body--open')).toBe(true)
-
       second.modal.close()
 
       expect(sentinels()).toEqual([])
-      expect(document.body.classList.contains('ReactModal__Body--open')).toBe(false)
     })
   })
 

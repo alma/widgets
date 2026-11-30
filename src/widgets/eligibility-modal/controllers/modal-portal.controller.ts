@@ -12,7 +12,6 @@ export type RequestClose = (event: KeyboardEvent | MouseEvent) => void
 const PORTAL_CLASS = 'ReactModalPortal'
 const OVERLAY_CLASS = 'ReactModal__Overlay'
 const CONTENT_CLASS = 'ReactModal__Content'
-const BODY_OPEN_CLASS = 'ReactModal__Body--open'
 
 // Shared by every modal of this bundle, copying react-modal's module state.
 const openPortals: ModalPortalController[] = []
@@ -127,7 +126,6 @@ export class ModalPortalController implements ReactiveController {
   open(): void {
     if (this.opened || !this.host.isConnected) return
     this.opened = true
-    document.body.classList.add(BODY_OPEN_CLASS)
     openPortals.push(this)
     syncSentinels()
     this.returnFocusTo = document.activeElement as HTMLElement | null
@@ -153,10 +151,6 @@ export class ModalPortalController implements ReactiveController {
     this.portal.remove()
     this.toggleListeners(false)
     this.setClasses(false)
-    // Only the last open modal removes it.
-    if (openPortals.length === 1) {
-      document.body.classList.remove(BODY_OPEN_CLASS)
-    }
     this.returnFocusTo?.focus()
     this.returnFocusTo = null
     noScroll.off()

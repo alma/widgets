@@ -28,7 +28,6 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.clearAllMocks()
   document.body.replaceChildren()
-  document.body.classList.remove('ReactModal__Body--open')
   sessionStorage.clear()
   resetWarnOnce()
 })

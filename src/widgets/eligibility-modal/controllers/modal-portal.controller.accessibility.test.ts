@@ -53,7 +53,7 @@ describe('ModalPortalController', () => {
     })
   })
 
-  // The sentinels and the body class are shared by every modal, so no modal stays open.
+  // The sentinels are shared by every modal, so no modal stays open.
   afterEach(() => {
     hosts.splice(0).forEach((host) => host.modal.close())
     frames.clear()

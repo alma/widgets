@@ -633,7 +633,6 @@ describe('AlmaPaymentPlans behaviour', () => {
       const replaced = mountWidget('PaymentPlans', { purchaseAmount: 45000 })
 
       expect(portals()).toHaveLength(0)
-      expect(document.body).not.toHaveClass('ReactModal__Body--open')
       expect(onModalClose).not.toHaveBeenCalled()
       await replaced
     })
