@@ -8,9 +8,11 @@ const isHost = (element: Element): boolean => HOST_TAGS.includes(element.localNa
  * root or, for an element still in light DOM, in its own children.
  */
 export const containerChildren = (container: ParentNode): Element[] =>
-  Array.from(container.children).flatMap((child) =>
-    isHost(child) ? containerChildren(child.shadowRoot ?? child) : [child],
-  )
+  Array.from(container.children).flatMap((child) => {
+    // Without adoptedStyleSheets, as in jsdom, Lit puts a <style> in the shadow root.
+    if (child.localName === 'style') return []
+    return isHost(child) ? containerChildren(child.shadowRoot ?? child) : [child]
+  })
 
 /** Every element under root that matches the selector, inside the open shadow roots too. */
 export const deepQueryAll = <T extends Element = Element>(
