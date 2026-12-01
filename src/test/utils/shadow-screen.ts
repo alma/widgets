@@ -37,10 +37,3 @@ export const allShadowScreens = (selector: string) =>
 // Lit adds <style> elements to the root where adoptedStyleSheets is missing, as in jsdom.
 export const renderedChildren = (host: Host): Element[] =>
   Array.from(shadowRootOf(host).children).filter((child) => child.localName !== 'style')
-
-// document.activeElement is the outermost shadow host that holds the focus.
-export const deepActiveElement = (): Element | null => {
-  let active = document.activeElement
-  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
-  return active
-}

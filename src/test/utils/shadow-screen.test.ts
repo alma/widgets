@@ -1,6 +1,5 @@
 import {
   allShadowScreens,
-  deepActiveElement,
   renderedChildren,
   shadowRootOf,
   shadowScreen,
@@ -78,25 +77,5 @@ describe('renderedChildren', () => {
     const host = addHost(document.body, 'widget', '<style></style><div></div>')
 
     expect(renderedChildren(host).map((child) => child.localName)).toEqual(['div'])
-  })
-})
-
-describe('deepActiveElement', () => {
-  it('should return the focused element of the document', () => {
-    const button = document.createElement('button')
-    document.body.append(button)
-
-    button.focus()
-
-    expect(deepActiveElement()).toBe(button)
-  })
-
-  it('should return the focused element inside nested shadow roots, not their host', () => {
-    const outer = addHost(document.body, 'outer')
-    const inner = addHost(outer.shadowRoot!, 'inner', '<button>Pay</button>')
-
-    inner.shadowRoot!.querySelector('button')!.focus()
-
-    expect(deepActiveElement()).toBe(inner.shadowRoot!.querySelector('button'))
   })
 })
