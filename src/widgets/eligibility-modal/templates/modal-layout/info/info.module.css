@@ -26,14 +26,14 @@
   align-items: center;
   line-height: 135%;
   gap: 16px;
-  font-size: var(--font-small);
-  color: var(--off-black);
+  font-size: var(--alma-font-small);
+  color: var(--alma-off-black);
 }
 
 .bullet {
   font-family: 'Argent', sans-serif;
   font-weight: 600;
-  font-size: var(--font-x-large);
+  font-size: var(--alma-font-x-large);
   min-width: 20px;
   line-height: 110%;
   color: var(--alma-blue);
