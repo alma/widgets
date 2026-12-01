@@ -16,5 +16,5 @@ type Story = StoryObj<AlmaLogoParams>
 export const Colored: Story = {}
 
 export const Monochrome: Story = {
-  args: { color: 'var(--off-black)' },
+  args: { color: 'var(--alma-off-black)' },
 }
