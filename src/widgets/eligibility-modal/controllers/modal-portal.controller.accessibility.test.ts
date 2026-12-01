@@ -28,10 +28,6 @@ const appendButton = (): HTMLButtonElement => {
   return button
 }
 
-const sentinels = (): Element[] => [
-  ...document.body.querySelectorAll(':scope > [data-react-modal-body-trap]'),
-]
-
 describe('ModalPortalController', () => {
   const hosts: ModalPortalHost[] = []
 
@@ -53,35 +49,40 @@ describe('ModalPortalController', () => {
     })
   })
 
-  // The sentinels and the body class are shared by every modal, so no modal stays open.
   afterEach(() => {
     hosts.splice(0).forEach((host) => host.modal.close())
     frames.clear()
   })
 
   describe('open', () => {
-    it('should focus the content before the frame', () => {
+    it('should focus the dialog before the frame', () => {
       const host = openModal()
 
-      expect(document.activeElement).toBe(host.modal.content)
+      expect(document.activeElement).toBe(host.modal.dialog)
     })
 
-    it('should focus the content without scrolling the page', () => {
+    it('should focus the dialog without scrolling the page', () => {
       const focus = vi.spyOn(HTMLElement.prototype, 'focus')
       const host = openModal()
 
       expect(focus).toHaveBeenCalledTimes(1)
-      expect(focus.mock.contexts[0]).toBe(host.modal.content)
+      expect(focus.mock.contexts[0]).toBe(host.modal.dialog)
       expect(focus).toHaveBeenCalledWith({ preventScroll: true })
     })
 
-    it('should hide nothing outside the portal', () => {
+    it('should name the dialog from the modal title', () => {
+      const host = openModal()
+
+      expect(host.modal.dialog).toHaveAttribute('aria-labelledby', 'modal-title')
+    })
+
+    it('should hide nothing outside the dialog', () => {
       appendButton()
       const host = openModal()
       runFrames()
 
       const hidden = [...document.querySelectorAll('[inert], [aria-hidden]')].filter(
-        (element) => !host.modal.portal.contains(element),
+        (element) => !host.modal.dialog.contains(element),
       )
       expect(hidden).toEqual([])
     })
@@ -98,19 +99,6 @@ describe('ModalPortalController', () => {
       host.modal.close()
 
       expect(document.activeElement).toBe(button)
-    })
-  })
-
-  describe('with two open modals', () => {
-    it('should send the focus from a sentinel to the last opened content', () => {
-      openModal()
-      const second = openModal()
-      const button = appendButton()
-      button.focus()
-
-      ;(sentinels()[0] as HTMLElement).focus()
-
-      expect(document.activeElement).toBe(second.modal.content)
     })
   })
 })
