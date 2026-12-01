@@ -2,7 +2,7 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import noScroll from 'no-scroll'
 
 import { warnOnce } from '@/lib/errors'
-import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
+import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
 
 export type ModalPortalHost = ReactiveControllerHost & HTMLElement
 
