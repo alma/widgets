@@ -24,7 +24,7 @@ import {
 const FROZEN =
   'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never add, remove, rename or retype one.'
 
-const portals = () => document.querySelectorAll('.ReactModalPortal')
+const portals = () => document.querySelectorAll('dialog')
 
 const appendModal = (properties: Partial<AlmaEligibilityModalProperties> = {}) => {
   const host = document.createElement('alma-eligibility-modal')
@@ -71,14 +71,13 @@ describe('AlmaEligibilityModal', () => {
   })
 
   describe('rendering', () => {
-    it('should render nothing in its container and the modal in <body>', async () => {
+    it('should render the modal in the host and nothing else in its container', async () => {
       const host = appendModal()
 
       await screen.findByText('M+1')
 
-      expect(host.childElementCount).toBe(0)
+      expect([...host.children]).toEqual([...portals()])
       expect(portals()).toHaveLength(1)
-      expect(portals()[0].parentElement).toBe(document.body)
     })
 
     it('should show the loader until the plans arrive', async () => {

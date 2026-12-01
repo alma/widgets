@@ -8,7 +8,7 @@
 .line1 {
   width: 100%;
   height: 20px;
-  background-color: var(--light-gray);
+  background-color: var(--alma-light-gray);
   border-radius: 2px;
 }
 
@@ -16,6 +16,6 @@
   width: 60%;
   height: 15px;
   margin-top: 16px;
-  background-color: var(--light-gray);
+  background-color: var(--alma-light-gray);
   border-radius: 2px;
 }

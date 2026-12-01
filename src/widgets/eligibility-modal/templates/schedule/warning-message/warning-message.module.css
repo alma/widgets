@@ -4,8 +4,8 @@
   margin: 0;
   padding: 4px;
   text-decoration: none;
-  font-size: var(--font-x-small);
+  font-size: var(--alma-font-x-small);
   font-family: 'Venn', sans-serif;
-  font-weight: var(--weight-normal);
-  color: var(--dark-gray);
+  font-weight: var(--alma-weight-normal);
+  color: var(--alma-dark-gray);
 }

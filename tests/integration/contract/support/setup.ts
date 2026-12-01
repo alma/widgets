@@ -1,3 +1,4 @@
+import { stubDialogMethods } from './dialog'
 import { matchesQuery } from './viewport'
 
 // The bundle may read window.matchMedia once, when it loads, and jsdom has none. This stub
@@ -17,6 +18,8 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: () => false,
   }),
 })
+
+stubDialogMethods(HTMLDialogElement.prototype)
 
 afterEach(() => {
   document.body.replaceChildren()

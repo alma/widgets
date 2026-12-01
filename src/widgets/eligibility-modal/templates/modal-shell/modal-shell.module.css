@@ -24,7 +24,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--off-black);
+  background-color: var(--alma-off-black);
   border-radius: 50%;
   cursor: pointer;
   padding: 4px;
@@ -34,7 +34,7 @@
 .closeButton:hover,
 .closeButton:focus,
 .closeButton:focus-visible {
-  background-color: var(--off-black);
+  background-color: var(--alma-off-black);
   outline: 1px solid var(--alma-orange);
   outline-offset: 2px;
 }

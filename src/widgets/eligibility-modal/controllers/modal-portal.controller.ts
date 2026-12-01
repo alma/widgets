@@ -1,71 +1,24 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import noScroll from 'no-scroll'
 
+import { warnOnce } from '@/lib/errors'
 import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
-import { scopeTab } from '@/widgets/eligibility-modal/utils/focus-trap'
 
 export type ModalPortalHost = ReactiveControllerHost & HTMLElement
 
 export type RequestClose = (event: KeyboardEvent | MouseEvent) => void
 
-// Copies react-modal's class names, which merchant CSS targets.
-const PORTAL_CLASS = 'ReactModalPortal'
-const OVERLAY_CLASS = 'ReactModal__Overlay'
-const CONTENT_CLASS = 'ReactModal__Content'
-const BODY_OPEN_CLASS = 'ReactModal__Body--open'
+const modalsByHost = new WeakMap<Element, ModalPortalController>()
 
-// Shared by every modal of this bundle, copying react-modal's module state.
-const openPortals: ModalPortalController[] = []
-const portalsByHost = new WeakMap<Element, ModalPortalController>()
-let sentinels: [HTMLDivElement, HTMLDivElement] | null = null
-
-// Also reads the deprecated keyCode, copying react-modal.
-const isTabKey = (event: KeyboardEvent): boolean => event.code === 'Tab' || event.keyCode === 9
+// Also reads the deprecated keyCode, as 4.x does.
 const isEscKey = (event: KeyboardEvent): boolean => event.code === 'Escape' || event.keyCode === 27
 
-const focusLastContent = (): void => {
-  openPortals[openPortals.length - 1]?.focusContent()
-}
-
-const createSentinel = (): HTMLDivElement => {
-  const sentinel = document.createElement('div')
-  sentinel.setAttribute('data-react-modal-body-trap', '')
-  // Through the CSSOM: a strict style-src CSP blocks the style attribute.
-  sentinel.style.position = 'absolute'
-  sentinel.style.opacity = '0'
-  sentinel.setAttribute('tabindex', '0')
-  sentinel.addEventListener('focus', focusLastContent)
-  return sentinel
-}
-
-// Copies react-modal's bodyTrap: one sentinel first in <body> and one last, while any modal is
-// open.
-const syncSentinels = (): void => {
-  sentinels ??= [createSentinel(), createSentinel()]
-  const [before, after] = sentinels
-  const { body } = document
-  if (openPortals.length === 0) {
-    before.remove()
-    after.remove()
-    return
-  }
-  if (body.firstChild !== before) {
-    body.insertBefore(before, body.firstChild)
-  }
-  if (body.lastChild !== after) {
-    body.append(after)
-  }
-}
-
-const buildClassName = (base: string, afterOpen: boolean, extra: string): string =>
-  afterOpen ? `${base} ${base}--after-open ${extra}` : `${base} ${extra}`
-
-// Renders a copy of react-modal 3.16.3's markup at the end of <body>.
+// Renders the modal <dialog> in the host, so it follows the host into a shadow root. The top layer
+// escapes the page's overflow and z-index, but not a `display: none` ancestor.
 export class ModalPortalController implements ReactiveController {
-  readonly portal: HTMLDivElement
+  readonly dialog: HTMLDialogElement
 
-  readonly overlay: HTMLDivElement
-
+  // Fills the dialog, so a click whose target is the dialog is a backdrop click.
   readonly content: HTMLDivElement
 
   private readonly host: ModalPortalHost
@@ -80,8 +33,8 @@ export class ModalPortalController implements ReactiveController {
 
   private afterOpenFrame: number | null = null
 
-  // Copies react-modal's shouldClose: a press, a release or a click in the content sets it to
-  // false, and each overlay click resets it.
+  // False after a press, release or click in the content; each backdrop click resets it. So only a
+  // press and a release that are both on the backdrop close.
   private shouldClose: boolean | null = null
 
   // Kept for the controller's life: pass a function that reads the host's current state,
@@ -90,28 +43,34 @@ export class ModalPortalController implements ReactiveController {
     this.host = host
     this.onRequestClose = onRequestClose
     this.onClose = onClose
-    this.portal = document.createElement('div')
-    this.portal.className = PORTAL_CLASS
-    this.overlay = document.createElement('div')
+    this.dialog = document.createElement('dialog')
     this.content = document.createElement('div')
-    // Copies react-modal's attribute order.
-    this.content.id = 'alma-widget-modal-main-container'
-    this.setClasses(false)
-    this.content.setAttribute('tabindex', '-1')
-    this.content.setAttribute('role', 'dialog')
-    this.content.setAttribute('aria-modal', 'true')
-    this.content.setAttribute('aria-labelledby', 'modal-title')
-    // Known bug: no element has this ID, so the dialog has no description. Merchant scripts may
-    // select the modal's DOM, so only a release that may break them can fix it.
-    this.content.setAttribute('aria-describedby', 'modal-info-element')
-    this.overlay.append(this.content)
-    this.portal.append(this.overlay)
-    portalsByHost.set(host, this)
+    // main.css and merchant CSS select this ID.
+    this.dialog.id = 'alma-widget-modal-main-container'
+    this.dialog.className = styles.modal
+    this.content.className = styles.frame
+    this.dialog.setAttribute('tabindex', '-1')
+    this.dialog.setAttribute('aria-labelledby', 'modal-title')
+    this.dialog.setAttribute('aria-describedby', 'payment-info-description')
+    this.dialog.append(this.content)
+    modalsByHost.set(host, this)
     host.addController(this)
   }
 
   get isOpen(): boolean {
     return this.opened
+  }
+
+  // Moving the host takes its open dialog out of the top layer,
+  // even when it is back in the same task and keeps its modal open.
+  hostConnected(): void {
+    if (!this.opened) return
+    this.dialog.close()
+    if (!this.showAsModal()) {
+      this.close()
+      return
+    }
+    this.dialog.focus({ preventScroll: true })
   }
 
   hostDisconnected(): void {
@@ -126,23 +85,30 @@ export class ModalPortalController implements ReactiveController {
   // A host out of the page won't disconnect again, so nothing would close its modal.
   open(): void {
     if (this.opened || !this.host.isConnected) return
+    // Safari before 15.4 has no showModal().
+    if (typeof this.dialog.showModal !== 'function') {
+      warnOnce("The modal doesn't open: this browser has no <dialog> support.")
+      return
+    }
+    const previousFocus = document.activeElement as HTMLElement | null
+    this.host.append(this.dialog)
+    if (!this.showAsModal()) {
+      this.dialog.remove()
+      return
+    }
     this.opened = true
-    document.body.classList.add(BODY_OPEN_CLASS)
-    openPortals.push(this)
-    syncSentinels()
-    this.returnFocusTo = document.activeElement as HTMLElement | null
+    this.returnFocusTo = previousFocus
     this.shouldClose = null
     this.toggleListeners(true)
-    document.body.append(this.portal)
-    this.focusContent()
+    // showModal() focuses the close button, and the dialog took the focus before.
+    this.dialog.focus({ preventScroll: true })
+    // The page behind a modal can still scroll.
     this.afterOpenFrame = requestAnimationFrame(() => {
       this.afterOpenFrame = null
-      this.setClasses(true)
       noScroll.on()
     })
   }
 
-  // Copies react-modal's unmount order: the portal goes first, then the rest runs.
   close(): void {
     if (!this.opened) return
     this.opened = false
@@ -150,44 +116,53 @@ export class ModalPortalController implements ReactiveController {
       cancelAnimationFrame(this.afterOpenFrame)
       this.afterOpenFrame = null
     }
-    this.portal.remove()
     this.toggleListeners(false)
-    this.setClasses(false)
-    // Only the last open modal removes it.
-    if (openPortals.length === 1) {
-      document.body.classList.remove(BODY_OPEN_CLASS)
-    }
+    this.dialog.close()
+    this.dialog.remove()
     this.returnFocusTo?.focus()
     this.returnFocusTo = null
     noScroll.off()
-    openPortals.splice(openPortals.indexOf(this), 1)
-    syncSentinels()
     this.onClose?.()
   }
 
-  focusContent(): void {
-    if (!this.content.contains(document.activeElement)) {
-      this.content.focus({ preventScroll: true })
+  // A `display: none` ancestor leaves the dialog without a box, but the page behind it is inert.
+  // So it closes the dialog again and returns false.
+  private showAsModal(): boolean {
+    this.dialog.showModal()
+    if (this.dialog.getClientRects().length > 0) return true
+    this.dialog.close()
+    warnOnce("The modal doesn't show: its container is hidden.")
+    return false
+  }
+
+  focusDialog(): void {
+    if (!this.dialog.contains(document.activeElement)) {
+      this.dialog.focus({ preventScroll: true })
     }
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (isTabKey(event)) {
-      scopeTab(this.content, event)
-    }
     if (isEscKey(event)) {
+      // Else the dialog closes itself and onRequestClose gets no KeyboardEvent.
+      event.preventDefault()
       event.stopPropagation()
       this.onRequestClose?.(event)
     }
+  }
+
+  // The browser closed the dialog itself, such as Android's back gesture.
+  private readonly handleNativeClose = (): void => {
+    // Ignores the event of an earlier close() when the modal has opened again since.
+    if (this.dialog.open) return
+    this.close()
   }
 
   private readonly keepOpen = (): void => {
     this.shouldClose = false
   }
 
-  // A click whose press or release was in the content bubbles here as the overlay's, since the
-  // overlay is the closest common ancestor.
-  private readonly handleOverlayClick = (event: MouseEvent): void => {
+  // Content clicks bubble here too, with shouldClose already false.
+  private readonly handleBackdropClick = (event: MouseEvent): void => {
     const shouldClose = this.shouldClose ?? true
     this.shouldClose = null
     if (!shouldClose) return
@@ -195,17 +170,18 @@ export class ModalPortalController implements ReactiveController {
       this.onRequestClose(event)
       return
     }
-    this.focusContent()
+    this.focusDialog()
   }
 
   // One list for both directions, so a listener can't be added without being removed.
   private toggleListeners(listen: boolean): void {
     const listeners: [HTMLElement, string, EventListener][] = [
-      [this.content, 'keydown', this.handleKeyDown as EventListener],
+      [this.dialog, 'keydown', this.handleKeyDown as EventListener],
+      [this.dialog, 'close', this.handleNativeClose],
       [this.content, 'mousedown', this.keepOpen],
       [this.content, 'mouseup', this.keepOpen],
       [this.content, 'click', this.keepOpen],
-      [this.overlay, 'click', this.handleOverlayClick as EventListener],
+      [this.dialog, 'click', this.handleBackdropClick as EventListener],
     ]
     listeners.forEach(([target, type, listener]) => {
       if (listen) {
@@ -215,15 +191,10 @@ export class ModalPortalController implements ReactiveController {
       target.removeEventListener(type, listener)
     })
   }
-
-  private setClasses(afterOpen: boolean): void {
-    this.overlay.className = buildClassName(OVERLAY_CLASS, afterOpen, styles.overlay)
-    this.content.className = buildClassName(CONTENT_CLASS, afterOpen, styles.modal)
-  }
 }
 
 // Closes the modal at once when add() replaces it or close() is called. A host removed any other
 // way closes its modal a microtask later, so a host put back in the same task keeps it.
 export const closeModalOf = (host: Element): void => {
-  portalsByHost.get(host)?.close()
+  modalsByHost.get(host)?.close()
 }

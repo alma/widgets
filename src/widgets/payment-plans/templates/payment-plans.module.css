@@ -1,8 +1,8 @@
 .widgetContainer {
   width: 368px;
   max-width: 100%;
-  background-color: var(--white);
-  border: 1px solid var(--light-gray);
+  background-color: var(--alma-white);
+  border: 1px solid var(--alma-light-gray);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -38,9 +38,9 @@
 
 .info {
   font-family: 'Venn', sans-serif;
-  font-size: var(--font-x-small);
+  font-size: var(--alma-font-x-small);
   line-height: 16px;
-  color: var(--dark-gray);
+  color: var(--alma-dark-gray);
   text-align: center;
 }
 
@@ -50,7 +50,7 @@
   padding: 0;
   border: none;
   background-color: transparent;
-  color: var(--off-black);
+  color: var(--alma-off-black);
 }
 
 @media screen and (min-width: 800px) {

@@ -79,7 +79,8 @@ describe('PaymentPlan Accessibility Tests', () => {
   })
 
   // The modal's own markup is checked in the eligibility-modal tests. This checks the widget
-  // that stays on the page, so axe scans the container only. The next test turns nested-interactive back on.
+  // that stays on the page, so axe scans the widget container, not the modal in the host next to it.
+  // The next test turns nested-interactive back on.
   it('should not have accessibility violations in the widget while the modal is open', async () => {
     await render()
 
@@ -87,7 +88,9 @@ describe('PaymentPlan Accessibility Tests', () => {
     await screen.findByTestId('modal-close-button')
 
     expect(
-      await axe(getContainer(), { rules: { 'nested-interactive': { enabled: false } } }),
+      await axe(screen.getByTestId('widget-container'), {
+        rules: { 'nested-interactive': { enabled: false } },
+      }),
     ).toHaveNoViolations()
   })
 
