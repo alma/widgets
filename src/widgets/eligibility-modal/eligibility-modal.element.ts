@@ -34,8 +34,8 @@ export interface AlmaEligibilityModalProperties {
   onClose?: (event: MouseEvent | KeyboardEvent) => void
 }
 
-// The standalone modal of add(Modal). It renders nothing in its container and the modal at the end
-// of <body>.
+// The standalone modal of add(Modal).
+// It renders only its <dialog>, in the host.
 @safeCustomElement(ELIGIBILITY_MODAL_TAG)
 export class AlmaEligibilityModal
   extends LightDomElement

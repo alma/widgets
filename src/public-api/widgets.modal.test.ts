@@ -18,7 +18,7 @@ const addModal = (options: Partial<ModalOptions> = {}) =>
     ...options,
   } as ModalOptions)
 
-const portals = () => document.querySelectorAll('.ReactModalPortal')
+const portals = () => document.querySelectorAll('dialog')
 const modalHosts = () => document.querySelectorAll('alma-eligibility-modal')
 const whenOpen = () => screen.findByText('M+1')
 

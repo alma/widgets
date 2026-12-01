@@ -500,7 +500,7 @@ describe('AlmaPaymentPlans behaviour', () => {
   })
 
   describe('modal', () => {
-    const portals = () => document.querySelectorAll('.ReactModalPortal')
+    const portals = () => document.querySelectorAll('dialog')
     const modalPlan = () =>
       document.querySelector('.alma-eligibility-modal-active-option')?.textContent
     const knowMore = () =>
@@ -571,12 +571,12 @@ describe('AlmaPaymentPlans behaviour', () => {
             ),
       ],
       [
-        'an overlay click',
+        'a backdrop click',
         'click',
         () => {
-          const overlay = document.querySelector('.ReactModal__Overlay') as Element
+          const dialog = document.querySelector('dialog') as Element
           ;['mousedown', 'mouseup', 'click'].forEach((type) =>
-            overlay.dispatchEvent(new MouseEvent(type, { bubbles: true })),
+            dialog.dispatchEvent(new MouseEvent(type, { bubbles: true })),
           )
         },
       ],
@@ -633,7 +633,6 @@ describe('AlmaPaymentPlans behaviour', () => {
       const replaced = mountWidget('PaymentPlans', { purchaseAmount: 45000 })
 
       expect(portals()).toHaveLength(0)
-      expect(document.body).not.toHaveClass('ReactModal__Body--open')
       expect(onModalClose).not.toHaveBeenCalled()
       await replaced
     })
@@ -648,6 +647,23 @@ describe('AlmaPaymentPlans behaviour', () => {
 
       expect(portals()).toHaveLength(0)
       expect(onModalClose).not.toHaveBeenCalled()
+    })
+
+    it('should not open by itself on a later update after the portal refused to open', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      vi.spyOn(HTMLDialogElement.prototype, 'getClientRects').mockReturnValueOnce(
+        [] as unknown as DOMRectList,
+      )
+      const { host } = await mount()
+
+      knowMore().click()
+      await (host as AlmaPaymentPlans).updateComplete
+      expect(portals()).toHaveLength(0)
+
+      ;(host as AlmaPaymentPlans).requestUpdate()
+      await (host as AlmaPaymentPlans).updateComplete
+
+      expect(portals()).toHaveLength(0)
     })
 
     it('should stay closed when the host comes back in a later task', async () => {

@@ -17,7 +17,15 @@ const meta: Meta<DesktopLayoutArgs> = {
       children: loadingIndicatorTemplate(),
       intl: createIntl(globals.locale),
     }),
-  parameters: { modalContainer: 'shell' },
+  parameters: {
+    modalContainer: 'shell',
+    chromatic: {
+      modes: {
+        desktop: { viewport: 'desktop' },
+        mobile: { disable: true },
+      },
+    },
+  },
   args: { isCurrentPlanP1X: false, isSomePlanDeferred: false, cards: mockCards },
   globals: { viewport: { value: 'desktop' } },
 }

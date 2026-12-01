@@ -1,13 +1,33 @@
+/* Resets the browser's own <dialog> styles. */
 .modal {
+  box-sizing: border-box;
   border: none;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
   background-color: var(--alma-white);
   color: var(--alma-off-black);
   width: 100%;
-  height: 83vh;
-  position: absolute;
-  bottom: 0;
+
+  /* The 48px are the frame's padding-top. */
+  height: calc(83vh + 48px);
+  position: fixed;
+  inset: auto 0 0;
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
+}
+
+.modal::backdrop {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Fills the dialog, so a click on the dialog itself is a backdrop click. */
+.frame {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   padding-top: 48px;
 }
 
@@ -26,19 +46,6 @@
   overflow-y: auto;
   margin: 0;
   box-sizing: border-box;
-}
-
-.overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgba(0, 0, 0, 0.3);
-  z-index: 99999;
 }
 
 .header {
@@ -75,7 +82,11 @@
     border-radius: 8px;
     width: 800px;
     height: 550px;
-    position: relative;
+    inset: 0;
+    margin: auto;
+  }
+
+  .frame {
     padding-top: 0;
   }
 

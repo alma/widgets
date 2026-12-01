@@ -7,6 +7,7 @@ import { Locale } from '@/shared/i18n/i18n.const'
 import { TODAY } from '@/test/fixtures/plan-builders'
 import { blockAlmaApi } from '@/test/msw/block-alma-api'
 
+import { withFullViewport } from './decorators/full-viewport'
 import { withMerchantCss } from './decorators/merchant-css'
 import { withModalContainer } from './decorators/modal-container'
 import { withShadowRoot } from './decorators/shadow-root'
@@ -45,7 +46,7 @@ const keepBodyClean = () => {
 
 const preview: Preview = {
   loaders: [mswLoader(startMsw)],
-  decorators: [withShadowRoot, withModalContainer, withMerchantCss],
+  decorators: [withShadowRoot, withModalContainer, withFullViewport, withMerchantCss],
   globalTypes: {
     merchantCss: {
       description: 'Load merchant CSS after main.css',
