@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
@@ -144,6 +145,57 @@ describe('the modal portal', () => {
 
     expect(document.documentElement.style.position).toBe('')
     expect(document.activeElement).toBe(button)
+  })
+
+  describe('when the container of the host is hidden', () => {
+    let container: HTMLDivElement
+    let warn: MockInstance<typeof console.warn>
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      container = document.createElement('div')
+      container.style.display = 'none'
+      container.append(host)
+      document.body.append(container)
+    })
+
+    it('should not leave the page behind an invisible dialog', () => {
+      host.modal.open()
+
+      expect(host.modal.isOpen).toBe(false)
+      expect(host.modal.dialog.isConnected).toBe(false)
+      expect(document.querySelector(':modal')).toBeNull()
+      expect(button.inert).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
+    })
+
+    it('should close the modal when the host moves into a hidden container', () => {
+      container.style.display = ''
+      host.modal.open()
+      const hidden = document.createElement('div')
+      hidden.style.display = 'none'
+      document.body.append(hidden)
+
+      hidden.append(host)
+
+      expect(host.modal.isOpen).toBe(false)
+      expect(host.modal.dialog.isConnected).toBe(false)
+      expect(document.querySelector(':modal')).toBeNull()
+      expect(button.inert).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
+    })
+
+    it('should open once the container shows again', () => {
+      host.modal.open()
+
+      container.style.display = ''
+      host.modal.open()
+
+      expect(host.modal.isOpen).toBe(true)
+      expect(host.modal.dialog.matches(':modal')).toBe(true)
+    })
   })
 })
 

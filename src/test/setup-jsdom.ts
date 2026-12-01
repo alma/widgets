@@ -36,6 +36,10 @@ HTMLDialogElement.prototype.close = function close() {
   this.removeAttribute('open')
   queueMicrotask(() => this.dispatchEvent(new Event('close')))
 }
+// jsdom has no layout, so every box is empty. An open dialog gets one, as in a visible page.
+HTMLDialogElement.prototype.getClientRects = function getClientRects() {
+  return (this.open ? [new DOMRect(0, 0, 800, 550)] : []) as unknown as DOMRectList
+}
 
 // axe-core draws text on a canvas to detect icon fonts, and jsdom has no canvas.
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {

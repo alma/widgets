@@ -129,6 +129,42 @@ describe('ModalPortalController', () => {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('[Alma widgets]'))
     })
 
+    it('should warn and stay closed when the dialog has no box, as in a hidden container', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const onClose = vi.fn()
+      const button = appendButton()
+      button.focus()
+      const host = appendHost()
+      const modal = new ModalPortalController(host, undefined, onClose)
+      vi.spyOn(modal.dialog, 'getClientRects').mockReturnValue([] as unknown as DOMRectList)
+
+      modal.open()
+      runFrames()
+
+      expect(modal.isOpen).toBe(false)
+      expect(modal.dialog.open).toBe(false)
+      expect(modal.dialog.isConnected).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(window.requestAnimationFrame).not.toHaveBeenCalled()
+      expect(noScroll.on).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
+      expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it('should open once the box is back', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const host = appendHost()
+      hosts.push(host)
+      const getClientRects = vi.spyOn(host.modal.dialog, 'getClientRects')
+      getClientRects.mockReturnValueOnce([] as unknown as DOMRectList)
+      host.modal.open()
+
+      host.modal.open()
+
+      expect(host.modal.isOpen).toBe(true)
+      expect(host.modal.dialog.open).toBe(true)
+    })
+
     it('should do nothing when the host is out of the page', () => {
       const host = document.createElement('test-modal-portal-host') as ModalPortalHost
 
@@ -267,6 +303,29 @@ describe('ModalPortalController', () => {
 
       expect(showModal).toHaveBeenCalledTimes(1)
       expect(host.modal.dialog.open).toBe(true)
+    })
+
+    it('should close the modal when the host moves where the dialog has no box', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const onClose = vi.fn()
+      const button = appendButton()
+      button.focus()
+      const host = appendHost()
+      const modal = new ModalPortalController(host, undefined, onClose)
+      modal.open()
+      runFrames()
+      vi.spyOn(modal.dialog, 'getClientRects').mockReturnValue([] as unknown as DOMRectList)
+
+      host.remove()
+      document.body.prepend(host)
+
+      expect(modal.isOpen).toBe(false)
+      expect(modal.dialog.open).toBe(false)
+      expect(modal.dialog.isConnected).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(noScroll.off).toHaveBeenCalledTimes(1)
+      expect(onClose).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
     })
 
     it('should open again once the host is back', async () => {

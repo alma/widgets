@@ -66,7 +66,10 @@ export class ModalPortalController implements ReactiveController {
   hostConnected(): void {
     if (!this.opened) return
     this.dialog.close()
-    this.dialog.showModal()
+    if (!this.showAsModal()) {
+      this.close()
+      return
+    }
     this.dialog.focus({ preventScroll: true })
   }
 
@@ -87,12 +90,16 @@ export class ModalPortalController implements ReactiveController {
       warnOnce("The modal doesn't open: this browser has no <dialog> support.")
       return
     }
+    const previousFocus = document.activeElement as HTMLElement | null
+    this.host.append(this.dialog)
+    if (!this.showAsModal()) {
+      this.dialog.remove()
+      return
+    }
     this.opened = true
-    this.returnFocusTo = document.activeElement as HTMLElement | null
+    this.returnFocusTo = previousFocus
     this.shouldClose = null
     this.toggleListeners(true)
-    this.host.append(this.dialog)
-    this.dialog.showModal()
     // showModal() focuses the close button, and the dialog took the focus before.
     this.dialog.focus({ preventScroll: true })
     // The page behind a modal can still scroll.
@@ -116,6 +123,16 @@ export class ModalPortalController implements ReactiveController {
     this.returnFocusTo = null
     noScroll.off()
     this.onClose?.()
+  }
+
+  // A `display: none` ancestor leaves the dialog without a box, but the page behind it is inert.
+  // So it closes the dialog again and returns false.
+  private showAsModal(): boolean {
+    this.dialog.showModal()
+    if (this.dialog.getClientRects().length > 0) return true
+    this.dialog.close()
+    warnOnce("The modal doesn't show: its container is hidden.")
+    return false
   }
 
   focusDialog(): void {
