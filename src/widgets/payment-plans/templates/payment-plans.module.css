@@ -25,95 +25,6 @@
   flex-wrap: wrap;
 }
 
-@media screen and (prefers-reduced-motion: reduce) {
-  .planButton {
-    font-family: 'Venn', sans-serif;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    transition: none;
-    padding: 2px 10px;
-    color: var(--alma-off-black);
-    border-radius: 4px;
-    font-weight: 700;
-    font-size: var(--alma-font-x-small);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 24px;
-    min-width: 24px;
-    margin: 0;
-  }
-}
-
-.planButton {
-  font-family: 'Venn', sans-serif;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 2px 10px;
-  color: var(--alma-off-black);
-  border-radius: 4px;
-  font-weight: 700;
-  font-size: var(--alma-font-x-small);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 24px;
-  min-width: 24px;
-  margin: 0;
-}
-
-.planButton:hover {
-  transform: scale(1.05);
-  background-color: transparent;
-}
-
-.planButton:focus,
-.planButton:focus-visible {
-  outline: 1px solid var(--alma-orange);
-  outline-offset: 2px;
-  background-color: transparent;
-}
-
-.planButton.monochrome:focus,
-.planButton.monochrome:focus-visible {
-  outline: 1px solid var(--alma-black);
-  outline-offset: 2px;
-}
-
-.planButton.notEligible {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* stylelint-disable-next-line a11y/no-outline-none */
-.planButton.notEligible:hover,
-.planButton.notEligible:focus {
-  transform: scale(1); /* Allow hover animation on disabled buttons for UX */
-  outline: none;  /* Remove focus outline on disabled buttons */
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.planButton.active {
-  color: var(--alma-white);
-  background: var(--alma-orange);
-}
-
-.planButton.active.monochrome {
-  background: var(--alma-off-black);
-}
-
-.planButton.active.notEligible {
-  background-color: var(--alma-white);
-  color: var(--alma-dark-gray);
-  cursor: not-allowed;
-}
-
 .hideBorder {
   border: none;
 }
@@ -165,25 +76,12 @@
   border: 0;
 }
 
-.notEligible {
-  color: var(--alma-dark-gray);
-}
-
-.loader {
-  overflow: hidden;
-  align-items: center;
-}
-
 .pending {
   align-items: center;
 }
 
 .clickable {
   cursor: pointer;
-}
-
-.unClickable {
-  cursor: not-allowed;
 }
 
 .knowMore {

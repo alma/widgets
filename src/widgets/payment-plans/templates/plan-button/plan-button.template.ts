@@ -5,8 +5,8 @@ import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isP1X } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/payment-plans/payment-plans.const'
-import styles from '@/widgets/payment-plans/templates/payment-plans.module.css'
 import { planButtonMessages } from '@/widgets/payment-plans/templates/plan-button/plan-button.messages'
+import styles from '@/widgets/payment-plans/templates/plan-button/plan-button.module.css'
 import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-description'
 
 export interface PlanButtonParams {
