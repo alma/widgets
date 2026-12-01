@@ -192,12 +192,37 @@ describe('getEligibility', () => {
       expect(warn).toHaveBeenCalledTimes(1)
     })
 
-    it('fails with one warning and sends no request for a value that is not an array', async () => {
+    it('fails with one warning when the delete of a corrupt entry throws', async () => {
       seed({ value: { installments_count: 3 }, timestamp: Date.now() })
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(throwing)
 
       expect(await getEligibility(input())).toEqual(FAILED)
       expect(fetchFromApi).not.toHaveBeenCalled()
       expect(warn).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('corrupt entries', () => {
+    it.each([
+      ['a value that is not an array', JSON.stringify({ value: { installments_count: 3 } })],
+      ['a value that is a string', JSON.stringify({ value: 'plans', timestamp: Date.now() })],
+      ['text that is not JSON', '{not json'],
+    ])('deletes the entry and sends one request for %s', async (_, raw) => {
+      sessionStorage.setItem(createKey(input()), raw)
+      sessionStorage.setItem('merchant-cart', 'keep me')
+      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
+
+      expect(await getEligibility(input())).toEqual({
+        status: StatusResponse.SUCCESS,
+        plans: mockPlansAllEligible,
+      })
+      expect(fetchFromApi).toHaveBeenCalledTimes(1)
+      expect(JSON.parse(sessionStorage.getItem(createKey(input()))!)).toEqual({
+        value: mockPlansAllEligible,
+        timestamp: Date.now(),
+      })
+      expect(sessionStorage.getItem('merchant-cart')).toBe('keep me')
+      expect(warn).not.toHaveBeenCalled()
     })
   })
 

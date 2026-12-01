@@ -52,13 +52,28 @@ const requestEligibility = async (input: EligibilityInput): Promise<EligibilityR
   return { status: StatusResponse.SUCCESS, plans: response }
 }
 
+// Deletes that entry only: the rest of sessionStorage is the merchant's.
+// Returns null when the request must go out.
+const discardEntry = (key: string): EligibilityResult | null => {
+  try {
+    deleteCache(key)
+  } catch (error) {
+    return fail('The eligibility cache entry could not be deleted.', error)
+  }
+  return null
+}
+
 // The cached result, or null when the request must go out.
-// For an expired entry, deletes that entry only: the rest of sessionStorage is the merchant's.
+// An expired or corrupt entry is deleted, so the request replaces it.
 const readCachedEligibility = (key: string): EligibilityResult | null => {
   let cachedEntry: unknown
   try {
     cachedEntry = getCache(key)
   } catch (error) {
+    // Only unparseable JSON is a corrupt entry. A storage error stays a failure.
+    if (error instanceof SyntaxError) {
+      return discardEntry(key)
+    }
     return fail('The eligibility cache could not be read.', error)
   }
   const cached = readEntryField(cachedEntry, 'value')
@@ -67,18 +82,13 @@ const readCachedEligibility = (key: string): EligibilityResult | null => {
   const expired = Boolean(timestamp) && isMoreThanOneHourAgo(timestamp as number)
 
   if (expired) {
-    try {
-      deleteCache(key)
-    } catch (error) {
-      return fail('The eligibility cache entry could not be deleted.', error)
-    }
-    return null
+    return discardEntry(key)
   }
   if (!cached) {
     return null
   }
   if (!Array.isArray(cached)) {
-    return fail('The eligibility cache entry is malformed.')
+    return discardEntry(key)
   }
   return { status: StatusResponse.SUCCESS, plans: cached }
 }
