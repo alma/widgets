@@ -1,0 +1,34 @@
+/* Declared inside the shadow root, so the page can't change them. main.css keeps a copy for the elements still in light DOM. */
+.root {
+  --alma-weight-normal: 400;
+  --alma-weight-medium: 500;
+  --alma-weight-semi-bold: 600;
+  --alma-weight-bold: 700;
+
+  /** Colors **/
+  --alma-orange: #fa5022;
+  --alma-soft-orange: #ffeadb;
+  --alma-blue: #60d2df;
+  --alma-soft-blue: #e7f8fa;
+  --alma-yellow: #ffcf00;
+  --alma-soft-yellow: #fff5cc;
+  --alma-green: #4bb543;
+  --alma-soft-green: #e2f3e1;
+  --alma-red: #cf2020;
+  --alma-soft-red: #ffecec;
+  --alma-off-white: #f9f9f9;
+  --alma-light-gray: #dcdcdc; /* Color recommended for better contrast based on accessibility requirements */
+  --alma-dark-gray: #4a4a4a; /* Color recommended for better contrast based on accessibility requirements */
+  --alma-off-black: #1a1a1a;
+  --alma-white: #fff;
+  --alma-black: #000;
+
+  /** Font **/
+  --alma-font-tiny: 10px;
+  --alma-font-x-small: 12px;
+  --alma-font-small: 14px;
+  --alma-font-base: 16px;
+  --alma-font-medium: 20px;
+  --alma-font-large: 24px;
+  --alma-font-x-large: 32px;
+}
