@@ -649,6 +649,23 @@ describe('AlmaPaymentPlans behaviour', () => {
       expect(onModalClose).not.toHaveBeenCalled()
     })
 
+    it('should not open by itself on a later update after the portal refused to open', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      vi.spyOn(HTMLDialogElement.prototype, 'getClientRects').mockReturnValueOnce(
+        [] as unknown as DOMRectList,
+      )
+      const { host } = await mount()
+
+      knowMore().click()
+      await (host as AlmaPaymentPlans).updateComplete
+      expect(portals()).toHaveLength(0)
+
+      ;(host as AlmaPaymentPlans).requestUpdate()
+      await (host as AlmaPaymentPlans).updateComplete
+
+      expect(portals()).toHaveLength(0)
+    })
+
     it('should stay closed when the host comes back in a later task', async () => {
       const { host } = await mount()
       const container = host?.parentElement as HTMLElement

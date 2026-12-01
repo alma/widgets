@@ -150,6 +150,19 @@ describe('PlansModalController', () => {
     expect(portals()).toHaveLength(0)
   })
 
+  it('should call onDismiss when the portal refuses to open, as in a hidden container', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(HTMLDialogElement.prototype, 'getClientRects').mockReturnValue(
+      [] as unknown as DOMRectList,
+    )
+
+    const host = await appendHost(paramsOf())
+
+    expect(host.modal.isOpen).toBe(false)
+    expect(portals()).toHaveLength(0)
+    expect(host.onDismiss).toHaveBeenCalledOnce()
+  })
+
   it('should pick the title from the given plans, with a deferred plan', async () => {
     await appendHost(
       paramsOf({ eligiblePlans: mockPlansAllEligible as EligibilityPlanToDisplay[] }),
