@@ -43,10 +43,12 @@ Lit sets no naming rule for templates, so these follow lit.dev's examples and th
 - **NAME-05** A part of an element's template that stays inside the element is a `private render<Part>()` method, such as `renderPlans()`. A part in its own `.template.ts` file is a template function instead (ARCH-11). Why: lit.dev uses this form, and the name tells it apart from the exported templates. Check: review.
 - **NAME-06** A controller class is `<Name>Controller` in `<name>.controller.ts`, and the host type it needs is `<Name>Host`, such as `EligibilityController` and `EligibilityHost`. Why: Lit names controllers this way, and `src/` already does. Check: review.
 - **NAME-07** Internal reactive state is a `@state() private` field without the underscore of lit.dev's examples, such as `@state() private activeIndex`. Why: the rest of `src/` writes private members as `private` or `private readonly`, with no underscore. Check: review.
-- **NAME-08** A template imports its own CSS module as `styles`. A `.messages.ts` file exports `<part>Messages` objects built with `defineMessages`, such as `legalMentionsMessages`. Why: `src/` already uses these names. Check: review.
+- **NAME-08** A template of an element still in light DOM imports its own CSS module as `styles`. A `.messages.ts` file exports `<part>Messages` objects built with `defineMessages`, such as `legalMentionsMessages`. Why: `src/` already uses these names. Check: review.
 
 ## Elements still in light DOM
 
 This section goes when the last element moves into its shadow root.
 
 An element that extends `LightDomElement` renders in light DOM, and lint still bans `attachShadow`, `static styles` and `adoptedStyleSheets`. A change to such an element leaves it in light DOM: moving it is a change of its own, and that change adds the unit test of ARCH-06. Until the last one moves, `documentation.md` still tells merchants that they can style the `alma-` classes.
+
+The modal's `<dialog>` sits in the light DOM of its host, so `alma-payment-plans` shows it through a `<slot name="modal">` at the end of `plansContentTemplate`, outside `.root`, and `ModalPortalController` sets `slot="modal"` on it. This slot is the one exception to ARCH-25: only our dialog fills it, and no document offers it to merchants. It goes when the modal moves into its shadow root.
