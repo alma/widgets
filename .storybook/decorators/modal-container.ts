@@ -4,7 +4,7 @@ import { ref } from 'lit/directives/ref.js'
 import { action } from 'storybook/actions'
 
 import { createIntl } from '@/shared/i18n/create-intl'
-import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
+import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
 import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
 import { fullViewportTemplate } from './full-viewport'
