@@ -1,10 +1,4 @@
-import {
-  createKey,
-  deleteCache,
-  getCache,
-  isMoreThanOneHourAgo,
-  setCache,
-} from '@/domain/api/eligibility-cache'
+import { createKey, readCache, setCache } from '@/domain/api/eligibility-cache'
 import type { EligibilityInput } from '@/domain/api/eligibility.types'
 import { mockButtonPlans } from '@/test/fixtures/plans'
 
@@ -19,18 +13,8 @@ vi.mock('@/config/build-version.const', () => ({
   },
 }))
 
+const HOUR = 3600000
 const SANDBOX = 'https://api.sandbox.getalma.eu'
-
-describe('isMoreThanOneHourAgo', () => {
-  it.each([
-    { age: 3600001, expected: true },
-    { age: 3600000, expected: true },
-    { age: 3599999, expected: false },
-    { age: 1000, expected: false },
-  ])('should return $expected for a timestamp $age ms ago', ({ age, expected }) => {
-    expect(isMoreThanOneHourAgo(Date.now() - age)).toBe(expected)
-  })
-})
 
 describe('createKey', () => {
   const input = (overrides: Partial<EligibilityInput> = {}): EligibilityInput => ({
@@ -65,11 +49,11 @@ describe('createKey', () => {
     })
     buildVersion.current = '3.1.0'
     setCache(createKey(input()), mockButtonPlans)
-    expect(getCache(createKey(input()))).not.toBeNull()
+    expect(readCache(createKey(input()))).not.toBeNull()
 
     buildVersion.current = '3.1.1'
 
-    expect(getCache(createKey(input()))).toBeNull()
+    expect(readCache(createKey(input()))).toBeNull()
   })
 
   it('keeps the key order of the plans as given', () => {
@@ -81,57 +65,100 @@ describe('createKey', () => {
   })
 })
 
-describe('the cache functions', () => {
-  it('should call the dedicated sessionStorage functions', () => {
-    expect(getCache('someKey')).toEqual(null)
-    setCache('someKey', mockButtonPlans)
-
-    // Date.now() is fixed by src/test/setup.ts.
-    expect(getCache('someKey')).toStrictEqual({
-      value: mockButtonPlans,
-      timestamp: 1638350762000,
-    })
-
-    setCache('otherKey', [mockButtonPlans[0]])
-
-    deleteCache('someKey')
-    expect(getCache('someKey')).toEqual(null)
-    expect(getCache('otherKey')).toStrictEqual({
-      value: [mockButtonPlans[0]],
-      timestamp: 1638350762000,
-    })
-  })
-
+describe('setCache', () => {
   it('stores the value and the write time', () => {
     setCache('key', [])
     expect(sessionStorage.getItem('key')).toBe('{"value":[],"timestamp":1638350762000}')
   })
 
-  it('deletes only the given key', () => {
+  it('reads back what it wrote, whatever the other keys', () => {
+    setCache('someKey', mockButtonPlans)
+    setCache('otherKey', [mockButtonPlans[0]])
+
+    expect(readCache('someKey')).toEqual(mockButtonPlans)
+    expect(readCache('otherKey')).toEqual([mockButtonPlans[0]])
+  })
+
+  it('lets a storage error through', () => {
+    const error = new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw error
+    })
+    expect(() => setCache('key', [])).toThrow(error)
+  })
+})
+
+describe('readCache', () => {
+  const seed = (entry: unknown) => sessionStorage.setItem('key', JSON.stringify(entry))
+
+  it('returns the plans of a fresh entry', () => {
+    setCache('key', mockButtonPlans)
+    expect(readCache('key')).toEqual(mockButtonPlans)
+  })
+
+  it('returns null for a missing entry', () => {
+    expect(readCache('key')).toBeNull()
+  })
+
+  it('keeps an entry without timestamp, which never expires', () => {
+    seed({ value: mockButtonPlans })
+    expect(readCache('key')).toEqual(mockButtonPlans)
+  })
+
+  it.each([
+    { age: HOUR + 1, expired: true },
+    { age: HOUR, expired: true },
+    { age: HOUR - 1, expired: false },
+  ])('treats an entry written $age ms ago as expired: $expired', ({ age, expired }) => {
+    seed({ value: mockButtonPlans, timestamp: Date.now() - age })
+
+    expect(readCache('key')).toEqual(expired ? null : mockButtonPlans)
+    expect(sessionStorage.getItem('key') === null).toBe(expired)
+  })
+
+  it('deletes only the expired entry', () => {
     sessionStorage.setItem('merchant-cart', 'keep me')
-    setCache('key', [])
-    deleteCache('key')
-    expect(sessionStorage.length).toBe(1)
+    seed({ value: mockButtonPlans, timestamp: Date.now() - HOUR })
+    readCache('key')
     expect(sessionStorage.getItem('merchant-cart')).toBe('keep me')
   })
 
-  it('throws for an entry that is not JSON', () => {
-    sessionStorage.setItem('key', '{not json')
-    expect(() => getCache('key')).toThrow(SyntaxError)
+  it.each([
+    ['an expired entry with no value', { timestamp: Date.now() - HOUR }],
+    ['an entry with an empty value', null],
+  ])('returns null for %s', (_, entry) => {
+    seed(entry)
+    expect(readCache('key')).toBeNull()
   })
 
-  it('lets each sessionStorage error through', () => {
-    const error = new DOMException('The operation is insecure.', 'SecurityError')
-    const fail = () => {
-      throw error
-    }
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(fail)
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(fail)
-    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(fail)
+  it.each([
+    ['a value that is not an array', JSON.stringify({ value: { installments_count: 3 } })],
+    ['a value that is a string', JSON.stringify({ value: 'plans', timestamp: Date.now() })],
+    ['text that is not JSON', '{not json'],
+  ])('deletes a corrupt entry and returns null for %s', (_, raw) => {
+    sessionStorage.setItem('key', raw)
+    sessionStorage.setItem('merchant-cart', 'keep me')
 
-    expect(() => getCache('key')).toThrow(error)
-    expect(() => setCache('key', [])).toThrow(error)
-    expect(() => deleteCache('key')).toThrow(error)
+    expect(readCache('key')).toBeNull()
+    expect(sessionStorage.getItem('key')).toBeNull()
+    expect(sessionStorage.getItem('merchant-cart')).toBe('keep me')
+  })
+
+  it('lets a storage error through when it reads', () => {
+    const error = new DOMException('The operation is insecure.', 'SecurityError')
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw error
+    })
+    expect(() => readCache('key')).toThrow(error)
+  })
+
+  it('lets a storage error through when it deletes', () => {
+    const error = new DOMException('The operation is insecure.', 'SecurityError')
+    seed({ value: mockButtonPlans, timestamp: Date.now() - HOUR })
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw error
+    })
+    expect(() => readCache('key')).toThrow(error)
   })
 
   it('lets the error of a sessionStorage getter through', () => {
@@ -143,7 +170,7 @@ describe('the cache functions', () => {
       },
     })
     try {
-      expect(() => getCache('key')).toThrow(DOMException)
+      expect(() => readCache('key')).toThrow(DOMException)
     } finally {
       Object.defineProperty(window, 'sessionStorage', descriptor as PropertyDescriptor)
     }

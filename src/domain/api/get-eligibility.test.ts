@@ -64,14 +64,7 @@ describe('getEligibility', () => {
   })
 
   describe('cache age', () => {
-    it('uses an entry without timestamp, which never expires', async () => {
-      seed({ value: mockPlansAllEligible })
-
-      expect((await getEligibility(input())).status).toBe(StatusResponse.SUCCESS)
-      expect(fetchFromApi).not.toHaveBeenCalled()
-    })
-
-    it('sends one request and shows the plans for an expired entry', async () => {
+    it('sends one request and rewrites the entry when it expired', async () => {
       seed({ value: [mockPlansAllEligible[0]], timestamp: Date.now() - HOUR })
       vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
 
@@ -86,30 +79,13 @@ describe('getEligibility', () => {
       })
     })
 
-    it('keeps the keys the widget did not write when an entry expired', async () => {
-      sessionStorage.setItem('merchant-cart', 'keep me')
-      seed({ value: mockPlansAllEligible, timestamp: Date.now() - HOUR })
-      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
-
-      await getEligibility(input())
-
-      expect(sessionStorage.getItem('merchant-cart')).toBe('keep me')
-    })
-
-    it('sends the request when the expired entry has no value', async () => {
-      seed({ timestamp: Date.now() - HOUR })
+    it('sends one request for a corrupt entry', async () => {
+      sessionStorage.setItem(createKey(input()), '{not json')
       vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
 
       expect((await getEligibility(input())).status).toBe(StatusResponse.SUCCESS)
       expect(fetchFromApi).toHaveBeenCalledTimes(1)
-    })
-
-    it('sends the request for an entry with an empty value', async () => {
-      seed(null)
-      vi.mocked(fetchFromApi).mockResolvedValue([])
-
-      expect(await getEligibility(input())).toEqual({ status: StatusResponse.SUCCESS, plans: [] })
-      expect(fetchFromApi).toHaveBeenCalledTimes(1)
+      expect(warn).not.toHaveBeenCalled()
     })
   })
 
@@ -190,39 +166,6 @@ describe('getEligibility', () => {
       expect(await getEligibility(input())).toEqual(FAILED)
       expect(fetchFromApi).not.toHaveBeenCalled()
       expect(warn).toHaveBeenCalledTimes(1)
-    })
-
-    it('fails with one warning when the delete of a corrupt entry throws', async () => {
-      seed({ value: { installments_count: 3 }, timestamp: Date.now() })
-      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(throwing)
-
-      expect(await getEligibility(input())).toEqual(FAILED)
-      expect(fetchFromApi).not.toHaveBeenCalled()
-      expect(warn).toHaveBeenCalledTimes(1)
-    })
-  })
-
-  describe('corrupt entries', () => {
-    it.each([
-      ['a value that is not an array', JSON.stringify({ value: { installments_count: 3 } })],
-      ['a value that is a string', JSON.stringify({ value: 'plans', timestamp: Date.now() })],
-      ['text that is not JSON', '{not json'],
-    ])('deletes the entry and sends one request for %s', async (_, raw) => {
-      sessionStorage.setItem(createKey(input()), raw)
-      sessionStorage.setItem('merchant-cart', 'keep me')
-      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
-
-      expect(await getEligibility(input())).toEqual({
-        status: StatusResponse.SUCCESS,
-        plans: mockPlansAllEligible,
-      })
-      expect(fetchFromApi).toHaveBeenCalledTimes(1)
-      expect(JSON.parse(sessionStorage.getItem(createKey(input()))!)).toEqual({
-        value: mockPlansAllEligible,
-        timestamp: Date.now(),
-      })
-      expect(sessionStorage.getItem('merchant-cart')).toBe('keep me')
-      expect(warn).not.toHaveBeenCalled()
     })
   })
 
