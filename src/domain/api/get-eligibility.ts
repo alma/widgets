@@ -1,6 +1,6 @@
 import {
-  clearCache,
   createKey,
+  deleteCache,
   getCache,
   isMoreThanOneHourAgo,
   setCache,
@@ -12,7 +12,6 @@ import { warnOnce } from '@/lib/errors'
 import { fetchFromApi } from '@/lib/http'
 
 const FAILED: EligibilityResult = { status: StatusResponse.FAILED, plans: [] }
-const PENDING: EligibilityResult = { status: StatusResponse.PENDING, plans: [] }
 
 const fail = (message: string, error?: unknown): EligibilityResult => {
   warnOnce(message, error)
@@ -54,7 +53,7 @@ const requestEligibility = async (input: EligibilityInput): Promise<EligibilityR
 }
 
 // The cached result, or null when the request must go out.
-// For an expired entry, clears all of sessionStorage.
+// For an expired entry, deletes that entry only: the rest of sessionStorage is the merchant's.
 const readCachedEligibility = (key: string): EligibilityResult | null => {
   let cachedEntry: unknown
   try {
@@ -69,22 +68,19 @@ const readCachedEligibility = (key: string): EligibilityResult | null => {
 
   if (expired) {
     try {
-      clearCache()
+      deleteCache(key)
     } catch (error) {
-      return fail('The eligibility cache could not be cleared.', error)
+      return fail('The eligibility cache entry could not be deleted.', error)
     }
-    // Sends no request and keeps loading until the next widget.
-    if (cached) {
-      return PENDING
-    }
-  } else if (cached) {
-    if (!Array.isArray(cached)) {
-      return fail('The eligibility cache entry is malformed.')
-    }
-    return { status: StatusResponse.SUCCESS, plans: cached }
+    return null
   }
-
-  return null
+  if (!cached) {
+    return null
+  }
+  if (!Array.isArray(cached)) {
+    return fail('The eligibility cache entry is malformed.')
+  }
+  return { status: StatusResponse.SUCCESS, plans: cached }
 }
 
 // Cache first. Never rejects. A sent request always finishes and writes the cache.

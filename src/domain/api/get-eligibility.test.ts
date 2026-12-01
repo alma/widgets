@@ -71,11 +71,29 @@ describe('getEligibility', () => {
       expect(fetchFromApi).not.toHaveBeenCalled()
     })
 
-    it('sends no request and stays pending for an expired entry', async () => {
-      seed({ value: mockPlansAllEligible, timestamp: Date.now() - HOUR })
+    it('sends one request and shows the plans for an expired entry', async () => {
+      seed({ value: [mockPlansAllEligible[0]], timestamp: Date.now() - HOUR })
+      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
 
-      expect(await getEligibility(input())).toEqual({ status: StatusResponse.PENDING, plans: [] })
-      expect(fetchFromApi).not.toHaveBeenCalled()
+      expect(await getEligibility(input())).toEqual({
+        status: StatusResponse.SUCCESS,
+        plans: mockPlansAllEligible,
+      })
+      expect(fetchFromApi).toHaveBeenCalledTimes(1)
+      expect(JSON.parse(sessionStorage.getItem(createKey(input()))!)).toEqual({
+        value: mockPlansAllEligible,
+        timestamp: Date.now(),
+      })
+    })
+
+    it('keeps the keys the widget did not write when an entry expired', async () => {
+      sessionStorage.setItem('merchant-cart', 'keep me')
+      seed({ value: mockPlansAllEligible, timestamp: Date.now() - HOUR })
+      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
+
+      await getEligibility(input())
+
+      expect(sessionStorage.getItem('merchant-cart')).toBe('keep me')
     })
 
     it('sends the request when the expired entry has no value', async () => {
@@ -165,9 +183,9 @@ describe('getEligibility', () => {
       expect(warn).toHaveBeenCalledTimes(1)
     })
 
-    it('fails with one warning when the clear of an expired entry throws', async () => {
+    it('fails with one warning when the delete of an expired entry throws', async () => {
       seed({ value: mockPlansAllEligible, timestamp: Date.now() - HOUR })
-      vi.spyOn(Storage.prototype, 'clear').mockImplementation(throwing)
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(throwing)
 
       expect(await getEligibility(input())).toEqual(FAILED)
       expect(fetchFromApi).not.toHaveBeenCalled()

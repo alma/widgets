@@ -39,8 +39,3 @@ export const setCache = (key: string, value: EligibilityPlan[]): void => {
 export const deleteCache = (key: string): void => {
   sessionStorage.removeItem(key)
 }
-
-// Removes every key, the merchant's too.
-export const clearCache = (): void => {
-  sessionStorage.clear()
-}

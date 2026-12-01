@@ -1,5 +1,4 @@
 import {
-  clearCache,
   createKey,
   deleteCache,
   getCache,
@@ -101,9 +100,6 @@ describe('the cache functions', () => {
       value: [mockButtonPlans[0]],
       timestamp: 1638350762000,
     })
-
-    clearCache()
-    expect(getCache('otherKey')).toEqual(null)
   })
 
   it('stores the value and the write time', () => {
@@ -111,10 +107,12 @@ describe('the cache functions', () => {
     expect(sessionStorage.getItem('key')).toBe('{"value":[],"timestamp":1638350762000}')
   })
 
-  it('clears the keys that the widget did not write', () => {
+  it('deletes only the given key', () => {
     sessionStorage.setItem('merchant-cart', 'keep me')
-    clearCache()
-    expect(sessionStorage.length).toBe(0)
+    setCache('key', [])
+    deleteCache('key')
+    expect(sessionStorage.length).toBe(1)
+    expect(sessionStorage.getItem('merchant-cart')).toBe('keep me')
   })
 
   it('throws for an entry that is not JSON', () => {
@@ -130,12 +128,10 @@ describe('the cache functions', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(fail)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(fail)
     vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(fail)
-    vi.spyOn(Storage.prototype, 'clear').mockImplementation(fail)
 
     expect(() => getCache('key')).toThrow(error)
     expect(() => setCache('key', [])).toThrow(error)
     expect(() => deleteCache('key')).toThrow(error)
-    expect(() => clearCache()).toThrow(error)
   })
 
   it('lets the error of a sessionStorage getter through', () => {
