@@ -1,37 +1,37 @@
 :root {
-  --weight-normal: 400;
-  --weight-medium: 500;
-  --weight-semi-bold: 600;
-  --weight-bold: 700;
+  --alma-weight-normal: 400;
+  --alma-weight-medium: 500;
+  --alma-weight-semi-bold: 600;
+  --alma-weight-bold: 700;
 
   /** Colors **/
   --alma-orange: #fa5022;
-  --soft-orange: #ffeadb;
+  --alma-soft-orange: #ffeadb;
   --alma-blue: #60d2df;
-  --soft-blue: #e7f8fa;
+  --alma-soft-blue: #e7f8fa;
   --alma-yellow: #ffcf00;
-  --soft-yellow: #fff5cc;
+  --alma-soft-yellow: #fff5cc;
   --alma-green: #4bb543;
-  --soft-green: #e2f3e1;
+  --alma-soft-green: #e2f3e1;
   --alma-red: #cf2020;
-  --soft-red: #ffecec;
-  --off-white: #f9f9f9;
-  --light-gray: #dcdcdc; /* Color recommended for better contrast based on accessibility requirements */
-  --dark-gray: #4a4a4a; /* Color recommended for better contrast based on accessibility requirements */
-  --off-black: #1a1a1a;
-  --white: #fff;
-  --black: #000;
+  --alma-soft-red: #ffecec;
+  --alma-off-white: #f9f9f9;
+  --alma-light-gray: #dcdcdc; /* Color recommended for better contrast based on accessibility requirements */
+  --alma-dark-gray: #4a4a4a; /* Color recommended for better contrast based on accessibility requirements */
+  --alma-off-black: #1a1a1a;
+  --alma-white: #fff;
+  --alma-black: #000;
 
   /** Font **/
 
   /* Some merchants override font size which impacts rem - using px instead even if not recommended for accessibility */
-  --font-tiny: 10px;
-  --font-x-small: 12px;
-  --font-small: 14px;
-  --font-base: 16px;
-  --font-medium: 20px;
-  --font-large: 24px;
-  --font-x-large: 32px;
+  --alma-font-tiny: 10px;
+  --alma-font-x-small: 12px;
+  --alma-font-small: 14px;
+  --alma-font-base: 16px;
+  --alma-font-medium: 20px;
+  --alma-font-large: 24px;
+  --alma-font-x-large: 32px;
 }
 
 /** Venn **/

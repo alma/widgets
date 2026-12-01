@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  font-size: var(--font-base);
+  font-size: var(--alma-font-base);
   line-height: 135%;
   margin-bottom: 6px;
   width: 100%;
@@ -18,7 +18,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: var(--soft-orange);
+  background-color: var(--alma-soft-orange);
   margin-right: 16px;
   z-index: 1;
 }
@@ -33,11 +33,11 @@
 
 @media screen and (min-width: 800px) {
   .installment {
-    font-size: var(--font-base);
+    font-size: var(--alma-font-base);
   }
 
   .dot::after {/* stylelint-disable-line a11y/content-property-no-static-value */
-    border-left: 2px solid var(--off-white);
+    border-left: 2px solid var(--alma-off-white);
     height: 18px;
     margin-left: 4px;
     content: " ";

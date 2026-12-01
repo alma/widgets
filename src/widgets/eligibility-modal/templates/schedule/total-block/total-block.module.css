@@ -1,6 +1,6 @@
 .container {
   font-family: 'Argent', sans-serif;
-  background-color: var(--off-white);
+  background-color: var(--alma-off-white);
   border-radius: 20px;
   padding: 16px;
   z-index: 2;
@@ -13,7 +13,7 @@
   border: none;
   padding: 0;
   margin: 0;
-  color: var(--off-black);
+  color: var(--alma-off-black);
   text-decoration: none;
 }
 
@@ -25,7 +25,7 @@
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  font-size: var(--font-medium);
+  font-size: var(--alma-font-medium);
 }
 
 .fees {
@@ -33,8 +33,8 @@
   font-family: 'Venn', sans-serif;
   flex-direction: row;
   justify-content: space-between;
-  font-weight: var(--weight-bold);
-  font-size: var(--font-small);
+  font-weight: var(--alma-weight-bold);
+  font-size: var(--alma-font-small);
   line-height: 135%;
 }
 

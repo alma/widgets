@@ -31,6 +31,8 @@ module.exports = {
     'at-rule-disallowed-list': ['layer'],
     'selector-pseudo-class-disallowed-list': ['where', 'host', 'host-context'],
     'selector-pseudo-element-disallowed-list': ['part', 'slotted'],
+    // The --alma- prefix keeps our names apart from the page's.
+    'custom-property-pattern': '^alma-',
   },
   ignoreFiles: [
     '**/*.js',
