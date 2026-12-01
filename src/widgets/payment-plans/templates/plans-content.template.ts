@@ -8,7 +8,6 @@ import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.template'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/payment-plans/payment-plans.const'
 import { loaderTemplate } from '@/widgets/payment-plans/templates/loader/loader.template'
-import styles from '@/widgets/payment-plans/templates/payment-plans.module.css'
 import { planButtonTemplate } from '@/widgets/payment-plans/templates/plan-button/plan-button.template'
 import { plansContentMessages } from '@/widgets/payment-plans/templates/plans-content.messages'
 
@@ -17,10 +16,8 @@ type OpenEvent = MouseEvent | KeyboardEvent
 const isEnterOrSpace = (event: KeyboardEvent) => event.key === 'Enter' || event.key === ' '
 
 // No ID, no alma-* class, no hideBorder and no alert region.
-export const plansLoadingTemplate = (): TemplateResult => {
-  const classes = classMap({ [styles.widgetContainer]: true, [styles.pending]: true })
-  return html`<div class=${classes}>${loaderTemplate()}</div>`
-}
+export const plansLoadingTemplate = (): TemplateResult =>
+  html`<div class="root widget-container pending">${loaderTemplate()}</div>`
 
 export interface PlansContentParams {
   plans: EligibilityPlanToDisplay[]
@@ -44,9 +41,9 @@ const knowMoreTemplate = (
   intl: IntlShape,
 ): TemplateResult => {
   const classes = classMap({
-    [styles.knowMore]: true,
-    [styles.clickable]: true,
-    [styles.monochrome]: !!monochrome,
+    'know-more': true,
+    clickable: true,
+    monochrome: !!monochrome,
     [STATIC_CUSTOMISATION_CLASSES.knowMoreAction]: true,
   })
   const onKeyDown = (event: KeyboardEvent) => {
@@ -75,7 +72,7 @@ const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateRes
   const { plans, current, monochrome, onPlanHover, onPlanLeave, onPlanKeyDown, onPlanClick } =
     params
   const classes = classMap({
-    [styles.paymentPlans]: true,
+    'payment-plans': true,
     [STATIC_CUSTOMISATION_CLASSES.eligibilityOptions]: true,
   })
   // Keyed, so a button follows its plan when the list changes.
@@ -110,9 +107,9 @@ const infoTemplate = (
 ): TemplateResult => {
   const notEligible = !plans[current]?.eligible
   const classes = classMap({
-    [styles.info]: true,
+    info: true,
     [STATIC_CUSTOMISATION_CLASSES.notEligibleOption]: notEligible,
-    [styles.clickable]: isInfoClickable,
+    clickable: isInfoClickable,
     [STATIC_CUSTOMISATION_CLASSES.paymentInfo]: true,
   })
   const onKeyDown = (event: KeyboardEvent) => {
@@ -132,7 +129,7 @@ const infoTemplate = (
     @click=${isInfoClickable ? onOpenModal : nothing}
     @keydown=${isInfoClickable ? onKeyDown : nothing}
   >${info}</div>`
-  return html`<div role="region" aria-labelledby="payment-info-title" class=${styles.infoContainer}>
+  return html`<div role="region" aria-labelledby="payment-info-title" class="info-container">
     <div id="payment-info-title" class="sr-only" role="heading" aria-level="2">${title}</div>
     ${infoLine}
   </div>`
@@ -140,7 +137,7 @@ const infoTemplate = (
 
 // On one line, so the region holds no whitespace between announcements.
 const announcementTemplate = (text: string) =>
-  html`<div role="alert" aria-live="assertive" class=${styles.announceText}>${text}</div>`
+  html`<div role="alert" aria-live="assertive" class="root announce-text">${text}</div>`
 
 export const plansContentTemplate = (
   params: PlansContentParams,
@@ -148,13 +145,14 @@ export const plansContentTemplate = (
 ): TemplateResult => {
   const { monochrome, hideBorder, announceText } = params
   const rootClasses = classMap({
-    [styles.widgetContainer]: true,
-    [styles.hideBorder]: !!hideBorder,
-    [styles.monochrome]: !!monochrome,
+    root: true,
+    'widget-container': true,
+    'hide-border': !!hideBorder,
+    monochrome: !!monochrome,
     [STATIC_CUSTOMISATION_CLASSES.container]: true,
   })
   const lineClasses = classMap({
-    [styles.primaryContainer]: true,
+    'primary-container': true,
     [STATIC_CUSTOMISATION_CLASSES.eligibilityLine]: true,
   })
   const title = intl.formatMessage(plansContentMessages.sectionTitle)
@@ -169,6 +167,7 @@ export const plansContentTemplate = (
     </div>
     ${infoTemplate(params, intl)}
   </div>`
-  // One literal for both would put a text node between them.
-  return html`${widget}${announcementTemplate(announceText)}`
+  // One literal for both would put a text node between them. The slot shows the modal's dialog,
+  // which sits in the host until the modal moves into its shadow root.
+  return html`${widget}${announcementTemplate(announceText)}<slot name="modal"></slot>`
 }

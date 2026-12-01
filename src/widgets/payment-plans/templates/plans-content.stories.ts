@@ -6,6 +6,7 @@ import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
 import { createIntl } from '@/shared/i18n/create-intl'
 import { mockDisplayPlansAllEligible } from '@/test/fixtures/plans'
+import { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
 import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
 import {
   plansLoadingTemplate,
@@ -22,6 +23,7 @@ const isClickable = (plan: EligibilityPlanToDisplay | undefined) =>
   !!plan?.eligible && requiresLegalDisclosure(plan)
 
 const meta: Meta<Args> = {
+  parameters: { shadowStyles: AlmaPaymentPlans.styles },
   render: (args, { globals }) => {
     const intl = createIntl(globals.locale)
     const plan = args.plans[args.current]

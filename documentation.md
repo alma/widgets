@@ -165,7 +165,13 @@ If your page also loads another copy of Lit, that copy creates a policy with the
 Content-Security-Policy: require-trusted-types-for 'script'; trusted-types lit-html 'allow-duplicates'
 ```
 
-The widgets add no `<style>` element to your page. Their styles come from `widgets.css`, so they need no style nonce, and you don't need to set `window.litNonce`.
+The widgets add no `<style>` element to your page. The Modal takes its styles from `widgets.css`. PaymentPlans keeps its styles inside its shadow root, where most browsers apply them without a `<style>` element. Safari before 16.4 and Firefox before 101 can't, so Lit adds a `<style>` element to the shadow root instead, and a `style-src` directive without `'unsafe-inline'` blocks it. If your policy has such a directive, give the nonce of your styles to Lit before the widgets' script loads:
+
+```html
+<script nonce="<YOUR SCRIPT NONCE>">
+  window.litNonce = '<YOUR STYLE NONCE>'
+</script>
+```
 
 ## Files
 

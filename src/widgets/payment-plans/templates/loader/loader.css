@@ -1,18 +1,18 @@
-.loadingIndicator {
+.loading-indicator {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
 }
 
-.line1 {
+.line-1 {
   width: 100%;
   height: 20px;
   background-color: var(--alma-light-gray);
   border-radius: 2px;
 }
 
-.line2 {
+.line-2 {
   width: 60%;
   height: 15px;
   margin-top: 16px;

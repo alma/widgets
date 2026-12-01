@@ -80,13 +80,13 @@ describe('plansContentTemplate', () => {
     it('should hide the border with hideBorder: true', () => {
       renderContent({ hideBorder: true })
 
-      expect(screen.getByTestId('widget-container')).toHaveClass('hideBorder')
+      expect(screen.getByTestId('widget-container')).toHaveClass('hide-border')
     })
 
     it('should keep the border with hideBorder: false', () => {
       renderContent({ hideBorder: false })
 
-      expect(screen.getByTestId('widget-container')).not.toHaveClass('hideBorder')
+      expect(screen.getByTestId('widget-container')).not.toHaveClass('hide-border')
     })
 
     it('should put no monochrome class anywhere, and paint the logo orange, with monochrome: false', () => {
@@ -103,7 +103,16 @@ describe('plansContentTemplate', () => {
       renderContent()
 
       const alertRegion = screen.getByRole('alert')
-      expect(alertRegion).toHaveClass('announceText')
+      expect(alertRegion).toHaveClass('announce-text')
+    })
+
+    it('should end with the modal slot, outside the root', () => {
+      const container = renderContent()
+
+      const slot = container.lastElementChild
+      expect(slot?.localName).toBe('slot')
+      expect(slot).toHaveAttribute('name', 'modal')
+      expect(slot?.parentElement).toBe(container)
     })
   })
 
