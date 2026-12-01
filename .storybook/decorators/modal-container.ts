@@ -1,14 +1,29 @@
 import type { Decorator } from '@storybook/web-components-vite'
 import { html } from 'lit'
+import { ref } from 'lit/directives/ref.js'
 import { action } from 'storybook/actions'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
 import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
+import { fullViewportTemplate } from './full-viewport'
+
+// Opens the story's dialog as a modal, as the widget does, so it gets the backdrop and the top layer.
+// Lit sets a ref before it adds the element to the document, and showModal() needs it there.
+const openAsModal = (element?: Element): void => {
+  if (!(element instanceof HTMLDialogElement)) return
+  queueMicrotask(() => {
+    if (!element.isConnected || element.open) return
+    element.showModal()
+    // showModal() focuses the close button, and no story starts with a focus ring.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  })
+}
+
 // main.css scopes some rules, .sr-only among them, to the open modal's container.
-// 'frame' adds react-modal's overlay and content classes, which place and size the shell and the
-// layouts: without the fixed overlay, the mobile modal shifts by the canvas padding.
+// 'frame' renders the shell in a modal <dialog> with the modal's classes,
+// which place and size the shell and the layouts.
 // 'shell' also wraps the story in the shell, whose header and content div the layouts' CSS relies on.
 export const withModalContainer: Decorator = (story, { parameters, globals }) => {
   const { modalContainer } = parameters
@@ -25,7 +40,9 @@ export const withModalContainer: Decorator = (story, { parameters, globals }) =>
           intl: createIntl(globals.locale),
         })
       : story()
-  return html`<div class=${styles.overlay}>
-    <div id="alma-widget-modal-main-container" class=${styles.modal}>${content}</div>
-  </div>`
+  return fullViewportTemplate(
+    html`<dialog id="alma-widget-modal-main-container" class=${styles.modal} ${ref(openAsModal)}>
+      <div class=${styles.frame}>${content}</div>
+    </dialog>`,
+  )
 }

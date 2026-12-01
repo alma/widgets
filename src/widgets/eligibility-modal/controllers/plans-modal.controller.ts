@@ -45,7 +45,7 @@ export class PlansModalController {
 
   private isSyncing = false
 
-  // onDismiss: closed by a disconnect or closeModalOf(), not by sync().
+  // onDismiss: closed by a disconnect or closeModalOf(), or refused, but not closed by sync().
   constructor(host: PlansModalHost, onRequestClose: RequestClose, onDismiss?: () => void) {
     this.onRequestClose = onRequestClose
     this.onDismiss = onDismiss
@@ -71,8 +71,12 @@ export class PlansModalController {
     if (!this.portal.isOpen) {
       this.currentPlanIndex = params.initialPlanIndex()
       this.portal.open()
-      // A disconnected host can't open it.
-      if (!this.portal.isOpen) return
+      // The portal refuses a host out of the page and a hidden container. Else the host keeps
+      // asking for a modal that isn't there, and opens it when the container shows again.
+      if (!this.portal.isOpen) {
+        this.onDismiss?.()
+        return
+      }
       this.bigScreen = watchMediaQuery(desktopMediaQuery, this.renderContent)
     }
     this.renderContent()

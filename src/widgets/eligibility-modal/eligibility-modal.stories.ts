@@ -93,7 +93,7 @@ const meta = {
     locale: Locale.fr,
     plans: MERCHANT_PLANS,
   },
-  parameters: { msw: { handlers: [eligibilityPlans(mockPlansAllEligible)] } },
+  parameters: { msw: { handlers: [eligibilityPlans(mockPlansAllEligible)] }, fullViewport: true },
   render: ({ plan, transactionCountry, ...options }) => {
     const openButton = document.createElement('button')
     openButton.id = OPEN_BUTTON_ID
