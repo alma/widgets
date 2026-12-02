@@ -3,6 +3,7 @@ import noScroll from 'no-scroll'
 
 import { warnOnce } from '@/lib/errors'
 import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
+import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 
 export type ModalPortalHost = ReactiveControllerHost & HTMLElement
 
@@ -48,6 +49,8 @@ export class ModalPortalController implements ReactiveController {
     // main.css and merchant CSS select this ID.
     this.dialog.id = 'alma-widget-modal-main-container'
     this.dialog.className = styles.modal
+    // A host with a shadow root shows the dialog only through this slot.
+    this.dialog.slot = 'modal'
     this.content.className = styles.frame
     this.dialog.setAttribute('tabindex', '-1')
     this.dialog.setAttribute('aria-labelledby', 'modal-title')
@@ -90,7 +93,8 @@ export class ModalPortalController implements ReactiveController {
       warnOnce("The modal doesn't open: this browser has no <dialog> support.")
       return
     }
-    const previousFocus = document.activeElement as HTMLElement | null
+    // Not the shadow host, which can't take the focus back.
+    const previousFocus = deepActiveElement() as HTMLElement | null
     this.host.append(this.dialog)
     if (!this.showAsModal()) {
       this.dialog.remove()

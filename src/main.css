@@ -72,7 +72,6 @@
  * Screen reader only utility class
  * Visually hides content while keeping it accessible to screen readers
  */
-#alma-widget-payment-plans-main-container .sr-only,
 #alma-widget-modal-main-container .sr-only {
   position: absolute;
   width: 1px;
@@ -89,7 +88,6 @@
  * Focusable screen reader only content
  * Makes sr-only content visible when focused (useful for skip links)
  */
-#alma-widget-payment-plans-main-container .sr-only:focus,
 #alma-widget-modal-main-container .sr-only:focus {
   position: static;
   width: auto;

@@ -19,20 +19,19 @@ module.exports = {
     'selector-max-specificity': [
       '0,3,0',
       {
-        ignoreSelectors: [
-          '#alma-widget-payment-plans-main-container',
-          '#alma-widget-modal-main-container',
-        ],
+        ignoreSelectors: ['#alma-widget-modal-main-container'],
       },
     ],
     // Bans bare type selectors such as `p`.
     'selector-max-type': [0, { ignore: ['descendant', 'child', 'compounded', 'next-sibling'] }],
-    // Cascade layers and :where() change override order. The widget has no Shadow DOM.
+    // Cascade layers and :where() change override order. A page rule on the host wins over :host.
     'at-rule-disallowed-list': ['layer'],
     'selector-pseudo-class-disallowed-list': ['where', 'host', 'host-context'],
     'selector-pseudo-element-disallowed-list': ['part', 'slotted'],
     // The --alma- prefix keeps our names apart from the page's.
     'custom-property-pattern': '^alma-',
+    // rem reads the font size of the page's <html> through the shadow boundary.
+    'unit-disallowed-list': ['rem'],
   },
   ignoreFiles: [
     '**/*.js',
