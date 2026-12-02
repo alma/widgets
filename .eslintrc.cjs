@@ -70,17 +70,11 @@ const SRC_BANS = [
   {
     selector: ':matches(ClassDeclaration, ClassExpression)[superClass.name="LitElement"]',
     message:
-      'No LitElement subclass: extend ShadowDomElement from @/shared/custom-elements/shadow-dom-element, or LightDomElement for an element that has not moved into its shadow root yet.',
+      'No LitElement subclass: extend ShadowDomElement from @/shared/custom-elements/shadow-dom-element.',
   },
   {
     selector: 'CallExpression[callee.property.name="attachShadow"]',
     message: 'No attachShadow: extend ShadowDomElement, which Lit gives an open shadow root.',
-  },
-  {
-    selector:
-      ':matches(ClassDeclaration, ClassExpression)[superClass.name="LightDomElement"] > ClassBody > :matches(PropertyDefinition, MethodDefinition)[static=true][key.name="styles"]',
-    message:
-      'No static styles on a LightDomElement: Lit adopts them only into a shadow root, so they would never apply. Import the CSS module and bind its classes with classMap.',
   },
   {
     selector: 'MemberExpression[property.name="adoptedStyleSheets"]',
