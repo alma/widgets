@@ -1,14 +1,31 @@
 const FONTS_URL = 'https://cdn.almapay.com/fonts'
 
+const woff2AndWoff = (file: string): string =>
+  `url('${FONTS_URL}/${file}.woff2') format('woff2'), url('${FONTS_URL}/${file}.woff') format('woff')`
+
 const FONT_FAMILIES = [
   {
     family: 'Venn',
     faces: [
-      { weight: '400', file: 'Venn/Venn-Regular' },
-      { weight: '700', file: 'Venn/Venn-Bold' },
+      { weight: '400', source: woff2AndWoff('Venn/Venn-Regular') },
+      { weight: '700', source: woff2AndWoff('Venn/Venn-Bold') },
     ],
   },
-  { family: 'Argent', faces: [{ weight: '600', file: 'Argent/ArgentCF-DemiBold' }] },
+  {
+    family: 'Argent',
+    faces: [{ weight: '600', source: woff2AndWoff('Argent/ArgentCF-DemiBold') }],
+  },
+  {
+    // Our own name, shared with InPage, so a merchant's Inter never mixes with ours.
+    family: 'Alma Inter',
+    // The latin subset covers every locale of the widget.
+    faces: [
+      {
+        weight: '400 700',
+        source: `url('${FONTS_URL}/Inter/InterVariable-latin.woff2') format('woff2')`,
+      },
+    ],
+  },
 ]
 
 const hasFamily = (fonts: FontFaceSet, family: string): boolean =>
@@ -25,8 +42,7 @@ export const loadFonts = (): void => {
     if (hasFamily(document.fonts, family)) {
       continue
     }
-    for (const { weight, file } of faces) {
-      const source = `url('${FONTS_URL}/${file}.woff2') format('woff2'), url('${FONTS_URL}/${file}.woff') format('woff')`
+    for (const { weight, source } of faces) {
       document.fonts.add(new FontFace(family, source, { weight, style: 'normal', display: 'swap' }))
     }
   }
