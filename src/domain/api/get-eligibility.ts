@@ -42,7 +42,7 @@ const requestEligibility = async (input: EligibilityInput): Promise<EligibilityR
   return { status: StatusResponse.SUCCESS, plans: response }
 }
 
-// Cache first. Never rejects. A sent request always finishes and writes the cache.
+// Cache first. Never rejects. A sent request always finishes and tries to write the cache.
 export const getEligibility = async (input: EligibilityInput): Promise<EligibilityResult> => {
   const { purchaseAmount, configPlans } = input
   // The merchant's options arrive unchecked.
@@ -60,11 +60,12 @@ export const getEligibility = async (input: EligibilityInput): Promise<Eligibili
     return fail('The eligibility cache key could not be built.', error)
   }
 
-  let cached: EligibilityPlan[] | null
+  // The cache only saves a request: a storage error never hides the plans.
+  let cached: EligibilityPlan[] | null = null
   try {
     cached = readCache(key)
   } catch (error) {
-    return fail('The eligibility cache could not be read or cleaned.', error)
+    warnOnce('The eligibility cache could not be read or cleaned.', error)
   }
   if (cached) {
     return { status: StatusResponse.SUCCESS, plans: cached }
@@ -78,7 +79,7 @@ export const getEligibility = async (input: EligibilityInput): Promise<Eligibili
   try {
     setCache(key, result.plans)
   } catch (error) {
-    return fail('The eligibility response could not be cached.', error)
+    warnOnce('The eligibility response could not be cached.', error)
   }
 
   return result
