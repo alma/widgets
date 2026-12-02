@@ -127,12 +127,12 @@ const observe = async ({
 }
 
 /**
- * No error reaches the page, and the console gets at most one warning, prefixed
- * `[Alma widgets]`.
+ * No error reaches the page, and the console gets at most one warning per distinct failure,
+ * prefixed `[Alma widgets]`. A case with one failure keeps the default of one.
  */
-const expectNoEscape = ({ escaped, warnings }: Outcome) => {
+const expectNoEscape = ({ escaped, warnings }: Outcome, maxWarnings = 1) => {
   expect(escaped).toEqual([])
-  expect(warnings.length).toBeLessThanOrEqual(1)
+  expect(warnings.length).toBeLessThanOrEqual(maxWarnings)
   warnings.forEach(([message]) => {
     expect(String(message).startsWith('[Alma widgets]')).toBe(true)
   })
@@ -174,7 +174,7 @@ describe('API failures', () => {
 })
 
 describe('storage failures', () => {
-  it('shows no plan when the sessionStorage getter throws', async () => {
+  it('renders the plans and caches nothing when the sessionStorage getter throws', async () => {
     const outcome = await observe({
       before: () =>
         Object.defineProperty(globalThis, 'sessionStorage', {
@@ -185,8 +185,11 @@ describe('storage failures', () => {
         }),
     })
 
-    expect(outcome.options).toBe(0)
-    expectNoEscape(outcome)
+    expect(outcome.options).toBe(3)
+    expect(outcome.requests).toBe(1)
+    expect(outcome.keys).toEqual([])
+    // The read and the write fail for the same reason, and each logs its own warning.
+    expectNoEscape(outcome, 2)
   })
 })
 
