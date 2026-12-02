@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import { mockP1XEligiblePlan, mockP2XEligiblePlan } from '@/test/fixtures/plans'
+import { AlmaEligibilityModal } from '@/widgets/eligibility-modal/eligibility-modal.element'
 import {
   type ScheduleParams,
   scheduleTemplate,
@@ -12,7 +13,7 @@ type ScheduleArgs = Omit<ScheduleParams, 'intl'>
 const meta: Meta<ScheduleArgs> = {
   render: (args, { globals }) => scheduleTemplate({ ...args, intl: createIntl(globals.locale) }),
   args: { id: 'payment-schedule' },
-  parameters: { modalContainer: true },
+  parameters: { modalContainer: true, shadowStyles: AlmaEligibilityModal.styles },
 }
 
 export default meta

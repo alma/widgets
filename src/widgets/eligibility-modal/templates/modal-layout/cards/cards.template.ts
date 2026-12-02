@@ -7,7 +7,6 @@ import { cbTemplate } from '@/shared/templates/card-logos/cb.template'
 import { mastercardTemplate } from '@/shared/templates/card-logos/mastercard.template'
 import { visaTemplate } from '@/shared/templates/card-logos/visa.template'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
-import '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.css'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
 
 export interface CardsParams {

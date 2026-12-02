@@ -6,7 +6,6 @@ import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { infoMessages } from '@/widgets/eligibility-modal/templates/modal-layout/info/info.messages'
-import '@/widgets/eligibility-modal/templates/modal-layout/info/info.css'
 
 export interface InfoParams {
   isCurrentPlanP1X: boolean

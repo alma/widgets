@@ -3,7 +3,6 @@ import { classMap } from 'lit/directives/class-map.js'
 
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import { skipLinksMessages } from '@/widgets/eligibility-modal/templates/skip-links/skip-links.messages'
-import '@/widgets/eligibility-modal/templates/skip-links/skip-links.css'
 
 export interface SkipLink {
   href: string

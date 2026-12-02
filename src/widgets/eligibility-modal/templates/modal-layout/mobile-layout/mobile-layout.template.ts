@@ -7,7 +7,6 @@ import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibilit
 import { cardsTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.template'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
 import { infoTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/info/info.template'
-import '@/widgets/eligibility-modal/templates/modal-layout/mobile-layout/mobile-layout.css'
 import { titleTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/title/title.template'
 
 export interface MobileLayoutParams {

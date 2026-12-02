@@ -6,7 +6,6 @@ import { crossTemplate } from '@/shared/templates/icons/cross.template'
 import { withClassName } from '@/shared/utils/class-name'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { modalShellMessages } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.messages'
-import '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.css'
 
 export interface ModalShellParams {
   children?: unknown

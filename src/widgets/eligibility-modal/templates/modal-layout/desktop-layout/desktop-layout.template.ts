@@ -6,7 +6,6 @@ import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.templat
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { cardsTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.template'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
-import '@/widgets/eligibility-modal/templates/modal-layout/desktop-layout/desktop-layout.css'
 import { infoTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/info/info.template'
 import { titleTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/title/title.template'
 

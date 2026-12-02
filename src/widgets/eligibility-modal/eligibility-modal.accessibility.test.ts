@@ -1,4 +1,3 @@
-import { screen } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import type { HttpHandler } from 'msw'
 import { axe, configureAxe } from 'vitest-axe'
@@ -20,15 +19,21 @@ import {
 import { server } from '@/test/msw/msw-server'
 import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { mountWidget, TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
-import { desktopMediaQuery } from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
+import {
+  desktopMediaQuery,
+  ELIGIBILITY_MODAL_TAG,
+} from '@/widgets/eligibility-modal/eligibility-modal.const'
 import type { AlmaEligibilityModalProperties } from '@/widgets/eligibility-modal/eligibility-modal.element'
 
 // Two regions take their name from payment-schedule-title: the scheduleArea div and the Schedule
 // region inside it. Merchants select the modal's DOM, so the test turns the rule off instead.
 const axeWithPlans = configureAxe({ rules: { 'landmark-unique': { enabled: false } } })
 
+const screen = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
+
 const modalPortal = (): HTMLElement => {
-  const portal = document.querySelector<HTMLElement>('dialog')
+  const portal = shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector<HTMLElement>('dialog')
   if (!portal) throw new Error('The modal is not open')
   return portal
 }
@@ -42,7 +47,7 @@ const openModal = async () => {
   handle?.open()
 }
 
-const showSchedule = () => screen.findByTestId('modal-installments-element')
+const showSchedule = () => screen().findByTestId('modal-installments-element')
 
 const appendModal = (properties: Partial<AlmaEligibilityModalProperties> = {}) => {
   const host = document.createElement('alma-eligibility-modal')
@@ -71,7 +76,7 @@ const STATES: ModalState[] = [
   {
     name: 'pending',
     respond: eligibilityPending,
-    show: () => screen.findByRole('status'),
+    show: () => screen().findByRole('status'),
     showsPlans: false,
   },
   {
@@ -97,15 +102,15 @@ const STATES: ModalState[] = [
     name: 'credit selected',
     respond: () => eligibilityPlans(mockPlansAllEligible),
     show: async () => {
-      await userEvent.click(await screen.findByText('10x'))
-      return screen.findByTestId('legal-mentions')
+      await userEvent.click(await screen().findByText('10x'))
+      return screen().findByTestId('legal-mentions')
     },
     showsPlans: true,
   },
   {
     name: 'no eligible plan',
     respond: () => eligibilityPlans([mockP4XIneligiblePlan, mockP10XIneligiblePlan]),
-    show: () => screen.findByRole('alert'),
+    show: () => screen().findByRole('alert'),
     showsPlans: false,
   },
   {
@@ -114,8 +119,8 @@ const STATES: ModalState[] = [
     show: async () => {
       // The loader shows until the request fails, then the content stays empty.
       vi.spyOn(console, 'warn').mockImplementation(() => {})
-      await screen.findByRole('status')
-      return vi.waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument())
+      await screen().findByRole('status')
+      return vi.waitFor(() => expect(screen().queryByRole('status')).not.toBeInTheDocument())
     },
     showsPlans: false,
   },
@@ -141,10 +146,10 @@ describe('AlmaEligibilityModal', () => {
   it('should name the dialog from its title and describe it with the steps', async () => {
     server.use(eligibilityPlans(mockButtonPlans))
     appendModal()
-    await screen.findByText('M+1')
+    await screen().findByText('M+1')
 
     const dialog = modalPortal()
-    expect(dialog).toHaveAccessibleName(screen.getByTestId('modal-title-element').textContent)
+    expect(dialog).toHaveAccessibleName(screen().getByTestId('modal-title-element').textContent)
     expect(dialog).toHaveAccessibleDescription(expect.stringContaining('Choisissez Alma'))
   })
 
@@ -152,8 +157,8 @@ describe('AlmaEligibilityModal', () => {
     server.use(eligibilityPlans(mockButtonPlans))
     appendModal()
 
-    expect(screen.getByRole('status')).toContainElement(screen.getByTestId('loader'))
-    await screen.findByText('M+1')
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen().getByRole('status')).toContainElement(screen().getByTestId('loader'))
+    await screen().findByText('M+1')
+    expect(screen().queryByRole('status')).not.toBeInTheDocument()
   })
 })

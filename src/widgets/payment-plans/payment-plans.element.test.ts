@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/dom'
+import { fireEvent, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
@@ -34,8 +34,16 @@ import { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
 import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
 import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-description'
 
-// The first widget of the page. The modal sits in the host's light DOM, so screen finds it.
+// The first widget of the page.
 const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
+
+// The modal of the first widget, which sits in the widget's light DOM.
+const modal = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
+
+const portals = () =>
+  [...document.querySelectorAll(ELIGIBILITY_MODAL_TAG)].flatMap((host) => [
+    ...(host.shadowRoot?.querySelectorAll('dialog') ?? []),
+  ])
 
 const widgetContainers = () =>
   allShadowScreens(PAYMENT_PLANS_TAG).flatMap((root) => root.queryAllByTestId('widget-container'))
@@ -304,7 +312,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       await userEvent.click(third)
 
       expect(third).toHaveAttribute('aria-selected', 'true')
-      expect(await screen.findByTestId('modal-container')).toBeInTheDocument()
+      await vi.waitFor(() => expect(modal().getByTestId('modal-container')).toBeInTheDocument())
       expect(onPageClick).not.toHaveBeenCalled()
       document.body.removeEventListener('click', onPageClick)
     })
@@ -318,7 +326,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       await (host as AlmaPaymentPlans).updateComplete
 
       expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'false')
-      expect(screen.queryByTestId('modal-container')).not.toBeInTheDocument()
+      expect(portals()).toHaveLength(0)
     })
   })
 
@@ -543,16 +551,16 @@ describe('AlmaPaymentPlans behaviour', () => {
   })
 
   describe('modal', () => {
-    const portals = () => document.querySelectorAll('dialog')
     const modalPlan = () =>
-      document.querySelector('.alma-eligibility-modal-active-option')?.textContent
+      shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('.alma-eligibility-modal-active-option')
+        ?.textContent
     const knowMore = () =>
       widget().getByRole('button', {
         name: 'Ouvrir les options de paiement Alma pour en savoir plus',
       })
     const openModal = async () => {
       knowMore().click()
-      await screen.findByTestId('modal-close-button')
+      await vi.waitFor(() => modal().getByTestId('modal-close-button'))
     }
 
     it('should open with the plans of the widget, and send no request', async () => {
@@ -623,12 +631,12 @@ describe('AlmaPaymentPlans behaviour', () => {
     })
 
     it.each([
-      ['the close button', 'click', () => screen.getByTestId('modal-close-button').click()],
+      ['the close button', 'click', () => modal().getByTestId('modal-close-button').click()],
       [
         'Escape',
         'keydown',
         () =>
-          document
+          shadowRootOf(ELIGIBILITY_MODAL_TAG)
             .querySelector('#alma-widget-modal-main-container')
             ?.dispatchEvent(
               new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
@@ -638,7 +646,7 @@ describe('AlmaPaymentPlans behaviour', () => {
         'a backdrop click',
         'click',
         () => {
-          const dialog = document.querySelector('dialog') as Element
+          const [dialog] = portals()
           ;['mousedown', 'mouseup', 'click'].forEach((type) =>
             dialog.dispatchEvent(new MouseEvent(type, { bubbles: true })),
           )
@@ -681,7 +689,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       })
       await openModal()
 
-      screen.getByTestId('modal-close-button').click()
+      modal().getByTestId('modal-close-button').click()
       await (host as AlmaPaymentPlans).updateComplete
       window.removeEventListener('error', onPageError)
 

@@ -1,7 +1,9 @@
+import { unsafeCSS } from 'lit'
 import type { MockInstance } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
+import { sharedStyles } from '@/shared/styles/shared-styles.const'
 import { mockButtonPlans } from '@/test/fixtures/plans'
 import { mountWidget } from '@/test/utils/mount-widget'
 import { shadowRootOf } from '@/test/utils/shadow-screen'
@@ -9,18 +11,27 @@ import {
   ModalPortalController,
   type RequestClose,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
+import modalPortalCss from '@/widgets/eligibility-modal/controllers/modal-portal.css?inline'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 
 // Else Chromium downloads the fonts from the CDN.
 vi.mock('@/shared/fonts/load-fonts', () => ({ loadFonts: vi.fn() }))
 
-class ModalPortalHost extends LightDomElement {
+// The styles of the modal element that the portal's dialog relies on.
+const portalStyles = [...sharedStyles, unsafeCSS(modalPortalCss)]
+
+class ModalPortalHost extends ShadowDomElement {
+  static override styles = portalStyles
+
   readonly modal = new ModalPortalController(this)
 }
 customElements.define('test-modal-portal-host', ModalPortalHost)
 
-class ModalCloseHost extends LightDomElement {
+class ModalCloseHost extends ShadowDomElement {
+  static override styles = portalStyles
+
   readonly onRequestClose = vi.fn<RequestClose>()
 
   readonly modal = new ModalPortalController(this, this.onRequestClose)
@@ -60,7 +71,7 @@ describe('the modal portal', () => {
 
     host.modal.open()
 
-    expect(document.activeElement).toBe(host.modal.dialog)
+    expect(deepActiveElement()).toBe(host.modal.dialog)
     expect(window.scrollY).toBe(SCROLL_Y)
     expect(root.style.position).toBe('')
 
@@ -114,7 +125,7 @@ describe('the modal portal', () => {
     document.body.append(host)
 
     expect(host.modal.dialog.matches(':modal')).toBe(true)
-    expect(document.activeElement).toBe(host.modal.dialog)
+    expect(deepActiveElement()).toBe(host.modal.dialog)
   })
 
   it('should follow the browser when it closes the dialog by itself', async () => {
@@ -168,7 +179,7 @@ describe('the modal portal', () => {
 
       expect(host.modal.isOpen).toBe(false)
       expect(host.modal.dialog.isConnected).toBe(false)
-      expect(document.querySelector(':modal')).toBeNull()
+      expect(host.modal.dialog.matches(':modal')).toBe(false)
       expect(button.inert).toBe(false)
       expect(document.activeElement).toBe(button)
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
@@ -185,7 +196,7 @@ describe('the modal portal', () => {
 
       expect(host.modal.isOpen).toBe(false)
       expect(host.modal.dialog.isConnected).toBe(false)
-      expect(document.querySelector(':modal')).toBeNull()
+      expect(host.modal.dialog.matches(':modal')).toBe(false)
       expect(button.inert).toBe(false)
       expect(document.activeElement).toBe(button)
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
@@ -234,7 +245,7 @@ describe('the keyboard focus', () => {
     for (let step = 0; step < 8; step += 1) {
       // eslint-disable-next-line no-await-in-loop -- each press depends on the previous focus.
       await press()
-      reached.add(document.activeElement)
+      reached.add(deepActiveElement())
     }
     return reached
   }
@@ -256,7 +267,7 @@ describe('the keyboard focus', () => {
   it('should not give the focus to the page behind', () => {
     outside[0].focus()
 
-    expect(document.activeElement).not.toBe(outside[0])
+    expect(deepActiveElement()).not.toBe(outside[0])
   })
 })
 
@@ -362,19 +373,24 @@ describe('the modal opened from the PaymentPlans widget', () => {
     await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
     await vi.waitFor(() => expect(knowMore()).not.toBeNull())
     await userEvent.click(knowMore())
-    await vi.waitFor(() => expect(document.querySelector('dialog')).not.toBeNull())
+    await vi.waitFor(() =>
+      expect(shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog')).not.toBeNull(),
+    )
   })
 
   it.each([
     ['Escape', () => userEvent.keyboard('{Escape}')],
     [
       'the close button',
-      () => userEvent.click(document.querySelector('[data-testid="modal-close-button"]')!),
+      () =>
+        userEvent.click(
+          shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[data-testid="modal-close-button"]')!,
+        ),
     ],
   ])('should give the focus back to the know-more button after %s', async (_name, close) => {
     await close()
 
-    await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull())
+    await vi.waitFor(() => expect(document.querySelector(ELIGIBILITY_MODAL_TAG)).toBeNull())
     expect(deepActiveElement()).toBe(knowMore())
   })
 })

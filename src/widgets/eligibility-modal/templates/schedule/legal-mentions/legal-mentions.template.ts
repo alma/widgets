@@ -16,7 +16,6 @@ import { priceFromCents } from '@/lib/price'
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
 import { legalMentionsMessages } from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.messages'
-import '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.css'
 
 export interface LegalMentionsParams {
   currentPlan: EligibilityPlanToDisplay

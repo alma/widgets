@@ -7,7 +7,6 @@ import { isToday, secondsToMilliseconds } from '@/lib/date'
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { installmentMessages } from '@/widgets/eligibility-modal/templates/schedule/installment/installment.messages'
-import '@/widgets/eligibility-modal/templates/schedule/installment/installment.css'
 
 export interface InstallmentParams {
   installment: PaymentPlan

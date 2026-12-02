@@ -9,7 +9,6 @@ import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibilit
 import { installmentTemplate } from '@/widgets/eligibility-modal/templates/schedule/installment/installment.template'
 import { legalMentionsTemplate } from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.template'
 import { scheduleMessages } from '@/widgets/eligibility-modal/templates/schedule/schedule.messages'
-import '@/widgets/eligibility-modal/templates/schedule/schedule.css'
 import { totalBlockTemplate } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.template'
 import { warningMessageTemplate } from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.template'
 

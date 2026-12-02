@@ -1,7 +1,6 @@
-import { screen } from '@testing-library/dom'
-
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { mockP2XEligiblePlan, mockP3XEligiblePlanWithFees } from '@/test/fixtures/plans'
+import { shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
 import { closeModalOf } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import '@/widgets/eligibility-modal/eligibility-modal.element'
@@ -41,7 +40,7 @@ describe('PlansModalController', () => {
     expect([...host.children]).toEqual([modal])
     expect(modal.slot).toBe('modal')
     expect(modal).toMatchObject({ plans: PLANS, initialPlanIndex: 1, cards, locale: 'en' })
-    expect(document.querySelector('dialog')).not.toBeNull()
+    expect(shadowRootOf(modal).querySelector('dialog')).not.toBeNull()
   })
 
   it('should pass new options to the open modal, and read the initial plan on open only', () => {
@@ -65,7 +64,6 @@ describe('PlansModalController', () => {
     await Promise.resolve()
 
     expect(modals()).toHaveLength(0)
-    expect(document.querySelector('dialog')).toBeNull()
     expect(onDismiss).not.toHaveBeenCalled()
   })
 
@@ -73,7 +71,7 @@ describe('PlansModalController', () => {
     const { controller, onRequestClose } = setUp()
     controller.sync(paramsOf())
 
-    screen.getByTestId('modal-close-button').click()
+    shadowScreen(ELIGIBILITY_MODAL_TAG).getByTestId('modal-close-button').click()
 
     expect(onRequestClose).toHaveBeenCalledOnce()
     expect(onRequestClose.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
@@ -100,7 +98,6 @@ describe('PlansModalController', () => {
 
     expect(onDismiss).toHaveBeenCalledOnce()
     expect(host.children).toHaveLength(0)
-    expect(document.querySelector('dialog')).toBeNull()
   })
 
   it('should call onDismiss for a host out of the page, with no modal', () => {

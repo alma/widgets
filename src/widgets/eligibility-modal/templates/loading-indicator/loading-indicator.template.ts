@@ -2,7 +2,6 @@ import { html, type TemplateResult } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import { withClassName } from '@/shared/utils/class-name'
-import '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.css'
 
 export interface LoadingIndicatorParams {
   className?: string

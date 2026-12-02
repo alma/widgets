@@ -1,5 +1,7 @@
-/* Resets the browser's own <dialog> styles. */
+/* Replaces the browser's own <dialog> styles, which the reset of .root clears. The portal adds
+   the dialog only while open, so no rule hides a closed one. */
 .modal {
+  display: block;
   box-sizing: border-box;
   border: none;
   padding: 0;
@@ -9,6 +11,9 @@
   overflow: visible;
   background-color: var(--alma-white);
   color: var(--alma-off-black);
+
+  /* For the text whose own rule sets no font, which the page's font no longer reaches. */
+  font-family: 'Venn', sans-serif;
   width: 100%;
 
   /* The 48px are the frame's padding-top. */

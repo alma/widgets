@@ -12,7 +12,6 @@ import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { totalBlockMessages } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.messages'
-import '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.css'
 
 export interface TotalBlockParams {
   currentPlan: EligibilityPlanToDisplay

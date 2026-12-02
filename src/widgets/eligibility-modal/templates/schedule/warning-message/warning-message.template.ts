@@ -3,7 +3,6 @@ import { html, nothing, type TemplateResult } from 'lit'
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import { warningMessages } from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.messages'
-import '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.css'
 
 export interface WarningMessageParams {
   currentPlan: EligibilityPlanToDisplay

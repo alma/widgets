@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite'
 
 import { createIntl } from '@/shared/i18n/create-intl'
+import { AlmaEligibilityModal } from '@/widgets/eligibility-modal/eligibility-modal.element'
 import {
   type TitleParams,
   titleTemplate,
@@ -11,7 +12,7 @@ type TitleArgs = Omit<TitleParams, 'intl'>
 const meta: Meta<TitleArgs> = {
   render: (args, { globals }) => titleTemplate({ ...args, intl: createIntl(globals.locale) }),
   args: { isSomePlanDeferred: false, isCurrentPlanP1X: false },
-  parameters: { modalContainer: true },
+  parameters: { modalContainer: true, shadowStyles: AlmaEligibilityModal.styles },
 }
 
 export default meta

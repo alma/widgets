@@ -8,7 +8,6 @@ import { isP1X } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { planTabsMessages } from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.messages'
-import '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.css'
 
 export interface PlanTabsParams {
   eligibilityPlans: EligibilityPlanToDisplay[]
