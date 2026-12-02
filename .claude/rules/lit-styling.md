@@ -2,7 +2,6 @@
 paths:
   - "src/widgets/**"
   - "src/shared/**"
-  - "src/main.css"
   - "src/merchant-css.browser.test.ts"
 ---
 

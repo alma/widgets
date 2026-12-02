@@ -16,7 +16,6 @@ Claude Code loads a rule file only after Claude reads, edits or writes a file un
 | `src/domain/`, `src/lib/http.ts` | `domain.md` |
 | `src/widgets/`, `src/shared/` | `widgets.md`, `lit-styling.md`, `lit-accessibility.md` |
 | `src/public-api/`, `src/index.ts` | `public-api.md` |
-| `src/main.css` | `lit-styling.md` |
 | `src/modal.browser.test.ts` | `lit-accessibility.md` |
 | `src/merchant-css.browser.test.ts` | `lit-styling.md` |
 
@@ -25,8 +24,7 @@ Claude Code loads a rule file only after Claude reads, edits or writes a file un
 ```text
 src/
   index.ts                     Vite library entry, builds window.Alma
-  main.css                     the first rules of widgets.css
-  env.d.ts                     Vite client types and the CSS module declaration
+  env.d.ts                     Vite client types
   modal.browser.test.ts        browser test of the modal's focus handling
   merchant-css.browser.test.ts browser test that page rules don't change the widget
   public-api/                  merchant contract: initialize(), add(), modal handle, Alma.Utils, public types
@@ -70,7 +68,7 @@ Git keeps no empty folder, so a folder appears with its first file.
 
 - **LAYER-01** Imports go downward only: a file imports from its own folder and from the layers below it. The folders of one layer don't import each other, so `lib/` and `config/` stay apart, and so do the two widgets apart from LAYER-02. Why: a layer changes without touching the layers below it. Check: lint.
 - **LAYER-02** The only import from one widget folder to another is `widgets/payment-plans/` importing `widgets/eligibility-modal/eligibility-modal.element.ts`, to render the modal on its own plans as an `<alma-eligibility-modal>`. Why: the modal's templates and controllers stay private to its folder, and `payment-plans` renders the same element that `add(Modal)` creates. Check: lint.
-- **LAYER-03** Only `src/index.ts` imports `public-api/`, and `src/index.ts` imports only `main.css` and `public-api/`. Each widget declares the types of its own element properties. Why: the merchant contract sits on top, and nothing below it depends on it. Check: lint.
+- **LAYER-03** Only `src/index.ts` imports `public-api/`, and `src/index.ts` imports only `public-api/`. Each widget declares the types of its own element properties. Why: the merchant contract sits on top, and nothing below it depends on it. Check: lint.
 - **LAYER-04** A file that one widget uses goes in that widget's folder. A file that knows what a plan is, or talks to Alma's API, goes in `domain/`: the API client in `domain/api/`, the plan rules in `domain/utils/`. Lit code that both widgets use goes in `shared/`. Generic code with no Lit goes in `lib/`. Generic helpers that work with Lit go in `shared/utils/`, such as `class-name.ts`, which returns a `ClassInfo`. `config/` holds the values the build injects (`import.meta.env`), each read once with its fallback. Business constants, option defaults and Alma's URLs stay with their code. A constant goes as low as its lowest user. Why: a file's folder says what it is and who uses it. Check: review.
 
 Tests, stories and `src/test/` (`*.test.ts`, `*.stories.ts`) put the layers together, so they may import any layer, `@/index` and `public-api/` included. The import rule skips them. Tests in `lib/`, `config/` and `domain/` still cannot import Lit.
@@ -90,7 +88,7 @@ Tests, stories and `src/test/` (`*.test.ts`, `*.stories.ts`) put the layers toge
 - **LAYER-09** No relative imports. Write `@/domain/utils/plan-kind`, never `./plan-kind` or `../utils/plan-kind`. `@/` is the only alias and it maps to `src/`. Why: an import reads the same in every file. Check: lint.
 - **ARCH-03** No import of `react` or `react-dom`. Why: Storybook installs them, so the import resolves and the build would bundle React into the widget. Check: review.
 - **ARCH-05** Dates go through `lib/date.ts`, which works in local time. Never pass a `timeZone` option to `Intl`. Why: a `timeZone` would change the due dates that shoppers see. Check: lint.
-- **ARCH-15** No dynamic `import()`. Everything ships in the one bundle. Why: merchants load the five published files by name, and the UMD file is one classic script. Check: lint.
+- **ARCH-15** No dynamic `import()`. Everything ships in the one bundle. Why: merchants load the three published files by name, and the UMD file is one classic script. Check: lint.
 
 ## File suffixes
 
@@ -112,5 +110,4 @@ Tests, stories and `src/test/` (`*.test.ts`, `*.stories.ts`) put the layers toge
 ## Constraints from outside `src/`
 
 - **ARCH-22** `src/intl/` and `crowdin.yml` stay where they are. Crowdin reads `src/intl/messages.json` and writes the catalogues in `src/intl/messages/`, so never edit those catalogues by hand. Why: the next Crowdin download overwrites them. Check: review.
-- **STYLE-03** `src/main.css` stays the first CSS import of `src/index.ts`, so its rules open `widgets.css`. The CSS modules may follow in any order, because no element gets rules from two modules. Why: the elements still in light DOM take their look from `widgets.css`, and a module order that decided a tie would change it. Check: review.
 - **ARCH-23** `src/index.ts` and the two browser test files of A11Y-07 keep their paths. Why: the build uses `src/index.ts` as its entry, and A11Y-07 and `CLAUDE.md` name the browser test files. Check: review.
