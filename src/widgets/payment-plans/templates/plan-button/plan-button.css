@@ -1,5 +1,5 @@
 @media screen and (prefers-reduced-motion: reduce) {
-  .planButton {
+  .plan-button {
     font-family: 'Venn', sans-serif;
     border: none;
     background: transparent;
@@ -20,7 +20,7 @@
   }
 }
 
-.planButton {
+.plan-button {
   font-family: 'Venn', sans-serif;
   border: none;
   background: transparent;
@@ -40,49 +40,49 @@
   margin: 0;
 }
 
-.planButton:hover {
+.plan-button:hover {
   transform: scale(1.05);
   background-color: transparent;
 }
 
-.planButton:focus,
-.planButton:focus-visible {
+.plan-button:focus,
+.plan-button:focus-visible {
   outline: 1px solid var(--alma-orange);
   outline-offset: 2px;
   background-color: transparent;
 }
 
-.planButton.monochrome:focus,
-.planButton.monochrome:focus-visible {
+.plan-button.monochrome:focus,
+.plan-button.monochrome:focus-visible {
   outline: 1px solid var(--alma-black);
   outline-offset: 2px;
 }
 
-.planButton.notEligible {
+.plan-button.not-eligible {
   color: var(--alma-dark-gray);
   cursor: not-allowed;
   opacity: 0.6;
 }
 
 /* stylelint-disable-next-line a11y/no-outline-none */
-.planButton.notEligible:hover,
-.planButton.notEligible:focus {
+.plan-button.not-eligible:hover,
+.plan-button.not-eligible:focus {
   transform: scale(1); /* Allow hover animation on disabled buttons for UX */
   outline: none;  /* Remove focus outline on disabled buttons */
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.planButton.active {
+.plan-button.active {
   color: var(--alma-white);
   background: var(--alma-orange);
 }
 
-.planButton.active.monochrome {
+.plan-button.active.monochrome {
   background: var(--alma-off-black);
 }
 
-.planButton.active.notEligible {
+.plan-button.active.not-eligible {
   background-color: var(--alma-white);
   color: var(--alma-dark-gray);
   cursor: not-allowed;

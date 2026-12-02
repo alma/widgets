@@ -62,8 +62,9 @@ Read the file, not a description of it.
 ## Testing
 
 - Two Vitest projects: `browser` runs the `*.browser.test.ts` files in headless Chromium, for what
-  jsdom can't do (layout, real Tab navigation), and `unit` runs every other `*.test.ts` in jsdom.
-  Only `src/modal.browser.test.ts` needs a browser. `npm run test:browser:install` must have run
+  jsdom can't do (layout, real Tab navigation, computed styles), and `unit` runs every other
+  `*.test.ts` in jsdom. Only `src/modal.browser.test.ts` and `src/merchant-css.browser.test.ts`
+  need a browser. `npm run test:browser:install` must have run
   once, or `npm test` and the `pre-push` hook fail.
 - `src/test/setup.ts` runs before every unit and browser test file, but not the contract tests. It
   sets `Date.now()` to a fixed date (`1638350762000`), adds the `vitest-axe` and Testing Library

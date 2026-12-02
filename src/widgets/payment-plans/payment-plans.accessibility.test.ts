@@ -17,8 +17,17 @@ import {
 import { eligibilityPending, eligibilityPlans } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
 import { mountWidget, TEST_CONTAINER } from '@/test/utils/mount-widget'
+import { allShadowScreens, shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
+import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 import { AnnounceController } from '@/widgets/payment-plans/controllers/announce.controller'
+import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import type { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
+
+// The first widget of the page. The modal sits in the host's light DOM, so screen finds it.
+const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
+
+const widgetContainers = () =>
+  allShadowScreens(PAYMENT_PLANS_TAG).flatMap((root) => root.queryAllByTestId('widget-container'))
 
 type Options = Omit<PaymentPlanWidgetOptions, 'container'>
 
@@ -52,7 +61,7 @@ const PAY_LATER_3X_4X = [
 
 const render = async (options: Partial<Options> = {}) => {
   const mounted = await mountWidget('PaymentPlans', { purchaseAmount: 40000, ...options })
-  await screen.findByTestId('widget-container')
+  await widget().findByTestId('widget-container')
   return mounted
 }
 
@@ -68,10 +77,13 @@ const getContainer = () => document.querySelector(TEST_CONTAINER)!
 
 const keyDown = (element: Element, key: string) => fireEvent.keyDown(element, { key })
 
-const infoLine = () => document.getElementById('payment-info-text') as HTMLElement
+const infoLine = () =>
+  shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text') as HTMLElement
 
 const getEligiblePlans = () =>
-  screen.getAllByRole('option').filter((plan) => plan.getAttribute('aria-disabled') !== 'true')
+  widget()
+    .getAllByRole('option')
+    .filter((plan) => plan.getAttribute('aria-disabled') !== 'true')
 
 describe('PaymentPlan Accessibility Tests', () => {
   beforeEach(() => {
@@ -84,11 +96,11 @@ describe('PaymentPlan Accessibility Tests', () => {
   it('should not have accessibility violations in the widget while the modal is open', async () => {
     await render()
 
-    screen.getByRole('button', { name: KNOW_MORE_NAME }).click()
+    widget().getByRole('button', { name: KNOW_MORE_NAME }).click()
     await screen.findByTestId('modal-close-button')
 
     expect(
-      await axe(screen.getByTestId('widget-container'), {
+      await axe(widget().getByTestId('widget-container'), {
         rules: { 'nested-interactive': { enabled: false } },
       }),
     ).toHaveNoViolations()
@@ -101,7 +113,7 @@ describe('PaymentPlan Accessibility Tests', () => {
         async () => {
           server.use(eligibilityPending())
           await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
-          expect(screen.getByTestId('loader')).toBeInTheDocument()
+          expect(widget().getByTestId('loader')).toBeInTheDocument()
         },
       ],
       ['several plans', () => renderWithPlans(mockButtonPlans)],
@@ -114,7 +126,9 @@ describe('PaymentPlan Accessibility Tests', () => {
         'a clickable info line',
         async () => {
           await renderWithPlans(mockButtonPlans, { suggestedPaymentPlan: 10 })
-          expect(document.getElementById('payment-info-text')).toHaveAttribute('role', 'button')
+          expect(
+            shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text'),
+          ).toHaveAttribute('role', 'button')
         },
       ],
     ])('has no violation with %s', async (_state, setup) => {
@@ -127,31 +141,32 @@ describe('PaymentPlan Accessibility Tests', () => {
   describe('AnnounceText functionality', () => {
     it('should announce plan changes when hovering over different plans', async () => {
       await renderWithPlans(PAY_LATER_3X_4X, { purchaseAmount: 100000 })
-      const alertRegion = screen.getByRole('alert')
+      const alertRegion = widget().getByRole('alert')
 
-      await userEvent.hover(screen.getByRole('option', { name: /3x/i }))
+      await userEvent.hover(widget().getByRole('option', { name: /3x/i }))
       await waitFor(() => expect(alertRegion).toHaveTextContent('Plan sélectionné : 3x'))
 
-      await userEvent.hover(screen.getByRole('option', { name: /4x/i }))
+      await userEvent.hover(widget().getByRole('option', { name: /4x/i }))
       await waitFor(() => expect(alertRegion).toHaveTextContent('Plan sélectionné : 4x'))
     })
   })
 
   describe('keyboard navigation', () => {
     describe('Tab order', () => {
-      it('reaches the know-more button, then each eligible plan, skipping the ineligible ones', async () => {
+      it('lists the know-more button, then each eligible plan, as tab stops in DOM order', async () => {
         await renderWithPlans(PLANS_WITH_INELIGIBLE_IN_THE_MIDDLE, { purchaseAmount: 45000 })
-        const user = userEvent.setup()
+        // userEvent.tab() doesn't enter shadow roots in jsdom. The browser test presses Tab for real.
+        const tabStops = [
+          ...shadowRootOf(PAYMENT_PLANS_TAG).querySelectorAll<HTMLElement>('button, [tabindex]'),
+        ].filter((element) => element.tabIndex >= 0)
 
-        await user.tab()
-        expect(screen.getByRole('button', { name: KNOW_MORE_NAME })).toHaveFocus()
-        await user.tab()
-        expect(screen.getByRole('option', { name: /\b2x/ })).toHaveFocus()
-        await user.tab()
-        expect(screen.getByRole('option', { name: /10x/ })).toHaveFocus()
-        // 10x makes the info line clickable.
-        await user.tab()
-        expect(document.getElementById('payment-info-text')).toHaveFocus()
+        expect(tabStops).toEqual([
+          widget().getByRole('button', { name: KNOW_MORE_NAME }),
+          widget().getByRole('option', { name: /\b2x/ }),
+          widget().getByRole('option', { name: /10x/ }),
+          // 10x makes the info line clickable.
+          infoLine(),
+        ])
       })
     })
 
@@ -180,36 +195,36 @@ describe('PaymentPlan Accessibility Tests', () => {
 
       it('should move the focus and the selection to the next and previous eligible plans without wrapping', async () => {
         const { host } = await mount(PLANS_WITH_INELIGIBLE_IN_THE_MIDDLE)
-        const [first, , last] = screen.getAllByRole('option')
+        const [first, , last] = widget().getAllByRole('option')
         first.focus()
 
         expect(keyDown(first, 'ArrowLeft')).toBe(false)
-        expect(first).toHaveFocus()
+        expect(deepActiveElement()).toBe(first)
         expect(keyDown(first, 'ArrowRight')).toBe(false)
-        expect(last).toHaveFocus()
+        expect(deepActiveElement()).toBe(last)
         await (host as AlmaPaymentPlans).updateComplete
         expect(last).toHaveAttribute('aria-selected', 'true')
         expect(keyDown(last, 'ArrowRight')).toBe(false)
-        expect(last).toHaveFocus()
+        expect(deepActiveElement()).toBe(last)
         keyDown(last, 'ArrowLeft')
-        expect(first).toHaveFocus()
+        expect(deepActiveElement()).toBe(first)
         await (host as AlmaPaymentPlans).updateComplete
         expect(first).toHaveAttribute('aria-selected', 'true')
       })
 
       it('should move the focus to the first and last eligible plans with Home and End', async () => {
         await mount()
-        const [first, second, third] = screen.getAllByRole('option')
+        const [first, second, third] = widget().getAllByRole('option')
 
         expect(keyDown(second, 'End')).toBe(false)
-        expect(third).toHaveFocus()
+        expect(deepActiveElement()).toBe(third)
         expect(keyDown(third, 'Home')).toBe(false)
-        expect(first).toHaveFocus()
+        expect(deepActiveElement()).toBe(first)
       })
 
       it('should ignore the keys on a plan that is not eligible, and other keys', async () => {
         await mount()
-        const options = screen.getAllByRole('option')
+        const options = widget().getAllByRole('option')
 
         expect(keyDown(options[3], 'ArrowLeft')).toBe(true)
         expect(keyDown(options[0], 'a')).toBe(true)
@@ -251,13 +266,13 @@ describe('PaymentPlan Accessibility Tests', () => {
           },
         ],
       })
-      await screen.findByTestId('widget-container')
+      await widget().findByTestId('widget-container')
     }
 
     it('should make the info line a button for a credit plan', async () => {
       await mountWithConfigPlans()
 
-      await userEvent.hover(screen.getByText('10x'))
+      await userEvent.hover(widget().getByText('10x'))
 
       expect(infoLine()).toHaveAttribute('role', 'button')
     })
@@ -265,20 +280,22 @@ describe('PaymentPlan Accessibility Tests', () => {
     it('should not make the info line a button for a non-deferred P1X plan', async () => {
       await mountWithConfigPlans()
 
-      await userEvent.hover(screen.getByText('Payer maintenant'))
+      await userEvent.hover(widget().getByText('Payer maintenant'))
 
       expect(infoLine()).not.toHaveAttribute('role', 'button')
     })
 
     it('should not be clickable when the current plan is not eligible', async () => {
       const { host } = await mount()
-      const info = document.getElementById('payment-info-text') as HTMLElement
+      const info = shadowRootOf(PAYMENT_PLANS_TAG).getElementById(
+        'payment-info-text',
+      ) as HTMLElement
       expect(info).toHaveAttribute('role', 'button')
 
-      fireEvent.mouseEnter(screen.getAllByRole('option')[3])
+      fireEvent.mouseEnter(widget().getAllByRole('option')[3])
       await (host as AlmaPaymentPlans).updateComplete
 
-      expect(screen.getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'true')
+      expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'true')
       expect(info).not.toHaveAttribute('role')
     })
   })
@@ -302,10 +319,14 @@ describe('PaymentPlan Accessibility Tests', () => {
       })
 
       // findAll resolves on the first widget, before the second one's response
-      await waitFor(() => expect(screen.getAllByTestId('widget-container')).toHaveLength(2))
+      await waitFor(() => expect(widgetContainers()).toHaveLength(2))
 
-      expect(screen.getAllByRole('region').length).toBeGreaterThanOrEqual(4)
-      expect(screen.getAllByRole('heading').length).toBeGreaterThanOrEqual(4)
+      expect(
+        allShadowScreens(PAYMENT_PLANS_TAG).flatMap((root) => root.getAllByRole('region')).length,
+      ).toBeGreaterThanOrEqual(4)
+      expect(
+        allShadowScreens(PAYMENT_PLANS_TAG).flatMap((root) => root.getAllByRole('heading')).length,
+      ).toBeGreaterThanOrEqual(4)
     })
   })
 

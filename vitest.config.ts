@@ -3,7 +3,8 @@ import { configDefaults, defineConfig } from 'vitest/config'
 import { icuCatalogues } from './scripts/vite-plugin-icu'
 import { alias, define } from './scripts/vite-config-utils'
 
-// jsdom has no layout and no real Tab navigation, so only the modal's focus tests need a browser.
+// jsdom has no layout, no real Tab navigation and no computed styles: the modal's focus tests and
+// the merchant CSS test need a browser.
 const BROWSER_TESTS = ['src/**/*.browser.test.ts']
 
 export default defineConfig({

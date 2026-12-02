@@ -1,10 +1,20 @@
+import { html } from 'lit'
+
 import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { ModalPortalController } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 
 class ModalPortalHost extends LightDomElement {
   readonly modal = new ModalPortalController(this)
 }
 customElements.define('test-modal-portal-host', ModalPortalHost)
+
+class ShadowButtonHost extends ShadowDomElement {
+  protected override render() {
+    return html`<button type="button">Know more</button>`
+  }
+}
+customElements.define('test-shadow-button-host', ShadowButtonHost)
 
 const frames = new Map<number, FrameRequestCallback>()
 let lastFrameId = 0
@@ -99,6 +109,21 @@ describe('ModalPortalController', () => {
       host.modal.close()
 
       expect(document.activeElement).toBe(button)
+    })
+
+    it('should give the focus back to an element inside a shadow root', () => {
+      const shadowHost = document.createElement('test-shadow-button-host')
+      document.body.append(shadowHost)
+      const shadowRoot = shadowHost.shadowRoot!
+      const button = shadowRoot.querySelector('button')!
+      const host = appendHost()
+      button.focus()
+
+      host.modal.open()
+      runFrames()
+      host.modal.close()
+
+      expect(shadowRoot.activeElement).toBe(button)
     })
   })
 })

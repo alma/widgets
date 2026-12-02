@@ -1,4 +1,4 @@
-import { nothing, type TemplateResult } from 'lit'
+import { nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { property, state } from 'lit/decorators.js'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
@@ -8,11 +8,13 @@ import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
 import { warnOnce } from '@/lib/errors'
 import { withReactEventMembers } from '@/lib/react-event'
 import { type ApiData, EligibilityController } from '@/shared/controllers/eligibility.controller'
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
 import { safeCustomElement } from '@/shared/custom-elements/safe-custom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
+import { loadFonts } from '@/shared/fonts/load-fonts'
 import { createIntl, isValidLocale } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
+import { sharedStyles } from '@/shared/styles/shared-styles.const'
 import {
   PlansModalController,
   type PlansModalParams,
@@ -22,7 +24,11 @@ import { AnnounceController } from '@/widgets/payment-plans/controllers/announce
 import { PlanCyclingController } from '@/widgets/payment-plans/controllers/plan-cycling.controller'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
+import loaderCss from '@/widgets/payment-plans/templates/loader/loader.css?inline'
+import paymentPlanInfoTextCss from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.css?inline'
 import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
+import paymentPlansCss from '@/widgets/payment-plans/templates/payment-plans.css?inline'
+import planButtonCss from '@/widgets/payment-plans/templates/plan-button/plan-button.css?inline'
 import {
   plansLoadingTemplate,
   plansContentTemplate,
@@ -61,7 +67,15 @@ export interface AlmaPaymentPlansProperties {
 }
 
 @safeCustomElement(PAYMENT_PLANS_TAG)
-export class AlmaPaymentPlans extends LightDomElement implements AlmaPaymentPlansProperties {
+export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPlansProperties {
+  static override styles = [
+    ...sharedStyles,
+    unsafeCSS(paymentPlansCss),
+    unsafeCSS(planButtonCss),
+    unsafeCSS(loaderCss),
+    unsafeCSS(paymentPlanInfoTextCss),
+  ]
+
   @property({ attribute: false }) purchaseAmount!: number
 
   @property({ attribute: false }) apiData?: ApiData
@@ -180,6 +194,11 @@ export class AlmaPaymentPlans extends LightDomElement implements AlmaPaymentPlan
       return -1
     }
     return this.transitionDelay ?? DEFAULT_TRANSITION_TIME
+  }
+
+  override connectedCallback(): void {
+    loadFonts()
+    super.connectedCallback()
   }
 
   // Two effects, in this order. Each runs after the render and causes another one,
@@ -353,7 +372,7 @@ export class AlmaPaymentPlans extends LightDomElement implements AlmaPaymentPlan
     if (target === undefined) return
     this.hasUserInteracted = true
     this.cycling.onHover(target)
-    this.querySelectorAll<HTMLButtonElement>('[role="option"]')[target]?.focus()
+    this.renderRoot.querySelectorAll<HTMLButtonElement>('[role="option"]')[target]?.focus()
   }
 }
 
