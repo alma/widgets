@@ -5,6 +5,7 @@ import {
   closeModalOf,
   ModalPortalController,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 
 class ModalPortalHost extends LightDomElement {
   readonly modal = new ModalPortalController(this)
@@ -280,6 +281,22 @@ describe('ModalPortalController', () => {
 
       expect(host.modal.isOpen).toBe(false)
       expect(host.modal.dialog.isConnected).toBe(false)
+    })
+
+    it('should close at once through closeModalOf() the modal of a child modal element', () => {
+      // Under the real tag, which closeModalOf() looks for.
+      class ChildModalHost extends ModalPortalHost {}
+      customElements.define(ELIGIBILITY_MODAL_TAG, ChildModalHost)
+      const parent = document.createElement('div')
+      document.body.append(parent)
+      const child = document.createElement(ELIGIBILITY_MODAL_TAG) as unknown as ChildModalHost
+      parent.append(child)
+      child.modal.open()
+
+      parent.remove()
+      closeModalOf(parent)
+
+      expect(child.modal.isOpen).toBe(false)
     })
 
     it('should keep the modal open when the host comes back in the same task', async () => {
