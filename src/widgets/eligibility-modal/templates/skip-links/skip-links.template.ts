@@ -18,11 +18,14 @@ export interface SkipLinksParams {
 }
 
 const handleSkipLinkClick = (event: MouseEvent) => {
-  const href = (event.currentTarget as HTMLAnchorElement).getAttribute('href')
+  const link = event.currentTarget as HTMLAnchorElement
+  const href = link.getAttribute('href')
   if (!href?.startsWith('#')) {
     return
   }
-  const targetElement = document.getElementById(href.substring(1))
+  // document.getElementById doesn't look inside a shadow root.
+  const root = link.getRootNode() as Document | ShadowRoot
+  const targetElement = root.getElementById(href.substring(1))
   if (!targetElement) {
     return
   }
