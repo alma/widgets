@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import type { HttpHandler } from 'msw'
-import { axe, configureAxe } from 'vitest-axe'
+import { axe } from 'vitest-axe'
 
 import { ApiMode } from '@/public-api/public-api.const'
 import {
@@ -25,10 +25,6 @@ import {
   ELIGIBILITY_MODAL_TAG,
 } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import type { AlmaEligibilityModalProperties } from '@/widgets/eligibility-modal/eligibility-modal.element'
-
-// Two regions take their name from payment-schedule-title: the scheduleArea div and the Schedule
-// region inside it. Merchants select the modal's DOM, so the test turns the rule off instead.
-const axeWithPlans = configureAxe({ rules: { 'landmark-unique': { enabled: false } } })
 
 const screen = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
 
@@ -68,7 +64,6 @@ type ModalState = {
   respond: () => HttpHandler
   // Resolves once the modal shows the state.
   show: () => Promise<unknown>
-  showsPlans: boolean
 }
 
 // The states of modal-content.stories.ts, from the plans of the request.
@@ -77,26 +72,22 @@ const STATES: ModalState[] = [
     name: 'pending',
     respond: eligibilityPending,
     show: () => screen().findByRole('status'),
-    showsPlans: false,
   },
   {
     name: 'several plans',
     // Without pay-now, so the first plan is deferred.
     respond: () => eligibilityPlans(mockPlansAllEligible.slice(1)),
     show: showSchedule,
-    showsPlans: true,
   },
   {
     name: 'one plan',
     respond: () => eligibilityPlans([mockP3XEligiblePlanWithFees]),
     show: showSchedule,
-    showsPlans: true,
   },
   {
     name: 'P1X selected',
     respond: () => eligibilityPlans(mockPlansAllEligible),
     show: showSchedule,
-    showsPlans: true,
   },
   {
     name: 'credit selected',
@@ -105,13 +96,11 @@ const STATES: ModalState[] = [
       await userEvent.click(await screen().findByText('10x'))
       return screen().findByTestId('legal-mentions')
     },
-    showsPlans: true,
   },
   {
     name: 'no eligible plan',
     respond: () => eligibilityPlans([mockP4XIneligiblePlan, mockP10XIneligiblePlan]),
     show: () => screen().findByRole('alert'),
-    showsPlans: false,
   },
   {
     name: 'failed',
@@ -122,7 +111,6 @@ const STATES: ModalState[] = [
       await screen().findByRole('status')
       return vi.waitFor(() => expect(screen().queryByRole('status')).not.toBeInTheDocument())
     },
-    showsPlans: false,
   },
 ]
 
@@ -132,12 +120,12 @@ describe.each([
 ] as const)('standalone modal at the $layout layout', ({ matching }) => {
   useFakeMatchMedia([...matching])
 
-  it.each(STATES)('should have no axe violation: $name', async ({ respond, show, showsPlans }) => {
+  it.each(STATES)('should have no axe violation: $name', async ({ respond, show }) => {
     server.use(respond())
     await openModal()
     await show()
 
-    const results = await (showsPlans ? axeWithPlans : axe)(modalPortal())
+    const results = await axe(modalPortal())
     expect(results).toHaveNoViolations()
   })
 })

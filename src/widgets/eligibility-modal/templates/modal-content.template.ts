@@ -78,7 +78,7 @@ const statusContentTemplate = ({
         intl,
       })}
     </div>
-    <div class="schedule-area" role="region" aria-labelledby="payment-schedule-title">
+    <div class="schedule-area">
       <div class="vertical-line"></div>
       ${scheduleTemplate({ id: 'payment-schedule', currentPlan: eligiblePlans[currentPlanIndex], intl })}
     </div>`
