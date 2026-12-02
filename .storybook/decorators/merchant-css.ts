@@ -12,7 +12,7 @@ const MERCHANT_CSS: Record<string, string> = {
 }
 const STYLE_ID = 'merchant-css'
 
-// The merchant rules load after main.css, as on a merchant page.
+// The merchant rules go in the page's <head>, as on a merchant page.
 export const withMerchantCss: Decorator = (story, { globals }) => {
   document.getElementById(STYLE_ID)?.remove()
   const css = MERCHANT_CSS[globals.merchantCss]

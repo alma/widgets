@@ -28,8 +28,8 @@ const hasFamily = (fonts: FontFaceSet, family: string): boolean =>
   [...fonts].some((face) => face.family.replace(/["']/g, '') === family)
 
 // A shadow root ignores @font-face, so the faces go to the document's font set.
-// Another bundle or main.css may have added a family already: adding it twice
-// downloads the files twice.
+// Another bundle, or its stylesheet, may have added a family already:
+// adding it twice downloads the files twice.
 export const loadFonts = (): void => {
   if (typeof FontFace === 'undefined' || !document.fonts) {
     return

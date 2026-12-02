@@ -51,8 +51,8 @@ const WIDGET_ZONES = Object.entries(WIDGET_IMPORTS).map(([widget, allowed]) => {
 const ENTRY_ZONE = {
   target: './src/index.ts',
   from: './src',
-  except: ['./main.css', './public-api'],
-  message: `src/index.ts imports only main.css and public-api/. ${RULES_DOC}`,
+  except: ['./public-api'],
+  message: `src/index.ts imports only public-api/. ${RULES_DOC}`,
 }
 
 const SAFE_CUSTOM_ELEMENT =
@@ -174,10 +174,7 @@ module.exports = {
         alphabetize: { order: 'asc', caseInsensitive: true },
         'newlines-between': 'always',
         groups: ['builtin', 'external', 'parent', 'internal', 'sibling', 'index'],
-        pathGroups: [
-          { pattern: '@/**', group: 'internal' },
-          { pattern: '^@/**/*.module.css', group: 'sibling', position: 'before' },
-        ],
+        pathGroups: [{ pattern: '@/**', group: 'internal' }],
         pathGroupsExcludedImportTypes: ['builtin'],
       },
     ],
