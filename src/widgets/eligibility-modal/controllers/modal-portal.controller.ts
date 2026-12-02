@@ -197,11 +197,11 @@ export class ModalPortalController implements ReactiveController {
 }
 
 // Closes the modal at once when add() replaces it or close() is called, including the modal that
-// a payment-plans host opened as a child. A host removed any other way closes its modal a microtask
-// later, so a host put back in the same task keeps it.
+// a payment-plans host renders in its shadow root. A host removed any other way closes its modal a
+// microtask later, so a host put back in the same task keeps it.
 export const closeModalOf = (host: Element): void => {
   modalsByHost.get(host)?.close()
-  host.querySelectorAll(ELIGIBILITY_MODAL_TAG).forEach((modal) => {
+  host.shadowRoot?.querySelectorAll(ELIGIBILITY_MODAL_TAG).forEach((modal) => {
     modalsByHost.get(modal)?.close()
   })
 }

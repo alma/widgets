@@ -13,10 +13,9 @@ const MERCHANT_RULES = [
   '#alma-widget > * { font-family: serif }',
 ]
 
-// Every computed property of every element in the shadow root. Not the slot, which inherits from
-// the host to pass it on to the modal, still in light DOM.
+// Every computed property of every element in the shadow root.
 const computedStyles = (root: ShadowRoot) =>
-  Array.from(root.querySelectorAll(':not(slot)'), (element) => {
+  Array.from(root.querySelectorAll('*'), (element) => {
     const style = getComputedStyle(element)
     return Object.fromEntries(Array.from(style, (name) => [name, style.getPropertyValue(name)]))
   })
@@ -70,7 +69,7 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     pageStyle.textContent = '#alma-widget { direction: rtl }'
     document.head.append(pageStyle)
 
-    const rightToLeft = Array.from(root.querySelectorAll(':not(slot)')).filter(
+    const rightToLeft = Array.from(root.querySelectorAll('*')).filter(
       (element) => getComputedStyle(element).direction !== 'ltr',
     )
     expect(rightToLeft).toEqual([])

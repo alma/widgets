@@ -1,6 +1,8 @@
+import { html } from 'lit'
 import noScroll from 'no-scroll'
 
 import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import {
   closeModalOf,
   ModalPortalController,
@@ -283,14 +285,21 @@ describe('ModalPortalController', () => {
       expect(host.modal.dialog.isConnected).toBe(false)
     })
 
-    it('should close at once through closeModalOf() the modal of a child modal element', () => {
+    it('should close at once through closeModalOf() the modal of a modal element in its shadow root', () => {
       // Under the real tag, which closeModalOf() looks for.
       class ChildModalHost extends ModalPortalHost {}
       customElements.define(ELIGIBILITY_MODAL_TAG, ChildModalHost)
-      const parent = document.createElement('div')
+      class ParentHost extends ShadowDomElement {
+        protected override render() {
+          return html`<alma-eligibility-modal></alma-eligibility-modal>`
+        }
+      }
+      customElements.define('test-modal-parent-host', ParentHost)
+      const parent = document.createElement('test-modal-parent-host')
       document.body.append(parent)
-      const child = document.createElement(ELIGIBILITY_MODAL_TAG) as unknown as ChildModalHost
-      parent.append(child)
+      const child = parent.shadowRoot!.querySelector(
+        ELIGIBILITY_MODAL_TAG,
+      ) as unknown as ChildModalHost
       child.modal.open()
 
       parent.remove()

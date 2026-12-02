@@ -1,4 +1,4 @@
-import { nothing, type TemplateResult, unsafeCSS } from 'lit'
+import { html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { property, state } from 'lit/decorators.js'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
@@ -15,15 +15,12 @@ import { createIntl, isValidLocale } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { sharedStyles } from '@/shared/styles/shared-styles.const'
-// Registers <alma-eligibility-modal>, which the plans modal creates by its tag.
+// Registers <alma-eligibility-modal>, which renderModal() renders.
 import '@/widgets/eligibility-modal/eligibility-modal.element'
+import type { AlmaEligibilityModalProperties } from '@/widgets/eligibility-modal/eligibility-modal.element'
 import { AnimationInstructionsController } from '@/widgets/payment-plans/controllers/animation-instructions.controller'
 import { AnnounceController } from '@/widgets/payment-plans/controllers/announce.controller'
 import { PlanCyclingController } from '@/widgets/payment-plans/controllers/plan-cycling.controller'
-import {
-  PlansModalController,
-  type PlansModalParams,
-} from '@/widgets/payment-plans/controllers/plans-modal.controller'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
 import loaderCss from '@/widgets/payment-plans/templates/loader/loader.css?inline'
@@ -62,7 +59,7 @@ export interface AlmaPaymentPlansProperties {
   hideIfNotEligible?: boolean
   monochrome?: boolean
   suggestedPaymentPlan?: number | number[]
-  cards?: PlansModalParams['cards']
+  cards?: AlmaEligibilityModalProperties['cards']
   hideBorder: boolean
   onModalClose?: (event: MouseEvent | KeyboardEvent) => void
   locale: string
@@ -98,7 +95,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   @property({ attribute: false }) suggestedPaymentPlan?: number | number[]
 
-  @property({ attribute: false }) cards?: PlansModalParams['cards']
+  @property({ attribute: false }) cards?: AlmaEligibilityModalProperties['cards']
 
   @property({ attribute: false }) hideBorder = false
 
@@ -120,15 +117,6 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   private readonly announcer = new AnnounceController(this)
 
-  // A modal closed by a disconnect stays closed when the host comes back.
-  private readonly modal = new PlansModalController(
-    this,
-    (event) => this.closeModal(event),
-    () => {
-      this.isOpen = false
-    },
-  )
-
   private readonly animationInstructions = new AnimationInstructionsController(this, () => ({
     status: this.eligibility.status,
     hasUserInteracted: this.hasUserInteracted,
@@ -143,9 +131,6 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   // The current plan, status and locale of the last announcement.
   private announced: string | undefined
-
-  // The modal renders next to the plans, so a render without them removes it.
-  private rendersPlans = false
 
   // A locale that Intl rejects, such as `fr_FR` or null, shows nothing.
   private get hasValidLocale(): boolean {
@@ -211,7 +196,6 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     if (!this.isConnected) return
     this.announceCurrentPlan()
     this.applySuggestedPlan()
-    this.syncModal()
   }
 
   // Runs when the current plan, the locale or the status changes.
@@ -249,22 +233,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     this.cycling.onLeave()
   }
 
-  private syncModal(): void {
-    if (!this.isOpen || !this.rendersPlans) {
-      this.modal.sync()
-      return
-    }
-    // Plans only render on a successful response, so the modal gets no status.
-    this.modal.sync({
-      eligiblePlans: this.eligiblePlans,
-      initialPlanIndex: () => Math.max(this.eligiblePlanKeys.indexOf(this.cycling.current), 0),
-      cards: this.cards,
-      locale: this.locale,
-    })
-  }
-
   protected override render(): TemplateResult | typeof nothing {
-    this.rendersPlans = false
     if (!this.hasValidLocale) {
       warnOnce(`The widget shows nothing: "${this.locale}" is not a valid locale.`)
       return nothing
@@ -282,12 +251,11 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     ) {
       return nothing
     }
-    this.rendersPlans = true
     const { current } = this.cycling
     const currentPlan: EligibilityPlanToDisplay | undefined = plansToDisplay[current]
     const isInfoClickable =
       eligiblePlans.length > 0 && !!currentPlan?.eligible && requiresLegalDisclosure(currentPlan)
-    return plansContentTemplate(
+    const content = plansContentTemplate(
       {
         plans: plansToDisplay,
         current,
@@ -304,6 +272,21 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
       },
       intl,
     )
+    return html`${content}${this.renderModal()}`
+  }
+
+  // On the widget's plans, so the modal sends no request. Lit sets the properties before the
+  // element connects, which opens it on the current plan.
+  private renderModal(): TemplateResult | typeof nothing {
+    if (!this.isOpen) return nothing
+    return html`<alma-eligibility-modal
+      .plans=${this.eligiblePlans}
+      .initialPlanIndex=${Math.max(this.eligiblePlanKeys.indexOf(this.cycling.current), 0)}
+      .cards=${this.cards}
+      .locale=${this.locale}
+      .onClose=${this.handleModalClose}
+      .onDismiss=${this.handleModalDismiss}
+    ></alma-eligibility-modal>`
   }
 
   // The template throws, such as for an eligible plan without payment_plan. The error says why.
@@ -328,6 +311,15 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
   private closeModal(event: OpenEvent): void {
     this.isOpen = false
     this.onModalClose?.(withReactEventMembers(event))
+  }
+
+  private readonly handleModalClose = (event: OpenEvent): void => {
+    this.closeModal(event)
+  }
+
+  // Closed by a disconnect or closeModalOf(), or refused. It stays closed when the host comes back.
+  private readonly handleModalDismiss = (): void => {
+    this.isOpen = false
   }
 
   private readonly handleOpenModal = (event: OpenEvent): void => {

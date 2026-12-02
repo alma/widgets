@@ -37,13 +37,16 @@ import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-descripti
 // The first widget of the page.
 const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
 
-// The modal of the first widget, which sits in the widget's light DOM.
+// The modal of the first widget, in the widget's shadow root.
 const modal = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
 
-const portals = () =>
-  [...document.querySelectorAll(ELIGIBILITY_MODAL_TAG)].flatMap((host) => [
-    ...(host.shadowRoot?.querySelectorAll('dialog') ?? []),
+const modalHosts = () =>
+  [...document.querySelectorAll(PAYMENT_PLANS_TAG)].flatMap((widgetHost) => [
+    ...(widgetHost.shadowRoot?.querySelectorAll(ELIGIBILITY_MODAL_TAG) ?? []),
   ])
+
+const portals = () =>
+  modalHosts().flatMap((host) => [...(host.shadowRoot?.querySelectorAll('dialog') ?? [])])
 
 const widgetContainers = () =>
   allShadowScreens(PAYMENT_PLANS_TAG).flatMap((root) => root.queryAllByTestId('widget-container'))
@@ -580,14 +583,25 @@ describe('AlmaPaymentPlans behaviour', () => {
       expect(modalPlan()).toBe('2x')
     })
 
-    it('should show the modal element through the modal slot of the widget', async () => {
-      await mount()
+    it('should render one modal element in the shadow root of the widget, outside the root', async () => {
+      const { host } = await mount()
 
       await openModal()
 
-      const slot = shadowRootOf(PAYMENT_PLANS_TAG).querySelector('slot[name="modal"]')
-      expect(slot).not.toBeNull()
-      expect(document.querySelector(ELIGIBILITY_MODAL_TAG)?.assignedSlot).toBe(slot)
+      const [modalHost] = modalHosts()
+      expect(modalHosts()).toHaveLength(1)
+      expect(modalHost.parentNode).toBe(shadowRootOf(PAYMENT_PLANS_TAG))
+      expect(host?.children).toHaveLength(0)
+    })
+
+    it('should pass a new locale and new cards to the open modal', async () => {
+      const { host } = await mount()
+      await openModal()
+
+      Object.assign(host as AlmaPaymentPlans, { locale: 'en', cards: ['visa'] })
+      await (host as AlmaPaymentPlans).updateComplete
+
+      expect(modalHosts()[0]).toMatchObject({ locale: 'en', cards: ['visa'] })
     })
 
     it('should open on the plan the shopper hovered', async () => {
