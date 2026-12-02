@@ -40,7 +40,7 @@ const widgetContainers = () =>
   allShadowScreens(PAYMENT_PLANS_TAG).flatMap((root) => root.queryAllByTestId('widget-container'))
 
 const FROZEN =
-  'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never add, remove, rename or retype one.'
+  'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never remove, rename or retype one. A new one needs a default, so the element still works when a bundle that does not know it sets the others.'
 
 // Internal @state() fields are in elementProperties too.
 const publicProperties = () =>
