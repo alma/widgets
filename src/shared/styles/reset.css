@@ -2,12 +2,22 @@
 .root {
   all: initial;
 
+  /* Our widths and heights include the padding and border, and the page's box-sizing can't reach here. */
+  box-sizing: border-box;
+
   /* all leaves direction alone, and every locale of the widget reads left to right. */
   direction: ltr;
 
   /* A container that the page hides or makes unclickable still hides the widget or blocks its clicks. */
   visibility: inherit;
   pointer-events: inherit;
+}
+
+/* box-sizing isn't inherited. */
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
 }
 
 .sr-only {

@@ -89,4 +89,14 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     // The plan buttons transition every property, visibility included.
     await vi.waitFor(() => expect(getComputedStyle(option).visibility).toBe('hidden'))
   })
+
+  // In 4.x, these sizes came from the page's box-sizing, which no longer reaches the widget.
+  it('should keep the widget and its plan buttons at the sizes that its CSS sets', () => {
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+
+    expect(root.querySelector('.widget-container')!.getBoundingClientRect().width).toBe(368)
+    root.querySelectorAll('[role="option"]').forEach((option) => {
+      expect(option.getBoundingClientRect().height).toBe(24)
+    })
+  })
 })
