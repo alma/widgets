@@ -68,7 +68,7 @@ describe('modal layout switch', () => {
     await appendHost()
 
     expect(screen.getByTestId('modal-container')).toHaveClass(
-      'container alma-eligibility-modal-desktop-modal',
+      'desktop-layout alma-eligibility-modal-desktop-modal',
       { exact: true },
     )
     expect(leftSide()).toBeInTheDocument()
@@ -78,7 +78,7 @@ describe('modal layout switch', () => {
     await appendHost()
 
     expect(screen.getByTestId('modal-container')).toHaveClass(
-      'container alma-eligibility-modal-mobile-modal',
+      'mobile-layout alma-eligibility-modal-mobile-modal',
       { exact: true },
     )
     expect(leftSide()).not.toBeInTheDocument()
@@ -86,9 +86,9 @@ describe('modal layout switch', () => {
 })
 
 describe.each([
-  ['desktop', true],
-  ['mobile', false],
-])('%s layout', (_, isBigScreen) => {
+  ['desktop', true, 'desktop-logo'],
+  ['mobile', false, 'mobile-logo'],
+])('%s layout', (_, isBigScreen, logoClass) => {
   it('should render its children in the dialog', () => {
     renderModal({ isBigScreen })
 
@@ -99,7 +99,7 @@ describe.each([
   it('should pass its logo class and a width of 75 to the Alma logo', () => {
     renderModal({ isBigScreen })
 
-    const logo = screen.getByTestId('modal-container').querySelector('.logo')
+    const logo = screen.getByTestId('modal-container').querySelector(`.${logoClass}`)
     expect(logo?.tagName).toBe('svg')
     expect(logo).toHaveAttribute('width', '75')
   })

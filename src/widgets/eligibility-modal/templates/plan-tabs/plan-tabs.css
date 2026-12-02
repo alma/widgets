@@ -62,7 +62,7 @@
 
 /* Limit impact on span custom css from external css file */
 .buttons > button span,
-.textButton {
+.text-button {
   display: inline;
   border: none;
   text-decoration: none;
@@ -71,7 +71,7 @@
 }
 
 .buttons > button.active span,
-.textButton {
+.text-button {
   display: inline;
   border: none;
   text-decoration: none;

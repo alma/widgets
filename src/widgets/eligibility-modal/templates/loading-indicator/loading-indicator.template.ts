@@ -2,7 +2,7 @@ import { html, type TemplateResult } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import { withClassName } from '@/shared/utils/class-name'
-import styles from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.module.css'
+import '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.css'
 
 export interface LoadingIndicatorParams {
   className?: string
@@ -11,10 +11,7 @@ export interface LoadingIndicatorParams {
 export const loadingIndicatorTemplate = ({
   className,
 }: LoadingIndicatorParams = {}): TemplateResult =>
-  html`<div
-    class=${classMap(withClassName(styles.loadingIndicator, className))}
-    data-testid="loader"
-  >
+  html`<div class=${classMap(withClassName('loading-indicator', className))} data-testid="loader">
     <svg
       width="120"
       height="134"

@@ -1,4 +1,4 @@
-.container {
+.total-block {
   font-family: 'Argent', sans-serif;
   background-color: var(--alma-off-white);
   border-radius: 20px;
@@ -7,8 +7,8 @@
   position: relative;
 }
 
-.container p,
-.container span {
+.total-block p,
+.total-block span {
   /* Limit impact on p custom css from external css file */
   border: none;
   padding: 0;
@@ -17,7 +17,7 @@
   text-decoration: none;
 }
 
-.container h3 {
+.total-block h3 {
   margin: 4px 0;
 }
 
@@ -38,6 +38,6 @@
   line-height: 135%;
 }
 
-.creditCost {
+.credit-cost {
   text-align: right;
 }

@@ -7,7 +7,7 @@ import { isToday, secondsToMilliseconds } from '@/lib/date'
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { installmentMessages } from '@/widgets/eligibility-modal/templates/schedule/installment/installment.messages'
-import styles from '@/widgets/eligibility-modal/templates/schedule/installment/installment.module.css'
+import '@/widgets/eligibility-modal/templates/schedule/installment/installment.css'
 
 export interface InstallmentParams {
   installment: PaymentPlan
@@ -28,16 +28,14 @@ export const installmentTemplate = ({
     style: 'currency',
     currency: 'EUR',
   })
-  const installmentClasses = classMap({ [styles.installment]: true })
-  const dateClasses = classMap({ [styles.date]: true })
-  const dotClasses = classMap({ [styles.dot]: true, [styles.isCurrent]: index === 0 })
+  const dotClasses = classMap({ dot: true, 'is-current': index === 0 })
   // No class attribute at all on the other rows.
-  const amountClass = index === 0 ? styles.bold : undefined
+  const amountClass = index === 0 ? 'bold' : undefined
   // No whitespace between the tags, which Prettier would add:
   // the textContent has none, such as "Aujourd'hui151,35 €".
   // prettier-ignore
-  const dateBlock = html`<div class=${dateClasses}><div class=${dotClasses}></div>${date}</div>`
+  const dateBlock = html`<div class="date"><div class=${dotClasses}></div>${date}</div>`
   const amountBlock = html`<div class=${ifDefined(amountClass)}>${amount}</div>`
   // prettier-ignore
-  return html`<div class=${installmentClasses} data-testid="installment-${index}">${dateBlock}${amountBlock}</div>`
+  return html`<div class="installment" data-testid="installment-${index}">${dateBlock}${amountBlock}</div>`
 }

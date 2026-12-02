@@ -6,7 +6,7 @@ import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { infoMessages } from '@/widgets/eligibility-modal/templates/modal-layout/info/info.messages'
-import styles from '@/widgets/eligibility-modal/templates/modal-layout/info/info.module.css'
+import '@/widgets/eligibility-modal/templates/modal-layout/info/info.css'
 
 export interface InfoParams {
   isCurrentPlanP1X: boolean
@@ -18,18 +18,18 @@ const strong = (chunks: RichText) => html`<strong>${chunks}</strong>`
 
 const bulletTemplate = (number: number, message: MessageDescriptor, intl: IntlShape) => {
   const bulletClasses = classMap({
-    [styles.bullet]: true,
+    bullet: true,
     [STATIC_CUSTOMISATION_CLASSES.bullet]: true,
   })
   const text = formatRichText(intl, message, { strong })
-  return html`<li class=${classMap({ [styles.listItem]: true })}>
+  return html`<li class="list-item">
     <div class=${bulletClasses}>${number}</div>
     <div class=${classMap({ [STATIC_CUSTOMISATION_CLASSES.infoMessage]: true })}>${text}</div>
   </li>`
 }
 
 export const infoTemplate = ({ isCurrentPlanP1X, id, intl }: InfoParams): TemplateResult => {
-  const classes = classMap({ [styles.list]: true, [STATIC_CUSTOMISATION_CLASSES.info]: true })
+  const classes = classMap({ list: true, [STATIC_CUSTOMISATION_CLASSES.info]: true })
   const bullets = isCurrentPlanP1X
     ? [infoMessages.p1xBullet1, infoMessages.p1xBullet2, infoMessages.p1xBullet3]
     : [infoMessages.bullet1, infoMessages.bullet2, infoMessages.bullet3]
@@ -44,7 +44,7 @@ export const infoTemplate = ({ isCurrentPlanP1X, id, intl }: InfoParams): Templa
     tabindex="-1"
   >
     <div id="payment-info-title" class="sr-only" role="heading" aria-level="2">${title}</div>
-    <ol class=${classMap({ [styles.listContainer]: true })} id="payment-info-description">
+    <ol class="list-container" id="payment-info-description">
       ${bullets.map((message, index) => bulletTemplate(index + 1, message, intl))}
     </ol>
   </div>`

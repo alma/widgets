@@ -4,7 +4,7 @@ import { ref } from 'lit/directives/ref.js'
 import { action } from 'storybook/actions'
 
 import { createIntl } from '@/shared/i18n/create-intl'
-import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
+import '@/widgets/eligibility-modal/controllers/modal-portal.css'
 import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
 import { fullViewportTemplate } from './full-viewport'
@@ -41,8 +41,8 @@ export const withModalContainer: Decorator = (story, { parameters, globals }) =>
         })
       : story()
   return fullViewportTemplate(
-    html`<dialog id="alma-widget-modal-main-container" class=${styles.modal} ${ref(openAsModal)}>
-      <div class=${styles.frame}>${content}</div>
+    html`<dialog id="alma-widget-modal-main-container" class="modal" ${ref(openAsModal)}>
+      <div class="frame">${content}</div>
     </dialog>`,
   )
 }

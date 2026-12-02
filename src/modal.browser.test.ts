@@ -9,7 +9,6 @@ import {
   ModalPortalController,
   type RequestClose,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
-import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
 import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 
@@ -72,10 +71,9 @@ describe('the modal portal', () => {
     expect(root.style.top).toBe(`-${SCROLL_Y}px`)
   })
 
-  it('should style the dialog with the real CSS module', () => {
+  it('should style the dialog with its CSS', () => {
     host.modal.open()
 
-    expect(styles.modal).not.toBe('modal')
     expect(window.getComputedStyle(host.modal.dialog).position).toBe('fixed')
   })
 

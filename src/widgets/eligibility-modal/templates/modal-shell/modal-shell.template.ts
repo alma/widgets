@@ -6,7 +6,7 @@ import { crossTemplate } from '@/shared/templates/icons/cross.template'
 import { withClassName } from '@/shared/utils/class-name'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { modalShellMessages } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.messages'
-import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
+import '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.css'
 
 export interface ModalShellParams {
   children?: unknown
@@ -24,15 +24,15 @@ export const modalShellTemplate = ({
   intl,
 }: ModalShellParams): TemplateResult => {
   const closeButtonClasses = classMap({
-    [styles.closeButton]: true,
+    'close-button': true,
     [STATIC_CUSTOMISATION_CLASSES.closeButton]: true,
   })
   const contentClasses = classMap({
-    ...withClassName(styles.content, contentClassName),
-    [styles.contentScrollable]: scrollable,
+    ...withClassName('content', contentClassName),
+    'content-scrollable': scrollable,
   })
   const closeLabel = intl.formatMessage(modalShellMessages.closeButtonAriaLabel)
-  return html`<div class=${classMap({ [styles.header]: true })}>
+  return html`<div class="header">
       <button
         type="button"
         @click=${onClose}

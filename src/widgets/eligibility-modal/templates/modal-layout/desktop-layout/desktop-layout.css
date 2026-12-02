@@ -1,4 +1,4 @@
-.container {
+.desktop-layout {
   display: flex;
   height: 100%;
   flex-direction: row;
@@ -17,7 +17,7 @@
   gap: 20px;
 }
 
-.logo {
+.desktop-logo {
   position: absolute;
   bottom: 35px;
   left: 150px;

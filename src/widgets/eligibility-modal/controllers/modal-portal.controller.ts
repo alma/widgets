@@ -2,7 +2,7 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import noScroll from 'no-scroll'
 
 import { warnOnce } from '@/lib/errors'
-import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
+import '@/widgets/eligibility-modal/controllers/modal-portal.css'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 
@@ -49,10 +49,10 @@ export class ModalPortalController implements ReactiveController {
     this.content = document.createElement('div')
     // main.css and merchant CSS select this ID.
     this.dialog.id = 'alma-widget-modal-main-container'
-    this.dialog.className = styles.modal
+    this.dialog.className = 'modal'
     // A host with a shadow root shows the dialog only through this slot.
     this.dialog.slot = 'modal'
-    this.content.className = styles.frame
+    this.content.className = 'frame'
     this.dialog.setAttribute('tabindex', '-1')
     this.dialog.setAttribute('aria-labelledby', 'modal-title')
     this.dialog.setAttribute('aria-describedby', 'payment-info-description')

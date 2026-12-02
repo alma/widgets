@@ -12,7 +12,7 @@ import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { totalBlockMessages } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.messages'
-import styles from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.module.css'
+import '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.css'
 
 export interface TotalBlockParams {
   currentPlan: EligibilityPlanToDisplay
@@ -33,7 +33,7 @@ const creditFeesTemplate = (label: string, cost: string, costClasses: ClassInfo)
 export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): TemplateResult => {
   const total = priceFromCents(getTotalPurchaseAmount(currentPlan))
   const creditCost = intl.formatNumber(priceFromCents(getTotalCreditCost(currentPlan)), EUR)
-  const creditCostClasses = classMap({ [styles.creditCost]: true })
+  const creditCostClasses = 'credit-cost'
 
   const fees = isP1X(currentPlan)
     ? p1xFeesTemplate(
@@ -55,15 +55,15 @@ export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): Tem
       )
 
   const containerClasses = classMap({
-    [styles.container]: true,
+    'total-block': true,
     [STATIC_CUSTOMISATION_CLASSES.summary]: true,
   })
   const totalClasses = classMap({
-    [styles.total]: true,
+    total: true,
     [STATIC_CUSTOMISATION_CLASSES.scheduleTotal]: true,
   })
   const feesClasses = classMap({
-    [styles.fees]: true,
+    fees: true,
     [STATIC_CUSTOMISATION_CLASSES.scheduleCredit]: true,
   })
   const totalLabel = intl.formatMessage(totalBlockMessages.totalAmount)
