@@ -1,4 +1,4 @@
-.widgetContainer {
+.widget-container {
   width: 368px;
   max-width: 100%;
   background-color: var(--alma-white);
@@ -10,13 +10,13 @@
   gap: 8px;
 }
 
-.primaryContainer {
+.primary-container {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
 }
 
-.paymentPlans {
+.payment-plans {
   display: flex;
   flex-direction: row;
   gap: 8px;
@@ -25,11 +25,11 @@
   flex-wrap: wrap;
 }
 
-.hideBorder {
+.hide-border {
   border: none;
 }
 
-.infoContainer {
+.info-container {
   width: 100%;
   flex-direction: column;
   display: flex;
@@ -45,7 +45,6 @@
 }
 
 .info p {
-  /* Limit impact on p custom css from external css file */
   margin: 0;
   padding: 0;
   border: none;
@@ -54,7 +53,7 @@
 }
 
 @media screen and (min-width: 800px) {
-  .infoContainer {
+  .info-container {
     align-items: start;
   }
 
@@ -64,7 +63,7 @@
 }
 
 /* Live region for screen reader announcements */
-.announceText {
+.announce-text {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -84,7 +83,7 @@
   cursor: pointer;
 }
 
-.knowMore {
+.know-more {
   display: flex;
   gap: 6px;
   align-items: center;
@@ -100,7 +99,7 @@
   cursor: pointer;
 }
 
-.knowMore:hover {
+.know-more:hover {
   background-color: transparent;
   border: none;
   text-decoration: none;
@@ -108,15 +107,15 @@
   box-shadow: none;
 }
 
-.knowMore:focus,
-.knowMore:focus-visible {
+.know-more:focus,
+.know-more:focus-visible {
   background-color: transparent;
   border-radius: 4px;
   outline: 1px solid var(--alma-orange);
 }
 
-.knowMore.monochrome:focus,
-.knowMore.monochrome:focus-visible {
+.know-more.monochrome:focus,
+.know-more.monochrome:focus-visible {
   background-color: transparent;
   outline: 1px solid black;
 }

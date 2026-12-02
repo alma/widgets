@@ -58,7 +58,11 @@ const preview: Preview = {
           { value: 'on', title: 'Merchant page CSS (should not affect the widget)' },
           {
             value: 'customized',
-            title: 'Merchant page CSS + widget customization (should restyle it)',
+            title: 'Merchant page CSS + 4.x customization (restyles the modal only)',
+          },
+          {
+            value: 'page-rules',
+            title: 'Page rules on buttons, 4.x classes and the host (should not affect the widget)',
           },
         ],
         dynamicTitle: true,

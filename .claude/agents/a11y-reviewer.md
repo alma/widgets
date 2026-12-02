@@ -82,8 +82,8 @@ where it equals the implicit one.
 - **Axe and tests (A11Y-02, A11Y-07, A11Y-08, A11Y-09).** An axe rule turned off where the markup
   could be fixed, or without a comment that says why the report is wrong, a widget test that no
   longer runs axe, an `eslint-disable` of a `lit-a11y` rule or a `stylelint-disable` of an a11y
-  rule, a browser test outside `src/modal.browser.test.ts`, and an accessibility case added outside
-  a `.accessibility.test.ts` file.
+  rule, a browser test outside the two files of A11Y-07, and an accessibility case added outside a
+  `.accessibility.test.ts` file.
 
 Report only what the diff adds or changes. A violation in an unchanged line isn't yours, unless the
 change makes it worse.

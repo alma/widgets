@@ -3,6 +3,7 @@ paths:
   - "src/widgets/**"
   - "src/shared/**"
   - "src/main.css"
+  - "src/merchant-css.browser.test.ts"
 ---
 
 # Styling in Shadow DOM
@@ -14,8 +15,8 @@ Generic advice that doesn't apply here: styling the host through `:host`, parts 
 ## Where the CSS lives
 
 - **STYLE-01** An element's CSS applies inside its shadow root only. Nothing goes to the page apart from the font declarations, which only work at document level: no other `<style>` or `<link>` in the document, no `document.adoptedStyleSheets`, and no style on an element outside the shadow root, apart from the host's `display` of STYLE-05 and the scroll lock that the open modal sets on the page. Inside the shadow root, no inline style either: no `style` binding, `styleMap` or `element.style` write. Why: the shadow root keeps the page's CSS rules out and ours in, which is what stops merchant CSS from breaking the widget. Chromium ignores a font declared inside a shadow root, so fonts are the one exception. A `style` binding writes the `style` attribute, which a strict `style-src` policy blocks, and the stylesheets stay the one place that holds the widget's look. Check: review.
-- **STYLE-10** Each custom property that the CSS declares or reads with `var()` is named `--alma-*` and is declared inside the shadow root, on the first element in it. That element also resets every inherited property with `all: initial`, then sets again the ones the widget needs, `display` included. `all` leaves custom properties alone, so the declarations on that element still apply. No custom property is declared on `:root`, on the host or anywhere else on the page. Why: inherited properties and custom properties cross the shadow boundary, so a value that the page sets on an ancestor would reach the widget. A reset and a declaration inside the root win over it, and the prefix keeps our names apart from the page's. Check: lint for the prefix of declarations, review for the rest.
-- **STYLE-11** Sizes use `em`, `%` or `px`, never `rem`. Why: `rem` reads the font size of the page's `<html>` element through the shadow boundary, so a merchant's `html { font-size: 62.5% }` would shrink the widget. Check: review.
+- **STYLE-10** Each custom property that the CSS declares or reads with `var()` is named `--alma-*` and is declared inside the shadow root, on each element at its top level. Those elements also reset every inherited property with `all: initial`, then set again the ones the widget needs, `display` included. `all` leaves custom properties alone, so the declarations on those elements still apply. `shared/styles/` holds the reset and the declarations, on the `root` class that each element at the top of a shadow root gets, and `sharedStyles` comes first in an element's `static styles`. No custom property is declared on `:root`, on the host or anywhere else on the page. Why: inherited properties and custom properties cross the shadow boundary, so a value that the page sets on an ancestor would reach the widget. A reset and a declaration inside the root win over it, and the prefix keeps our names apart from the page's. Check: lint for the prefix of declarations, review for the rest.
+- **STYLE-11** Sizes use `em`, `%` or `px`, never `rem`. Why: `rem` reads the font size of the page's `<html>` element through the shadow boundary, so a merchant's `html { font-size: 62.5% }` would shrink the widget. Check: lint.
 - **STYLE-05** The host gets `display: contents` through the CSSOM, never by writing the `style` attribute. The base classes of `shared/custom-elements/` do it. Why: the host adds no box to the merchant's layout, and a strict `style-src` policy blocks the `style` attribute. Check: unit test.
 
 ## How CSS and fonts load
@@ -26,7 +27,7 @@ Generic advice that doesn't apply here: styling the host through `:host`, parts 
 ## Selectors
 
 - **STYLE-06** Selector specificity stays at most `0,3,0`, apart from the `.sr-only` rules scoped by ID. Why: low, even weights let a state or a variant override a rule of ours without extra selectors or `!important`. Check: lint.
-- **STYLE-07** No `:host`, `:host-context`, `::part` or `::slotted`, and no bare type selector, `@layer` or `:where()`. Selectors such as `.info p`, `.buttons > button` and `h2.title` stay allowed. Why: a page rule that targets the host element wins over `:host`, so the reset and the custom properties go on the first element inside the shadow root (STYLE-10). `::part` and `::slotted` serve parts and slots, which the widget doesn't offer (ARCH-25). Bare type selectors reach whatever a later template adds, and `@layer` and `:where()` change which of our rules wins. Check: lint.
+- **STYLE-07** No `:host`, `:host-context`, `::part` or `::slotted`, and no bare type selector, `@layer` or `:where()`. Selectors such as `.info p`, `.buttons > button` and `h2.title` stay allowed. Why: a page rule that targets the host element wins over `:host`, so the reset and the custom properties go on the elements at the top of the shadow root (STYLE-10). `::part` and `::slotted` serve parts and slots, which the widget doesn't offer (ARCH-25). Bare type selectors reach whatever a later template adds, and `@layer` and `:where()` change which of our rules wins. Check: lint.
 - **STYLE-08** No `!important`. Why: inside the shadow root, no page rule competes with ours, and an `!important` rule wins over every later rule of ours, so no state or variant can change it. Check: lint.
 
 ## Elements still in light DOM

@@ -6,7 +6,6 @@ import { isP1X } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/payment-plans/payment-plans.const'
 import { planButtonMessages } from '@/widgets/payment-plans/templates/plan-button/plan-button.messages'
-import styles from '@/widgets/payment-plans/templates/plan-button/plan-button.module.css'
 import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-description'
 
 export interface PlanButtonParams {
@@ -51,11 +50,11 @@ export const planButtonTemplate = (
 ): TemplateResult => {
   const isEligible = plan.eligible
   const classes = classMap({
-    [styles.planButton]: true,
-    [styles.active]: isCurrent,
+    'plan-button': true,
+    active: isCurrent,
     [STATIC_CUSTOMISATION_CLASSES.activeOption]: isCurrent,
-    [styles.monochrome]: !!monochrome && isCurrent,
-    [styles.notEligible]: !isEligible,
+    monochrome: !!monochrome && isCurrent,
+    'not-eligible': !isEligible,
     [STATIC_CUSTOMISATION_CLASSES.notEligibleOption]: !isEligible,
   })
   const label = intl.formatMessage(planButtonMessages.planOptionAriaLabel, {

@@ -4,11 +4,17 @@ import { page, userEvent } from 'vitest/browser'
 import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
 import { mockButtonPlans } from '@/test/fixtures/plans'
 import { mountWidget } from '@/test/utils/mount-widget'
+import { shadowRootOf } from '@/test/utils/shadow-screen'
 import {
   ModalPortalController,
   type RequestClose,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
+import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
+import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
+
+// Else Chromium downloads the fonts from the CDN.
+vi.mock('@/shared/fonts/load-fonts', () => ({ loadFonts: vi.fn() }))
 
 class ModalPortalHost extends LightDomElement {
   readonly modal = new ModalPortalController(this)
@@ -348,7 +354,7 @@ describe('closing the modal', () => {
 
 describe('the modal opened from the PaymentPlans widget', () => {
   const knowMore = () =>
-    document.querySelector<HTMLButtonElement>(
+    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>(
       '[aria-label="Ouvrir les options de paiement Alma pour en savoir plus"]',
     )!
 
@@ -371,6 +377,25 @@ describe('the modal opened from the PaymentPlans widget', () => {
     await close()
 
     await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull())
-    expect(document.activeElement).toBe(knowMore())
+    expect(deepActiveElement()).toBe(knowMore())
+  })
+})
+
+describe('Tab through the PaymentPlans widget', () => {
+  it('should go from the page into the shadow root: the know-more button, then the first plan', async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    const pageButton = document.createElement('button')
+    pageButton.type = 'button'
+    document.body.append(pageButton)
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('[role="option"]')).not.toBeNull())
+    pageButton.focus()
+
+    await userEvent.tab()
+    expect(deepActiveElement()).toBe(root.querySelector('.know-more'))
+
+    await userEvent.tab()
+    expect(deepActiveElement()).toBe(root.querySelector('[role="option"]'))
   })
 })

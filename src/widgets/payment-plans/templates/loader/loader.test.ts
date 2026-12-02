@@ -13,10 +13,10 @@ describe('loaderTemplate', () => {
     const { loader } = renderLoader()
 
     expect(loader.tagName).toBe('DIV')
-    expect(loader).toHaveClass('loadingIndicator', { exact: true })
+    expect(loader).toHaveClass('loading-indicator', { exact: true })
     expect([...loader.children].map((line) => [line.tagName, line.className])).toEqual([
-      ['DIV', 'line1'],
-      ['DIV', 'line2'],
+      ['DIV', 'line-1'],
+      ['DIV', 'line-2'],
     ])
     expect(loader.textContent?.trim()).toBe('')
   })
@@ -24,10 +24,10 @@ describe('loaderTemplate', () => {
   it('should add an extra class after its own', () => {
     const { loader } = renderLoader('custom-loader')
 
-    expect([...loader.classList]).toEqual(['loadingIndicator', 'custom-loader'])
+    expect([...loader.classList]).toEqual(['loading-indicator', 'custom-loader'])
   })
 
   it('should not add an empty class', () => {
-    expect(renderLoader('').loader).toHaveClass('loadingIndicator', { exact: true })
+    expect(renderLoader('').loader).toHaveClass('loading-indicator', { exact: true })
   })
 })
