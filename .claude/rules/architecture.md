@@ -36,7 +36,7 @@ src/
   shared/                      Lit code that both widgets use
     i18n/                      createIntl, message definitions, rich text, Locale
     controllers/               eligibility and media query controllers
-    custom-elements/           ShadowDomElement, LightDomElement and safeCustomElement
+    custom-elements/           ShadowDomElement and safeCustomElement
     fonts/                     loadFonts, which adds Venn, Argent and Inter to document.fonts
     styles/                    the reset, .sr-only and --alma-* custom properties of every shadow root
     utils/                     Lit helpers: class names, SVG IDs
@@ -78,7 +78,7 @@ Tests, stories and `src/test/` (`*.test.ts`, `*.stories.ts`) put the layers toge
 ## Inside a folder
 
 - **LAYER-14** The root of a widget holds its element and the element's own files: constants, types, messages, tests and stories. `templates/`, `controllers/` and `utils/` hold the rest, and each appears only when it has content. `utils/` always holds the support code of its parent folder. No `index.ts` barrel: each import names the file it needs, and `src/index.ts` is the only `index.ts`. Why: a path says what a file is, and a barrel would hide which files a widget depends on. Check: review.
-- **LAYER-15** Each template gets its own folder, with its CSS file, its `.messages.ts`, its tests and its story. The CSS file is a `.css` for an element in its shadow root (STYLE-12), and a `.module.css` for an element still in light DOM. A template that one parent uses goes in a subfolder of the parent's folder, and a template that several siblings use goes in their closest common parent, so the folder tree follows the render tree. The root template of a widget, such as `plans-content` or `modal-content`, sits at the root of the widget's `templates/`, with the widget's CSS file, such as `payment-plans.css`. A CSS file that several templates use goes in their closest common parent. Files keep their full names inside their folder, such as `title/title.template.ts`. The four card logos are the one exception and share `shared/templates/card-logos/`. Why: a template's files sit together, and its path shows where it renders. Check: review.
+- **LAYER-15** Each template gets its own folder, with its CSS file, its `.messages.ts`, its tests and its story. The CSS file is a plain `.css` (STYLE-12). A template that one parent uses goes in a subfolder of the parent's folder, and a template that several siblings use goes in their closest common parent, so the folder tree follows the render tree. The root template of a widget, such as `plans-content` or `modal-content`, sits at the root of the widget's `templates/`, with the widget's CSS file, such as `payment-plans.css`. A CSS file that several templates use goes in their closest common parent. Files keep their full names inside their folder, such as `title/title.template.ts`. The four card logos are the one exception and share `shared/templates/card-logos/`. Why: a template's files sit together, and its path shows where it renders. Check: review.
 
 ## Bans
 

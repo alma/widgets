@@ -40,7 +40,7 @@ Tested with Claude Code 2.1.304.
 | `domain.md` | `src/domain/`, `src/lib/http.ts` | The eligibility request and its cache |
 | `widgets.md` | `src/widgets/`, `src/shared/` | Lit in Shadow DOM and the merchant contract of the elements |
 | `public-api.md` | `src/public-api/`, `src/index.ts` | The merchant contract: API, options, files |
-| `lit-styling.md` | `src/widgets/`, `src/shared/`, `src/main.css` | CSS inside the shadow roots, and the CSS still in light DOM |
+| `lit-styling.md` | `src/widgets/`, `src/shared/`, `src/main.css` | CSS inside the shadow roots |
 | `lit-accessibility.md` | `src/widgets/`, `src/shared/`, `src/modal.browser.test.ts` | Accessibility that must not regress, and the modal |
 
 Each rule has an ID, such as `ARCH-06`, with its reason and its check: lint, a test or review. A
