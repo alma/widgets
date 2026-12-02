@@ -1,15 +1,15 @@
 import { html } from 'lit'
 import noScroll from 'no-scroll'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
 import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import {
   closeModalOf,
   ModalPortalController,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 
-class ModalPortalHost extends LightDomElement {
+class ModalPortalHost extends ShadowDomElement {
   readonly modal = new ModalPortalController(this)
 }
 customElements.define('test-modal-portal-host', ModalPortalHost)
@@ -68,14 +68,14 @@ describe('ModalPortalController', () => {
   })
 
   describe('open', () => {
-    it('should render the dialog in the host and open it as a modal', () => {
+    it('should render the dialog in the shadow root of the host and open it as a modal', () => {
       const button = appendButton()
       const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
       const host = openModal()
       runFrames()
 
       expect([...document.body.children]).toEqual([button, host])
-      expect(host.modal.dialog.parentElement).toBe(host)
+      expect(host.modal.dialog.parentNode).toBe(host.shadowRoot)
       expect(host.modal.dialog.outerHTML).toBe(DIALOG)
       expect(host.modal.content.parentElement).toBe(host.modal.dialog)
       expect(showModal).toHaveBeenCalledTimes(1)
@@ -106,7 +106,7 @@ describe('ModalPortalController', () => {
       host.modal.open()
 
       expect(focus).toHaveBeenCalledWith({ preventScroll: true })
-      expect(document.activeElement).toBe(host.modal.dialog)
+      expect(deepActiveElement()).toBe(host.modal.dialog)
     })
 
     it('should do nothing when the modal is already open', () => {
@@ -316,7 +316,7 @@ describe('ModalPortalController', () => {
       await Promise.resolve()
 
       expect(host.modal.isOpen).toBe(true)
-      expect(host.modal.dialog.parentElement).toBe(host)
+      expect(host.modal.dialog.parentNode).toBe(host.shadowRoot)
     })
 
     it('should open the dialog as a modal again, because moving the host closes it', async () => {
@@ -365,7 +365,7 @@ describe('ModalPortalController', () => {
       host.modal.open()
 
       expect(host.modal.isOpen).toBe(true)
-      expect(host.modal.dialog.parentElement).toBe(host)
+      expect(host.modal.dialog.parentNode).toBe(host.shadowRoot)
     })
   })
 })
