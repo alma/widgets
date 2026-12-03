@@ -3,6 +3,7 @@ import noScroll from 'no-scroll'
 
 import { warnOnce } from '@/lib/errors'
 import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 
 export type ModalPortalHost = ReactiveControllerHost & HTMLElement
@@ -197,8 +198,12 @@ export class ModalPortalController implements ReactiveController {
   }
 }
 
-// Closes the modal at once when add() replaces it or close() is called. A host removed any other
-// way closes its modal a microtask later, so a host put back in the same task keeps it.
+// Closes the modal at once when add() replaces it or close() is called, including the modal that
+// a payment-plans host opened as a child. A host removed any other way closes its modal a microtask
+// later, so a host put back in the same task keeps it.
 export const closeModalOf = (host: Element): void => {
   modalsByHost.get(host)?.close()
+  host.querySelectorAll(ELIGIBILITY_MODAL_TAG).forEach((modal) => {
+    modalsByHost.get(modal)?.close()
+  })
 }

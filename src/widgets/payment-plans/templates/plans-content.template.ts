@@ -167,7 +167,7 @@ export const plansContentTemplate = (
     </div>
     ${infoTemplate(params, intl)}
   </div>`
-  // One literal for both would put a text node between them. The slot shows the modal's dialog,
-  // which sits in the host until the modal moves into its shadow root.
+  // One literal for both would put a text node between them.
+  // The slot shows the modal element that PlansModalController adds to the host.
   return html`${widget}${announcementTemplate(announceText)}<slot name="modal"></slot>`
 }

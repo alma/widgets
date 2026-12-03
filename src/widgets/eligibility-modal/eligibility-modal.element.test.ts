@@ -2,19 +2,21 @@ import { screen, within } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import type { MockInstance } from 'vitest'
 
-import type { EligibilityPlan } from '@/domain/plans.types'
+import type { EligibilityPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { ApiMode } from '@/public-api/public-api.const'
 import {
   baseIneligblePlan,
   mockButtonPlans,
   mockP10XEligiblePlan,
   mockP2XEligiblePlan,
+  mockP3XEligiblePlanWithFees,
   mockP4XIneligiblePlan,
 } from '@/test/fixtures/plans'
 import { ELIGIBILITY_ENDPOINT } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
 import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
+import { closeModalOf } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 import { desktopMediaQuery } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import {
   AlmaEligibilityModal,
@@ -22,7 +24,7 @@ import {
 } from '@/widgets/eligibility-modal/eligibility-modal.element'
 
 const FROZEN =
-  'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never add, remove, rename or retype one.'
+  'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never remove, rename or retype one. A new one needs a default, so the element still works when a bundle that does not know it sets the others.'
 
 const portals = () => document.querySelectorAll('dialog')
 
@@ -58,9 +60,12 @@ describe('AlmaEligibilityModal', () => {
         'configPlans',
         'customerBillingCountry',
         'customerShippingCountry',
+        'initialPlanIndex',
         'locale',
         'merchantCoversAllFees',
         'onClose',
+        'onDismiss',
+        'plans',
         'purchaseAmount',
       ])
     })
@@ -133,6 +138,98 @@ describe('AlmaEligibilityModal', () => {
       expect(screen.getByTestId('modal-title-element')).toHaveTextContent(
         'Payez en plusieurs fois ou plus tard par carte bancaire avec Alma.',
       )
+    })
+  })
+
+  describe('with plans already loaded', () => {
+    const PLANS = [mockP2XEligiblePlan, mockP3XEligiblePlanWithFees] as EligibilityPlanToDisplay[]
+
+    const activePlan = () => document.querySelector('.alma-eligibility-modal-active-option')
+
+    it('should show the given plans at once, with no request', async () => {
+      const request = vi.fn(() => HttpResponse.json(mockButtonPlans))
+      server.use(http.post(ELIGIBILITY_ENDPOINT, request))
+
+      appendModal({ plans: PLANS })
+
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /3x/ })).toBeInTheDocument()
+      // A request goes out once the microtasks have run.
+      await new Promise((resolve) => {
+        setTimeout(resolve)
+      })
+      expect(request).not.toHaveBeenCalled()
+    })
+
+    it('should open on the initial plan, and keep it when the index changes', async () => {
+      const host = appendModal({ plans: PLANS, initialPlanIndex: 1 })
+      expect(activePlan()?.textContent).toBe('3x')
+
+      host.initialPlanIndex = 0
+      await host.updateComplete
+
+      expect(activePlan()?.textContent).toBe('3x')
+    })
+
+    it('should keep the picked plan when the host moves', async () => {
+      const host = appendModal({ plans: PLANS })
+      screen.getByRole('button', { name: /3x/ }).click()
+      await host.updateComplete
+
+      document.body.append(host)
+      await host.updateComplete
+
+      expect(activePlan()?.textContent).toBe('3x')
+    })
+  })
+
+  describe('onDismiss', () => {
+    it('should be called once the modal closes, but not for a close request', async () => {
+      const onDismiss = vi.fn()
+      const host = appendModal({ onDismiss })
+      ;(await screen.findByTestId('modal-close-button')).click()
+      expect(onDismiss).not.toHaveBeenCalled()
+
+      closeModalOf(host)
+
+      expect(onDismiss).toHaveBeenCalledOnce()
+    })
+
+    it('should be called once the host leaves the page', async () => {
+      const onDismiss = vi.fn()
+      const host = appendModal({ onDismiss })
+
+      host.remove()
+      await Promise.resolve()
+
+      expect(onDismiss).toHaveBeenCalledOnce()
+    })
+
+    it('should be called once when the modal cannot open, as in a hidden container', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      vi.spyOn(HTMLDialogElement.prototype, 'getClientRects').mockReturnValue(
+        [] as unknown as DOMRectList,
+      )
+      const onDismiss = vi.fn()
+
+      appendModal({ onDismiss })
+
+      expect(portals()).toHaveLength(0)
+      expect(onDismiss).toHaveBeenCalledOnce()
+    })
+
+    it('should be called once when a move hides the open modal', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const onDismiss = vi.fn()
+      const host = appendModal({ onDismiss })
+      vi.spyOn(HTMLDialogElement.prototype, 'getClientRects').mockReturnValue(
+        [] as unknown as DOMRectList,
+      )
+
+      document.body.append(host)
+
+      expect(portals()).toHaveLength(0)
+      expect(onDismiss).toHaveBeenCalledOnce()
     })
   })
 

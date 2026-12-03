@@ -28,6 +28,7 @@ import {
   shadowRootOf,
   shadowScreen,
 } from '@/test/utils/shadow-screen'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
 import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
@@ -40,7 +41,7 @@ const widgetContainers = () =>
   allShadowScreens(PAYMENT_PLANS_TAG).flatMap((root) => root.queryAllByTestId('widget-container'))
 
 const FROZEN =
-  'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never add, remove, rename or retype one.'
+  'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never remove, rename or retype one. A new one needs a default, so the element still works when a bundle that does not know it sets the others.'
 
 // Internal @state() fields are in elementProperties too.
 const publicProperties = () =>
@@ -309,10 +310,11 @@ describe('AlmaPaymentPlans behaviour', () => {
     })
 
     it('should neither select a clicked plan that is not eligible nor open the modal', async () => {
+      // Hovering a plan selects it, so the click skips the hover.
+      const user = userEvent.setup({ skipHover: true })
       const { host } = await mount()
 
-      // userEvent.click hovers first, and hovering a plan selects it. This click has no hover.
-      fireEvent.click(widget().getAllByRole('option')[3])
+      await user.click(widget().getAllByRole('option')[3])
       await (host as AlmaPaymentPlans).updateComplete
 
       expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'false')
@@ -570,14 +572,14 @@ describe('AlmaPaymentPlans behaviour', () => {
       expect(modalPlan()).toBe('2x')
     })
 
-    it('should show the dialog through the modal slot of the widget', async () => {
+    it('should show the modal element through the modal slot of the widget', async () => {
       await mount()
 
       await openModal()
 
       const slot = shadowRootOf(PAYMENT_PLANS_TAG).querySelector('slot[name="modal"]')
       expect(slot).not.toBeNull()
-      expect(document.querySelector('dialog')?.assignedSlot).toBe(slot)
+      expect(document.querySelector(ELIGIBILITY_MODAL_TAG)?.assignedSlot).toBe(slot)
     })
 
     it('should open on the plan the shopper hovered', async () => {
@@ -585,6 +587,17 @@ describe('AlmaPaymentPlans behaviour', () => {
       await userEvent.hover(widget().getAllByRole('option')[1])
 
       await openModal()
+
+      expect(modalPlan()).toBe('3x')
+    })
+
+    it('should open on the plan the shopper clicked', async () => {
+      // Hovering a plan selects it, so the click skips the hover.
+      const user = userEvent.setup({ skipHover: true })
+      const { host } = await mount()
+
+      await user.click(widget().getAllByRole('option')[1])
+      await (host as AlmaPaymentPlans).updateComplete
 
       expect(modalPlan()).toBe('3x')
     })
