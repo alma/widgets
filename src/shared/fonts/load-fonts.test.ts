@@ -26,7 +26,7 @@ describe('loadFonts', () => {
     Reflect.deleteProperty(document, 'fonts')
   })
 
-  it('should add Venn regular and bold, Argent demibold and Alma Inter from the Alma CDN', () => {
+  it('should add Venn regular and bold, Argent demibold and Alma Inter as woff2 from the Alma CDN', () => {
     const fonts = stubFontSet()
 
     loadFonts()
@@ -34,20 +34,18 @@ describe('loadFonts', () => {
     expect([...fonts]).toEqual([
       {
         family: 'Venn',
-        source:
-          "url('https://cdn.almapay.com/fonts/Venn/Venn-Regular.woff2') format('woff2'), url('https://cdn.almapay.com/fonts/Venn/Venn-Regular.woff') format('woff')",
+        source: "url('https://cdn.almapay.com/fonts/Venn/Venn-Regular.woff2') format('woff2')",
         descriptors: { weight: '400', style: 'normal', display: 'swap' },
       },
       {
         family: 'Venn',
-        source:
-          "url('https://cdn.almapay.com/fonts/Venn/Venn-Bold.woff2') format('woff2'), url('https://cdn.almapay.com/fonts/Venn/Venn-Bold.woff') format('woff')",
+        source: "url('https://cdn.almapay.com/fonts/Venn/Venn-Bold.woff2') format('woff2')",
         descriptors: { weight: '700', style: 'normal', display: 'swap' },
       },
       {
         family: 'Argent',
         source:
-          "url('https://cdn.almapay.com/fonts/Argent/ArgentCF-DemiBold.woff2') format('woff2'), url('https://cdn.almapay.com/fonts/Argent/ArgentCF-DemiBold.woff') format('woff')",
+          "url('https://cdn.almapay.com/fonts/Argent/ArgentCF-DemiBold.woff2') format('woff2')",
         descriptors: { weight: '600', style: 'normal', display: 'swap' },
       },
       {
