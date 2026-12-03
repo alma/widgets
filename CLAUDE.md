@@ -80,8 +80,8 @@ Read the file, not a description of it.
   Each test file gets a fresh page.
 - Testing Library's `screen` and `document.activeElement` stop at shadow roots. Query an element in
   its shadow root with the helpers of `src/test/utils/shadow-screen.ts`. A template story renders
-  in a shadow root with its element's styles when it sets `parameters.shadowStyles` to the
-  element's `static styles`.
+  in a shadow root when it sets `parameters.shadowStyles` to the styles of what it renders,
+  its modal container included. The decorator adds `sharedStyles` first.
 
 ## Workflow
 
