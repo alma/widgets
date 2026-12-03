@@ -6,7 +6,6 @@ import type { ConfigPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { filterEligiblePlans } from '@/domain/utils/filter-plans'
 import { isSomePlanDeferred } from '@/domain/utils/plan-kind'
 import { warnOnce } from '@/lib/errors'
-import { withReactEventMembers } from '@/lib/react-event'
 import { type ApiData, EligibilityController } from '@/shared/controllers/eligibility.controller'
 import { MediaQueryController } from '@/shared/controllers/media-query.controller'
 import { safeCustomElement } from '@/shared/custom-elements/safe-custom-element'
@@ -204,7 +203,7 @@ export class AlmaEligibilityModal
   }
 
   private readonly requestClose = (event: MouseEvent | KeyboardEvent): void => {
-    this.onClose?.(withReactEventMembers(event))
+    this.onClose?.(event)
   }
 }
 

@@ -6,7 +6,6 @@ import type { ConfigPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { filterEligiblePlans } from '@/domain/utils/filter-plans'
 import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
 import { warnOnce } from '@/lib/errors'
-import { withReactEventMembers } from '@/lib/react-event'
 import { type ApiData, EligibilityController } from '@/shared/controllers/eligibility.controller'
 import { safeCustomElement } from '@/shared/custom-elements/safe-custom-element'
 import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
@@ -310,7 +309,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
   // State first: the modal closes even if the callback throws.
   private closeModal(event: OpenEvent): void {
     this.isOpen = false
-    this.onModalClose?.(withReactEventMembers(event))
+    this.onModalClose?.(event)
   }
 
   private readonly handleModalClose = (event: OpenEvent): void => {
