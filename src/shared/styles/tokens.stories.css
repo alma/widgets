@@ -1,0 +1,95 @@
+.tokens {
+  display: grid;
+  gap: 24px;
+  padding: 16px;
+  background: var(--alma-surface-white);
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-sm-font-size);
+  line-height: var(--alma-paragraph-sm-line-height);
+  letter-spacing: var(--alma-paragraph-sm-letter-spacing);
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.color {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.swatch {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--alma-border-default);
+  border-radius: var(--alma-border-radius-2xs);
+}
+
+.primitive {
+  display: block;
+  color: var(--alma-text-secondary);
+}
+
+.text-default {
+  background: var(--alma-text-default);
+}
+
+.text-secondary {
+  background: var(--alma-text-secondary);
+}
+
+.text-alma {
+  background: var(--alma-text-alma);
+}
+
+.icon-default {
+  background: var(--alma-icon-default);
+}
+
+.border-default {
+  background: var(--alma-border-default);
+}
+
+.surface-default {
+  background: var(--alma-surface-default);
+}
+
+.surface-white {
+  background: var(--alma-surface-white);
+}
+
+.surface-black {
+  background: var(--alma-surface-black);
+}
+
+.surface-page-background {
+  background: var(--alma-surface-page-background);
+}
+
+.sample {
+  margin: 0;
+}
+
+.argent {
+  font-family: var(--alma-font-family-argent);
+  font-size: var(--alma-h2-font-size);
+  font-weight: var(--alma-font-weight-demi-bold);
+  line-height: var(--alma-h2-line-height);
+  letter-spacing: var(--alma-h2-letter-spacing);
+}
+
+.inter-regular {
+  font-weight: var(--alma-font-weight-regular);
+}
+
+.inter-semi-bold {
+  font-weight: var(--alma-font-weight-semi-bold);
+}
