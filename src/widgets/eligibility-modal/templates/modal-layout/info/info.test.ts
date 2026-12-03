@@ -48,7 +48,7 @@ describe('infoTemplate', () => {
     renderTemplate(infoTemplate({ isCurrentPlanP1X: false, intl }))
 
     const info = screen.getByTestId('modal-info-element')
-    expect(info.querySelector('ol#payment-info-description')).toHaveClass('listContainer', {
+    expect(info.querySelector('ol#payment-info-description')).toHaveClass('list-container', {
       exact: true,
     })
     expect(screen.getByRole('heading', { level: 2 })).toHaveClass('sr-only', { exact: true })

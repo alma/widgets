@@ -105,15 +105,6 @@ describe('plansContentTemplate', () => {
       const alertRegion = screen.getByRole('alert')
       expect(alertRegion).toHaveClass('announce-text')
     })
-
-    it('should end with the modal slot, outside the root', () => {
-      const container = renderContent()
-
-      const slot = container.lastElementChild
-      expect(slot?.localName).toBe('slot')
-      expect(slot).toHaveAttribute('name', 'modal')
-      expect(slot?.parentElement).toBe(container)
-    })
   })
 
   describe('know-more button', () => {

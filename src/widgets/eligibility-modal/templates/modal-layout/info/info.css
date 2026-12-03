@@ -13,7 +13,7 @@
   outline-offset: 2px;
 }
 
-.listContainer {
+.list-container {
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -21,7 +21,7 @@
   gap: 20px;
 }
 
-.listItem {
+.list-item {
   display: flex;
   align-items: center;
   line-height: 135%;
@@ -39,11 +39,11 @@
   color: var(--alma-blue);
 }
 
-.listItem:first-child .bullet {
+.list-item:first-child .bullet {
   color: var(--alma-orange);
 }
 
-.listItem:last-child .bullet {
+.list-item:last-child .bullet {
   color: var(--alma-yellow);
 }
 

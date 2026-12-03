@@ -4,7 +4,7 @@
   height: 100%;
 }
 
-.contentScrollable {
+.content-scrollable {
   overflow-y: auto;
   margin: 0;
   box-sizing: border-box;
@@ -19,7 +19,7 @@
   z-index: 1;
 }
 
-.closeButton {
+.close-button {
   border: none;
   display: flex;
   justify-content: center;
@@ -31,16 +31,16 @@
   margin: 0;
 }
 
-.closeButton:hover,
-.closeButton:focus,
-.closeButton:focus-visible {
+.close-button:hover,
+.close-button:focus,
+.close-button:focus-visible {
   background-color: var(--alma-off-black);
   outline: 1px solid var(--alma-orange);
   outline-offset: 2px;
 }
 
 @media screen and (min-width: 800px) {
-  .contentScrollable {
+  .content-scrollable {
     max-height: 100vh;
     overflow: hidden;
   }

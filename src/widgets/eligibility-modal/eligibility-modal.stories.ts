@@ -67,21 +67,21 @@ const OPEN_BUTTON_ID = 'alma-modal-open'
 const container = document.createElement('div')
 container.id = CONTAINER_ID
 
-// The modal opens in a portal at the end of the body
-const isModalOpen = () => !!document.querySelector('[data-testid="modal-close-button"]')
+const queryModal = <E extends Element = Element>(selector: string) =>
+  document.querySelector('alma-eligibility-modal')?.shadowRoot?.querySelector<E>(selector)
+
+const isModalOpen = () => !!queryModal('[data-testid="modal-close-button"]')
 
 const waitForModal = () =>
   waitFor(() => {
-    if (!isModalOpen() || document.querySelector('[data-testid="loader"]')) {
+    if (!isModalOpen() || queryModal('[data-testid="loader"]')) {
       throw new Error('Still loading')
     }
   })
 
 const selectPlan = (label: string) => async () => {
   await waitForModal()
-  const planButtons = document.querySelector<HTMLElement>(
-    '.alma-eligibility-modal-eligibility-options',
-  )
+  const planButtons = queryModal<HTMLElement>('.alma-eligibility-modal-eligibility-options')
   if (!planButtons) throw new Error('No plan buttons in the modal')
   await userEvent.click(within(planButtons).getByText(label))
 }

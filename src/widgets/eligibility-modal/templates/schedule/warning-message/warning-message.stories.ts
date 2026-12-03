@@ -3,6 +3,7 @@ import { html } from 'lit'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import { mockDeferredMultiInstallmentPlanWithFees } from '@/test/fixtures/plans'
+import { AlmaEligibilityModal } from '@/widgets/eligibility-modal/eligibility-modal.element'
 import { warningMessageTemplate } from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.template'
 
 interface WarningMessageArgs {
@@ -16,7 +17,7 @@ const meta: Meta<WarningMessageArgs> = {
     // Storybook can't render `nothing` on its own.
     return html`${warningMessageTemplate({ currentPlan: plan.withCountry(country), intl })}`
   },
-  parameters: { modalContainer: true },
+  parameters: { modalContainer: true, shadowStyles: AlmaEligibilityModal.styles },
 }
 
 export default meta

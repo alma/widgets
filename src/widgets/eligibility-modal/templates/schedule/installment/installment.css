@@ -23,7 +23,7 @@
   z-index: 1;
 }
 
-.isCurrent {
+.is-current {
   background-color: var(--alma-orange);
 }
 

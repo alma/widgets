@@ -8,6 +8,7 @@ import { StatusResponse } from '@/domain/api/eligibility.const'
 import { createIntl } from '@/shared/i18n/create-intl'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { mockCards, mockDisplayPlansAllEligible } from '@/test/fixtures/plans'
+import { AlmaEligibilityModal } from '@/widgets/eligibility-modal/eligibility-modal.element'
 import {
   type ModalContentParams,
   modalContentTemplate,
@@ -36,7 +37,7 @@ const interactiveModalContent = directive(InteractiveModalContent)
 
 const meta: Meta<ModalContentArgs> = {
   render: (args, { globals }) => html`${interactiveModalContent(args, createIntl(globals.locale))}`,
-  parameters: { modalContainer: 'frame' },
+  parameters: { modalContainer: 'frame', shadowStyles: AlmaEligibilityModal.styles },
   globals: { viewport: { value: 'desktop' } },
   args: {
     // Without pay-now, so the first plan is deferred.

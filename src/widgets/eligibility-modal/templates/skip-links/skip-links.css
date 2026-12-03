@@ -1,5 +1,5 @@
 /* Skip links for RGAA accessibility */
-.skipLinks {
+.skip-links {
   position: absolute;
   top: 0;
   left: 0;
@@ -7,18 +7,18 @@
   width: 100%;
 }
 
-.skipLinksList {
+.skip-links-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.skipLinkItem {
+.skip-link-item {
   margin: 0;
   padding: 0;
 }
 
-.skipLink {
+.skip-link {
   position: absolute;
   top: -999px;
   left: -999px;
@@ -45,6 +45,6 @@
   }
 }
 
-.skipLink:hover:focus {
+.skip-link:hover:focus {
   background: #333;
 }
