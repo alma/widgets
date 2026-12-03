@@ -49,7 +49,6 @@ const waitForEligibility = ({ canvasElement }: StoryContext) =>
   })
 
 const meta = {
-  title: 'Widgets/PaymentPlans',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,

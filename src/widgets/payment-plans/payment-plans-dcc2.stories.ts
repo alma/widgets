@@ -28,7 +28,6 @@ const waitForEligibility = ({ canvasElement }: StoryContext) =>
   })
 
 const meta = {
-  title: 'Widgets/PaymentPlans-DCC2',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,
