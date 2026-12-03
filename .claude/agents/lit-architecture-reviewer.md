@@ -115,7 +115,7 @@ diff adds. Your rules say what each one requires. These checks add what the rule
   extra story and the variant it shows.
 - **Element properties (ARCH-10, NAME-02).** Compare the properties with the element at the merge
   base and with the unit test that pins the list.
-- **API and hooks (ARCH-08, ARCH-13, ARCH-16 to ARCH-19, ARCH-25).** Compare the options, their
+- **API and hooks (ARCH-08, ARCH-13, ARCH-16 to ARCH-18, ARCH-25).** Compare the options, their
   defaults, the callbacks, the events they receive and the return values with the merge base. A
   removed or renamed option, callback, event member or tag, a changed type or default, or an added
   one that is required or changes the current behaviour is a finding, and so is a `part`
