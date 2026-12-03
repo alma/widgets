@@ -50,7 +50,6 @@ const waitForModal = async () => {
 }
 
 const meta = {
-  title: 'Widgets/EligibilityModal-DCC2',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,
