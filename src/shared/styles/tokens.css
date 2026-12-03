@@ -45,6 +45,8 @@
   --alma-text-secondary: var(--alma-gray-800);
   --alma-text-alma: var(--alma-orange-alma);
   --alma-icon-default: var(--alma-gray-900);
+  --alma-icon-alma: var(--alma-orange-alma);
+  --alma-icon-inverted: var(--alma-foundation-white);
   --alma-border-default: var(--alma-gray-600);
   --alma-surface-default: var(--alma-gray-default);
   --alma-surface-white: var(--alma-foundation-white);

@@ -10,6 +10,8 @@ const USAGE_COLORS = [
   { token: 'text-secondary', primitive: 'gray-800' },
   { token: 'text-alma', primitive: 'orange-alma' },
   { token: 'icon-default', primitive: 'gray-900' },
+  { token: 'icon-alma', primitive: 'orange-alma' },
+  { token: 'icon-inverted', primitive: 'foundation-white' },
   { token: 'border-default', primitive: 'gray-600' },
   { token: 'surface-default', primitive: 'gray-default' },
   { token: 'surface-white', primitive: 'foundation-white' },
