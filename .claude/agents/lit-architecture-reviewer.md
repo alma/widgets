@@ -119,8 +119,7 @@ diff adds. Your rules say what each one requires. These checks add what the rule
   defaults, the callbacks, the events they receive and the return values with the merge base. A
   removed or renamed option, callback, event member or tag, a changed type or default, or an added
   one that is required or changes the current behaviour is a finding, and so is a `part`
-  attribute, a `<slot>` other than the `modal` slot that `widgets.md` allows until the modal moves,
-  or a class or ID that the docs tell merchants to style. The DOM inside the
+  attribute, a `<slot>`, or a class or ID that the docs tell merchants to style. The DOM inside the
   container may change.
 - **Names (NAME-01 to NAME-08).** Compare each new element class, template, params interface,
   controller, host type, `@state()` field, `styles` import and `*Messages` export with the forms of

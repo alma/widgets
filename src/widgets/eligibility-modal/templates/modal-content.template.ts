@@ -1,5 +1,4 @@
 import { html, nothing, type TemplateResult } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
@@ -7,7 +6,6 @@ import { isP1X } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { loadingIndicatorTemplate } from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
 import { modalContentMessages } from '@/widgets/eligibility-modal/templates/modal-content.messages'
-import styles from '@/widgets/eligibility-modal/templates/modal-content.module.css'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
 import { modalLayoutTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/modal-layout.template'
 import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
@@ -60,7 +58,7 @@ const statusContentTemplate = ({
   intl,
 }: StatusContentParams) => {
   if (status === StatusResponse.PENDING) {
-    return html`<div class=${classMap({ [styles.loader]: true })} role="status" aria-live="polite">
+    return html`<div class="loader" role="status" aria-live="polite">
       ${loadingIndicatorTemplate()}
     </div>`
   }
@@ -68,11 +66,9 @@ const statusContentTemplate = ({
     return nothing
   }
   if (eligiblePlans.length === 0) {
-    const noEligibilityClasses = classMap({ [styles.noEligibility]: true })
     const text = intl.formatMessage(modalContentMessages.noEligibility)
-    return html`<div class=${noEligibilityClasses} role="alert">${text}</div>`
+    return html`<div class="no-eligibility" role="alert">${text}</div>`
   }
-  const scheduleAreaClasses = classMap({ [styles.scheduleArea]: true })
   return html`<div role="region" aria-labelledby="payment-plans-title">
       ${planTabsTemplate({
         id: 'payment-plans',
@@ -82,8 +78,8 @@ const statusContentTemplate = ({
         intl,
       })}
     </div>
-    <div class=${scheduleAreaClasses} role="region" aria-labelledby="payment-schedule-title">
-      <div class=${classMap({ [styles.verticalLine]: true })}></div>
+    <div class="schedule-area">
+      <div class="vertical-line"></div>
       ${scheduleTemplate({ id: 'payment-schedule', currentPlan: eligiblePlans[currentPlanIndex], intl })}
     </div>`
 }

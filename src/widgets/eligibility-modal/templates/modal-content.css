@@ -1,4 +1,4 @@
-.noEligibility {
+.no-eligibility {
   height: 100%;
   display: flex;
   align-items: center;
@@ -13,11 +13,11 @@
   justify-content: center;
 }
 
-.scheduleArea {
+.schedule-area {
   position: relative;
 }
 
-.verticalLine {
+.vertical-line {
   position: absolute;
   top: 15px;
   left: 5px;
@@ -29,11 +29,11 @@
 }
 
 @media screen and (min-width: 800px) {
-  .scheduleArea {
+  .schedule-area {
     overflow: auto;
   }
 
-  .verticalLine { /* stylelint-disable-line a11y/no-display-none */
+  .vertical-line { /* stylelint-disable-line a11y/no-display-none */
     display: none;
   }
 }

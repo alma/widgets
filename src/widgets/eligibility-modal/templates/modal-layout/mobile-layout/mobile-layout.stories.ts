@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import { mockCards } from '@/test/fixtures/plans'
+import { AlmaEligibilityModal } from '@/widgets/eligibility-modal/eligibility-modal.element'
 import { loadingIndicatorTemplate } from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
 import {
   type MobileLayoutParams,
@@ -19,6 +20,7 @@ const meta: Meta<MobileLayoutArgs> = {
     }),
   parameters: {
     modalContainer: 'shell',
+    shadowStyles: AlmaEligibilityModal.styles,
     chromatic: {
       modes: {
         desktop: { disable: true },

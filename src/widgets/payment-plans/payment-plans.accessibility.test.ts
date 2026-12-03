@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/dom'
+import { fireEvent, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
@@ -18,12 +18,12 @@ import { eligibilityPending, eligibilityPlans } from '@/test/msw/eligibility-han
 import { server } from '@/test/msw/msw-server'
 import { mountWidget, TEST_CONTAINER } from '@/test/utils/mount-widget'
 import { allShadowScreens, shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 import { AnnounceController } from '@/widgets/payment-plans/controllers/announce.controller'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import type { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
 
-// The first widget of the page. The modal sits in the host's light DOM, so screen finds it.
 const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
 
 const widgetContainers = () =>
@@ -97,7 +97,7 @@ describe('PaymentPlan Accessibility Tests', () => {
     await render()
 
     widget().getByRole('button', { name: KNOW_MORE_NAME }).click()
-    await screen.findByTestId('modal-close-button')
+    await vi.waitFor(() => shadowScreen(ELIGIBILITY_MODAL_TAG).getByTestId('modal-close-button'))
 
     expect(
       await axe(widget().getByTestId('widget-container'), {

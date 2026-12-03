@@ -2,11 +2,11 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import noScroll from 'no-scroll'
 
 import { warnOnce } from '@/lib/errors'
-import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 
-export type ModalPortalHost = ReactiveControllerHost & HTMLElement
+export type ModalPortalHost = ReactiveControllerHost &
+  HTMLElement & { readonly renderRoot: HTMLElement | DocumentFragment }
 
 export type RequestClose = (event: KeyboardEvent | MouseEvent) => void
 
@@ -15,7 +15,7 @@ const modalsByHost = new WeakMap<Element, ModalPortalController>()
 // Also reads the deprecated keyCode, as 4.x does.
 const isEscKey = (event: KeyboardEvent): boolean => event.code === 'Escape' || event.keyCode === 27
 
-// Renders the modal <dialog> in the host, so it follows the host into a shadow root. The top layer
+// Renders the modal <dialog> in the host's render root. The top layer
 // escapes the page's overflow and z-index, but not a `display: none` ancestor.
 export class ModalPortalController implements ReactiveController {
   readonly dialog: HTMLDialogElement
@@ -47,12 +47,10 @@ export class ModalPortalController implements ReactiveController {
     this.onClose = onClose
     this.dialog = document.createElement('dialog')
     this.content = document.createElement('div')
-    // main.css and merchant CSS select this ID.
     this.dialog.id = 'alma-widget-modal-main-container'
-    this.dialog.className = styles.modal
-    // A host with a shadow root shows the dialog only through this slot.
-    this.dialog.slot = 'modal'
-    this.content.className = styles.frame
+    // The top of the host's shadow root, so it takes the reset and the custom properties.
+    this.dialog.className = 'root modal'
+    this.content.className = 'frame'
     this.dialog.setAttribute('tabindex', '-1')
     this.dialog.setAttribute('aria-labelledby', 'modal-title')
     this.dialog.setAttribute('aria-describedby', 'payment-info-description')
@@ -96,7 +94,7 @@ export class ModalPortalController implements ReactiveController {
     }
     // Not the shadow host, which can't take the focus back.
     const previousFocus = deepActiveElement() as HTMLElement | null
-    this.host.append(this.dialog)
+    this.host.renderRoot.append(this.dialog)
     if (!this.showAsModal()) {
       this.dialog.remove()
       return
@@ -199,11 +197,11 @@ export class ModalPortalController implements ReactiveController {
 }
 
 // Closes the modal at once when add() replaces it or close() is called, including the modal that
-// a payment-plans host opened as a child. A host removed any other way closes its modal a microtask
-// later, so a host put back in the same task keeps it.
+// a payment-plans host renders in its shadow root. A host removed any other way closes its modal a
+// microtask later, so a host put back in the same task keeps it.
 export const closeModalOf = (host: Element): void => {
   modalsByHost.get(host)?.close()
-  host.querySelectorAll(ELIGIBILITY_MODAL_TAG).forEach((modal) => {
+  host.shadowRoot?.querySelectorAll(ELIGIBILITY_MODAL_TAG).forEach((modal) => {
     modalsByHost.get(modal)?.close()
   })
 }

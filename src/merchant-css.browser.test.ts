@@ -1,6 +1,7 @@
 import { mockButtonPlans } from '@/test/fixtures/plans'
 import { mountWidget } from '@/test/utils/mount-widget'
 import { shadowRootOf } from '@/test/utils/shadow-screen'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 
 // Else Chromium downloads the fonts from the CDN.
@@ -13,10 +14,9 @@ const MERCHANT_RULES = [
   '#alma-widget > * { font-family: serif }',
 ]
 
-// Every computed property of every element in the shadow root. Not the slot, which inherits from
-// the host to pass it on to the modal, still in light DOM.
+// Every computed property of every element in the shadow root.
 const computedStyles = (root: ShadowRoot) =>
-  Array.from(root.querySelectorAll(':not(slot)'), (element) => {
+  Array.from(root.querySelectorAll('*'), (element) => {
     const style = getComputedStyle(element)
     return Object.fromEntries(Array.from(style, (name) => [name, style.getPropertyValue(name)]))
   })
@@ -70,7 +70,7 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     pageStyle.textContent = '#alma-widget { direction: rtl }'
     document.head.append(pageStyle)
 
-    const rightToLeft = Array.from(root.querySelectorAll(':not(slot)')).filter(
+    const rightToLeft = Array.from(root.querySelectorAll('*')).filter(
       (element) => getComputedStyle(element).direction !== 'ltr',
     )
     expect(rightToLeft).toEqual([])
@@ -98,5 +98,50 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     root.querySelectorAll('[role="option"]').forEach((option) => {
       expect(option.getBoundingClientRect().height).toBe(24)
     })
+  })
+})
+
+describe('merchant CSS on the modal opened from the PaymentPlans widget', () => {
+  // One rule for each way merchant CSS reached the 4.x modal: an element, the dialog's ID, a 4.x
+  // class, a custom property of ours, and the properties that the widget's container passes down.
+  const MODAL_RULES = [
+    'button, dialog { color: red; background: red }',
+    '#alma-widget-modal-main-container { padding: 40px; font-family: serif }',
+    '.alma-eligibility-modal-active-option { color: red }',
+    ':root { --alma-orange: red; --alma-off-black: red }',
+    '#alma-widget { direction: rtl; font-family: serif; line-height: 3 }',
+  ]
+
+  const pageStyle = document.createElement('style')
+
+  beforeEach(async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    const container = document.createElement('div')
+    container.id = 'alma-widget'
+    document.body.append(container)
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000, container: '#alma-widget' })
+    const knowMore = await vi.waitFor(() => {
+      const button = shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>('.know-more')
+      expect(button).not.toBeNull()
+      return button!
+    })
+    knowMore.click()
+    await vi.waitFor(() =>
+      expect(shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog[open]')).not.toBeNull(),
+    )
+  })
+
+  afterEach(() => {
+    pageStyle.remove()
+  })
+
+  it.each(MODAL_RULES)('should leave the modal unchanged with %s', (rule) => {
+    const root = shadowRootOf(ELIGIBILITY_MODAL_TAG)
+    const before = computedStyles(root)
+
+    pageStyle.textContent = rule
+    document.head.append(pageStyle)
+
+    expect(computedStyles(root)).toEqual(before)
   })
 })

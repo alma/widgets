@@ -104,7 +104,7 @@ describe('planTabsTemplate', () => {
     LABELS.forEach((_label, index) => {
       const button = planButtons()[index]
       expect(button).toHaveAttribute('type', 'button')
-      expect(button.querySelector('span')).toHaveClass('textButton', { exact: true })
+      expect(button.querySelector('span')).toHaveClass('text-button', { exact: true })
     })
   })
 

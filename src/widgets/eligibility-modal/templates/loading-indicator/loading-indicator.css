@@ -1,16 +1,16 @@
-.loadingIndicator {
+.loading-indicator {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 @media screen and (prefers-reduced-motion: reduce) {
-  .loadingIndicator > svg {
+  .loading-indicator > svg {
     animation: none;
   }
 }
 
-.loadingIndicator > svg {
+.loading-indicator > svg {
   animation: bounce 1.7s ease infinite;
 }
 

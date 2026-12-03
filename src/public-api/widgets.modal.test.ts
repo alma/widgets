@@ -1,4 +1,3 @@
-import { screen } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 
 import { ApiMode, Widgets } from '@/index'
@@ -8,6 +7,8 @@ import { ELIGIBILITY_ENDPOINT } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
 import { useListenerSpies } from '@/test/utils/listener-spies'
 import { TEST_CONTAINER, TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
+import { shadowScreen } from '@/test/utils/shadow-screen'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 
 const addModal = (options: Partial<ModalOptions> = {}) =>
   Widgets.initialize(TEST_MERCHANT_ID, ApiMode.TEST).add(Widgets.Modal, {
@@ -18,9 +19,11 @@ const addModal = (options: Partial<ModalOptions> = {}) =>
     ...options,
   } as ModalOptions)
 
-const portals = () => document.querySelectorAll('dialog')
-const modalHosts = () => document.querySelectorAll('alma-eligibility-modal')
-const whenOpen = () => screen.findByText('M+1')
+const modalHosts = () => [...document.querySelectorAll(ELIGIBILITY_MODAL_TAG)]
+const portals = () =>
+  modalHosts().flatMap((host) => [...(host.shadowRoot?.querySelectorAll('dialog') ?? [])])
+const screen = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
+const whenOpen = () => screen().findByText('M+1')
 
 describe('the add(Modal) handle', () => {
   let container: HTMLElement
@@ -35,12 +38,12 @@ describe('the add(Modal) handle', () => {
   })
 
   describe('open()', () => {
-    it('should put only the host in the container, and the modal in the portal', async () => {
+    it('should put only the host in the container, and the modal in its shadow root', async () => {
       addModal().open()
       await whenOpen()
 
-      expect([...container.children]).toEqual([...modalHosts()])
-      expect(portals()[0]).toContainElement(screen.getByTestId('modal-close-button'))
+      expect([...container.children]).toEqual(modalHosts())
+      expect(portals()[0]).toContainElement(screen().getByTestId('modal-close-button'))
     })
   })
 
@@ -50,7 +53,7 @@ describe('the add(Modal) handle', () => {
       addModal({ onClose }).open()
       await whenOpen()
 
-      screen.getByTestId('modal-close-button').click()
+      screen().getByTestId('modal-close-button').click()
 
       expect(portals()).toHaveLength(0)
       expect(onClose).toHaveBeenCalledOnce()
@@ -86,7 +89,7 @@ describe('the add(Modal) handle', () => {
       const openAndClose = async (trigger: string) => {
         ;(document.querySelector(trigger) as HTMLButtonElement).click()
         await whenOpen()
-        screen.getByTestId('modal-close-button').click()
+        screen().getByTestId('modal-close-button').click()
       }
 
       await openAndClose('#open-modal')

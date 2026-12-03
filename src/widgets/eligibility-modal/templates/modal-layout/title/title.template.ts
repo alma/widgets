@@ -4,7 +4,6 @@ import { classMap } from 'lit/directives/class-map.js'
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { titleMessages } from '@/widgets/eligibility-modal/templates/modal-layout/title/title.messages'
-import styles from '@/widgets/eligibility-modal/templates/modal-layout/title/title.module.css'
 
 export interface TitleParams {
   isSomePlanDeferred: boolean
@@ -30,7 +29,7 @@ export const titleTemplate = ({
   isCurrentPlanP1X,
   intl,
 }: TitleParams): TemplateResult => {
-  const classes = classMap({ [styles.title]: true, [STATIC_CUSTOMISATION_CLASSES.title]: true })
+  const classes = classMap({ title: true, [STATIC_CUSTOMISATION_CLASSES.title]: true })
   const title = intl.formatMessage(titleMessage(isSomePlanDeferred, isCurrentPlanP1X))
   // Prettier would wrap the text in whitespace, which changes its textContent.
   // prettier-ignore

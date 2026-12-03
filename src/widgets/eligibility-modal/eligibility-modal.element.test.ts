@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/dom'
+import { within } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import type { MockInstance } from 'vitest'
 
@@ -16,8 +16,12 @@ import { ELIGIBILITY_ENDPOINT } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
 import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
+import { renderedChildren, shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
 import { closeModalOf } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
-import { desktopMediaQuery } from '@/widgets/eligibility-modal/eligibility-modal.const'
+import {
+  desktopMediaQuery,
+  ELIGIBILITY_MODAL_TAG,
+} from '@/widgets/eligibility-modal/eligibility-modal.const'
 import {
   AlmaEligibilityModal,
   type AlmaEligibilityModalProperties,
@@ -26,7 +30,13 @@ import {
 const FROZEN =
   'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never remove, rename or retype one. A new one needs a default, so the element still works when a bundle that does not know it sets the others.'
 
-const portals = () => document.querySelectorAll('dialog')
+const portals = () =>
+  // A host with an invalid locale has no shadow root yet.
+  [...document.querySelectorAll(ELIGIBILITY_MODAL_TAG)].flatMap((host) => [
+    ...(host.shadowRoot?.querySelectorAll('dialog') ?? []),
+  ])
+
+const screen = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
 
 const appendModal = (properties: Partial<AlmaEligibilityModalProperties> = {}) => {
   const host = document.createElement('alma-eligibility-modal')
@@ -76,21 +86,23 @@ describe('AlmaEligibilityModal', () => {
   })
 
   describe('rendering', () => {
-    it('should render the modal in the host and nothing else in its container', async () => {
+    it('should render only the modal, in an open shadow root', async () => {
       const host = appendModal()
 
-      await screen.findByText('M+1')
+      await screen().findByText('M+1')
 
-      expect([...host.children]).toEqual([...portals()])
+      expect(host.shadowRoot?.mode).toBe('open')
+      expect(host.children).toHaveLength(0)
+      expect(renderedChildren(host)).toEqual(portals())
       expect(portals()).toHaveLength(1)
     })
 
     it('should show the loader until the plans arrive', async () => {
       appendModal()
 
-      expect(screen.getByTestId('loader')).toBeInTheDocument()
-      await screen.findByText('M+1')
-      expect(screen.queryByTestId('loader')).not.toBeInTheDocument()
+      expect(screen().getByTestId('loader')).toBeInTheDocument()
+      await screen().findByText('M+1')
+      expect(screen().queryByTestId('loader')).not.toBeInTheDocument()
     })
   })
 
@@ -100,11 +112,11 @@ describe('AlmaEligibilityModal', () => {
     }
 
     const scheduleRows = () =>
-      within(screen.getByTestId('modal-installments-element')).getAllByRole('listitem')
+      within(screen().getByTestId('modal-installments-element')).getAllByRole('listitem')
 
     it('should display the schedule for the selected payment plan', async () => {
       appendModal()
-      const button = await screen.findByRole('button', { name: /4x$/ })
+      const button = await screen().findByRole('button', { name: /4x$/ })
       expect(scheduleRows()).toHaveLength(1)
 
       button.click()
@@ -116,7 +128,7 @@ describe('AlmaEligibilityModal', () => {
       respondWith([mockP2XEligiblePlan, mockP4XIneligiblePlan, mockP10XEligiblePlan])
       appendModal()
 
-      const group = await screen.findByRole('group', { name: 'Options de paiement disponibles' })
+      const group = await screen().findByRole('group', { name: 'Options de paiement disponibles' })
 
       expect(
         within(group)
@@ -133,9 +145,9 @@ describe('AlmaEligibilityModal', () => {
       respondWith([ineligibleDeferredPlan, mockP2XEligiblePlan])
       appendModal()
 
-      await screen.findByText('2x')
+      await screen().findByText('2x')
 
-      expect(screen.getByTestId('modal-title-element')).toHaveTextContent(
+      expect(screen().getByTestId('modal-title-element')).toHaveTextContent(
         'Payez en plusieurs fois ou plus tard par carte bancaire avec Alma.',
       )
     })
@@ -144,7 +156,8 @@ describe('AlmaEligibilityModal', () => {
   describe('with plans already loaded', () => {
     const PLANS = [mockP2XEligiblePlan, mockP3XEligiblePlanWithFees] as EligibilityPlanToDisplay[]
 
-    const activePlan = () => document.querySelector('.alma-eligibility-modal-active-option')
+    const activePlan = () =>
+      shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('.alma-eligibility-modal-active-option')
 
     it('should show the given plans at once, with no request', async () => {
       const request = vi.fn(() => HttpResponse.json(mockButtonPlans))
@@ -152,8 +165,8 @@ describe('AlmaEligibilityModal', () => {
 
       appendModal({ plans: PLANS })
 
-      expect(screen.queryByTestId('loader')).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /3x/ })).toBeInTheDocument()
+      expect(screen().queryByTestId('loader')).not.toBeInTheDocument()
+      expect(screen().getByRole('button', { name: /3x/ })).toBeInTheDocument()
       // A request goes out once the microtasks have run.
       await new Promise((resolve) => {
         setTimeout(resolve)
@@ -173,7 +186,7 @@ describe('AlmaEligibilityModal', () => {
 
     it('should keep the picked plan when the host moves', async () => {
       const host = appendModal({ plans: PLANS })
-      screen.getByRole('button', { name: /3x/ }).click()
+      screen().getByRole('button', { name: /3x/ }).click()
       await host.updateComplete
 
       document.body.append(host)
@@ -187,7 +200,7 @@ describe('AlmaEligibilityModal', () => {
     it('should be called once the modal closes, but not for a close request', async () => {
       const onDismiss = vi.fn()
       const host = appendModal({ onDismiss })
-      ;(await screen.findByTestId('modal-close-button')).click()
+      ;(await screen().findByTestId('modal-close-button')).click()
       expect(onDismiss).not.toHaveBeenCalled()
 
       closeModalOf(host)
@@ -238,15 +251,15 @@ describe('AlmaEligibilityModal', () => {
 
     it('should follow the 800 px query', async () => {
       appendModal()
-      await screen.findByText('M+1')
-      expect(screen.getByTestId('modal-container')).toHaveClass(
+      await screen().findByText('M+1')
+      expect(screen().getByTestId('modal-container')).toHaveClass(
         'alma-eligibility-modal-desktop-modal',
       )
 
       media.setMatches(desktopMediaQuery, false)
 
       await vi.waitFor(() =>
-        expect(screen.getByTestId('modal-container')).toHaveClass(
+        expect(screen().getByTestId('modal-container')).toHaveClass(
           'alma-eligibility-modal-mobile-modal',
         ),
       )
@@ -257,7 +270,7 @@ describe('AlmaEligibilityModal', () => {
     it('should call onClose once with the added event members', async () => {
       const onClose = vi.fn()
       appendModal({ onClose })
-      const button = await screen.findByTestId('modal-close-button')
+      const button = await screen().findByTestId('modal-close-button')
 
       button.click()
 
@@ -271,9 +284,11 @@ describe('AlmaEligibilityModal', () => {
     it('should call onClose once for Escape, with the added event members', async () => {
       const onClose = vi.fn()
       appendModal({ onClose })
-      await screen.findByText('M+1')
+      await screen().findByText('M+1')
 
-      const content = document.querySelector('#alma-widget-modal-main-container') as HTMLElement
+      const content = shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector(
+        '#alma-widget-modal-main-container',
+      ) as HTMLElement
       content.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }),
       )
@@ -306,7 +321,7 @@ describe('AlmaEligibilityModal', () => {
       const host = appendModal({ locale: locale as string })
 
       host.locale = 'fr'
-      await screen.findByText('M+1')
+      await screen().findByText('M+1')
 
       expect(portals()).toHaveLength(1)
       expect(request).toHaveBeenCalledOnce()
