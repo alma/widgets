@@ -1,10 +1,10 @@
 import { html } from 'lit'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
 import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { ModalPortalController } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
+import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 
-class ModalPortalHost extends LightDomElement {
+class ModalPortalHost extends ShadowDomElement {
   readonly modal = new ModalPortalController(this)
 }
 customElements.define('test-modal-portal-host', ModalPortalHost)
@@ -68,7 +68,7 @@ describe('ModalPortalController', () => {
     it('should focus the dialog before the frame', () => {
       const host = openModal()
 
-      expect(document.activeElement).toBe(host.modal.dialog)
+      expect(deepActiveElement()).toBe(host.modal.dialog)
     })
 
     it('should focus the dialog without scrolling the page', () => {

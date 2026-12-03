@@ -5,9 +5,7 @@ that merchants embed on their own pages to call Alma's BNPL API. It ships only a
 bundle: no server, and nothing here runs in Alma's own backend. Each widget is one Lit 3 custom
 element (`alma-payment-plans`, `alma-eligibility-modal`) that renders in an open shadow root, so
 merchant CSS rules don't apply to it, and merchants change it only through the options of
-`add()`. An element that hasn't moved into its shadow root yet still renders in light DOM.
-Template functions render the parts below each element. Reactive controllers in `*.controller.ts`
-files keep the shared state, such as the eligibility request.
+`add()`. Template functions render the parts below each element. Reactive controllers in `*.controller.ts` files keep the shared state, such as the eligibility request.
 
 ## Tech stack
 
@@ -74,7 +72,6 @@ Read the file, not a description of it.
   error, because the widget sends no tracking.
 - `src/test/setup-jsdom.ts` runs in the `unit` project only. It puts the time zone back to UTC after
   each test and mocks `matchMedia` (no query matches), `no-scroll` and the canvas context axe needs.
-  In unit tests, a CSS module class name equals its key (`styles.planButton === 'planButton'`).
 - `setup-jsdom.ts` also starts the msw server of `src/test/msw/msw-server.ts`. A test adds the
   handlers of `src/test/msw/eligibility-handlers.ts`, the ones the stories use, with `server.use()`,
   and they go away after it. A request that no handler of the test answers fails the test, even

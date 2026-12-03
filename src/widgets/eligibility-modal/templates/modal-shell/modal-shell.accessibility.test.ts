@@ -2,7 +2,7 @@ import { screen } from '@testing-library/dom'
 import { html, nothing, render, type TemplateResult } from 'lit'
 import { configureAxe } from 'vitest-axe'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { renderTemplate } from '@/test/utils/render-template'
@@ -16,7 +16,7 @@ import {
 } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
 // The portal controller renders the <dialog>, and the shell template goes in its content div.
-class TestModal extends LightDomElement {
+class TestModal extends ShadowDomElement {
   onClose: RequestClose = () => {}
 
   readonly portal = new ModalPortalController(this, (event) => this.onClose(event))
@@ -37,7 +37,7 @@ type ModalProps = {
   page?: TemplateResult
 }
 
-// The modal sits in its host, after the page.
+// The modal sits in its host's shadow root, after the page.
 const renderModal = ({ isOpen, onClose, children, page }: ModalProps): HTMLElement => {
   const container = renderTemplate(html`${page ?? nothing}`)
   const modal = document.createElement('test-modal-shell') as TestModal
@@ -51,7 +51,7 @@ const renderModal = ({ isOpen, onClose, children, page }: ModalProps): HTMLEleme
 }
 
 const modalDialog = (): HTMLElement => {
-  const dialog = document.querySelector<HTMLElement>('dialog')
+  const dialog = document.querySelector('test-modal-shell')?.shadowRoot?.querySelector('dialog')
   if (!dialog) throw new Error('The modal is not open')
   return dialog
 }
