@@ -4,7 +4,6 @@ import { ref } from 'lit/directives/ref.js'
 import { action } from 'storybook/actions'
 
 import { createIntl } from '@/shared/i18n/create-intl'
-import styles from '@/widgets/eligibility-modal/controllers/modal-portal.module.css'
 import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
 import { fullViewportTemplate } from './full-viewport'
@@ -21,7 +20,8 @@ const openAsModal = (element?: Element): void => {
   })
 }
 
-// main.css scopes some rules, .sr-only among them, to the open modal's container.
+// Runs inside withShadowRoot: see the order in preview.ts.
+// true wraps the story in the .root that holds the reset and the custom properties.
 // 'frame' renders the shell in a modal <dialog> with the modal's classes,
 // which place and size the shell and the layouts.
 // 'shell' also wraps the story in the shell, whose header and content div the layouts' CSS relies on.
@@ -29,7 +29,7 @@ export const withModalContainer: Decorator = (story, { parameters, globals }) =>
   const { modalContainer } = parameters
   if (!modalContainer) return story()
   if (modalContainer === true) {
-    return html`<div id="alma-widget-modal-main-container">${story()}</div>`
+    return html`<div class="root">${story()}</div>`
   }
   const content =
     modalContainer === 'shell'
@@ -41,8 +41,8 @@ export const withModalContainer: Decorator = (story, { parameters, globals }) =>
         })
       : story()
   return fullViewportTemplate(
-    html`<dialog id="alma-widget-modal-main-container" class=${styles.modal} ${ref(openAsModal)}>
-      <div class=${styles.frame}>${content}</div>
+    html`<dialog id="alma-widget-modal-main-container" class="root modal" ${ref(openAsModal)}>
+      <div class="frame">${content}</div>
     </dialog>`,
   )
 }

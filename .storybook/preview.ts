@@ -46,7 +46,9 @@ const keepBodyClean = () => {
 
 const preview: Preview = {
   loaders: [mswLoader(startMsw)],
-  decorators: [withShadowRoot, withModalContainer, withFullViewport, withMerchantCss],
+  // The first decorator is the innermost: withShadowRoot wraps withModalContainer,
+  // so the modal renders in the shadow root.
+  decorators: [withModalContainer, withShadowRoot, withFullViewport, withMerchantCss],
   globalTypes: {
     merchantCss: {
       description: 'Load merchant CSS after main.css',

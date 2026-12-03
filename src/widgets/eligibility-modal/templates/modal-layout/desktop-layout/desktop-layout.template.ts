@@ -6,7 +6,6 @@ import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.templat
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { cardsTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.template'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
-import styles from '@/widgets/eligibility-modal/templates/modal-layout/desktop-layout/desktop-layout.module.css'
 import { infoTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/info/info.template'
 import { titleTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/title/title.template'
 
@@ -26,16 +25,16 @@ export const desktopLayoutTemplate = ({
   intl,
 }: DesktopLayoutParams): TemplateResult => {
   const containerClasses = classMap({
-    [styles.container]: true,
+    'desktop-layout': true,
     [STATIC_CUSTOMISATION_CLASSES.desktopModal]: true,
   })
   const leftClasses = classMap({
-    [styles.block]: true,
-    [styles.left]: true,
+    block: true,
+    left: true,
     [STATIC_CUSTOMISATION_CLASSES.leftSide]: true,
   })
   const rightClasses = classMap({
-    [styles.block]: true,
+    block: true,
     [STATIC_CUSTOMISATION_CLASSES.rightSide]: true,
   })
   return html`<div
@@ -49,7 +48,7 @@ export const desktopLayoutTemplate = ({
       ${titleTemplate({ isSomePlanDeferred, isCurrentPlanP1X, intl })}
       ${infoTemplate({ id: 'payment-info', isCurrentPlanP1X, intl })}
       ${cards ? cardsTemplate({ cards, intl }) : nothing}
-      ${almaLogoTemplate({ className: styles.logo, width: '75' })}
+      ${almaLogoTemplate({ className: 'desktop-logo', width: '75' })}
     </div>
     <div class=${rightClasses}>${children}</div>
   </div>`

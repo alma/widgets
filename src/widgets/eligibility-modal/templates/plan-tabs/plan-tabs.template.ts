@@ -8,7 +8,6 @@ import { isP1X } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { planTabsMessages } from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.messages'
-import styles from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.module.css'
 
 export interface PlanTabsParams {
   eligibilityPlans: EligibilityPlanToDisplay[]
@@ -81,9 +80,9 @@ export const planTabsTemplate = ({
     const ariaLabel = intl.formatMessage(planTabsMessages.planButtonAriaLabel, { planName: name })
     // No class attribute on an inactive button.
     const classes = isActive
-      ? classMap({ [styles.active]: true, [STATIC_CUSTOMISATION_CLASSES.activeOption]: true })
+      ? classMap({ active: true, [STATIC_CUSTOMISATION_CLASSES.activeOption]: true })
       : nothing
-    const label = html`<span class=${classMap({ [styles.textButton]: true })}>${name}</span>`
+    const label = html`<span class="text-button">${name}</span>`
     // No whitespace around the label, which Prettier would add: the textContent is the name.
     // prettier-ignore
     return html`<button
@@ -99,7 +98,7 @@ export const planTabsTemplate = ({
   }
 
   const groupClasses = classMap({
-    [styles.buttons]: true,
+    buttons: true,
     [STATIC_CUSTOMISATION_CLASSES.eligibilityOptions]: true,
   })
   const title = intl.formatMessage(planTabsMessages.sectionTitle)

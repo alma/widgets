@@ -42,7 +42,7 @@ describe('installmentTemplate', () => {
     const container = renderInstallment(dueToday, 0)
 
     const [date, amount] = container.firstElementChild!.children
-    expect(date.firstElementChild).toHaveClass('dot isCurrent', { exact: true })
+    expect(date.firstElementChild).toHaveClass('dot is-current', { exact: true })
     expect(amount).toHaveClass('bold', { exact: true })
   })
 

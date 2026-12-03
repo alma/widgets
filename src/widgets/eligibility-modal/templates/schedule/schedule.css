@@ -1,10 +1,10 @@
-.scheduleContainer {
+.schedule-container {
   padding: 6px;
   color: var(--alma-off-black);
 }
 
-.scheduleContainer:focus,
-.scheduleContainer:focus-visible {
+.schedule-container:focus,
+.schedule-container:focus-visible {
   outline: 1px auto var(--alma-orange);
 }
 
@@ -15,16 +15,16 @@
   color: var(--alma-off-black);
 }
 
-.scheduleItem {
+.schedule-item {
   list-style-type: none;
   color: var(--alma-off-black);
 }
 
-.warningContainer {
+.warning-container {
   margin: 12px 0;
 }
 
-.legalMentionsContainer {
+.legal-mentions-container {
   margin-top: 12px;
 }
 
