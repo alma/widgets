@@ -43,7 +43,7 @@ src/
     plans.types.ts             the plan model
     api/                       eligibility request and one-hour cache
     utils/                     plan kinds, regulatory figures, filter and sort
-  lib/                         warning, price, date, hash, HTTP, event and matchMedia helpers
+  lib/                         warning, price, date, hash, HTTP and matchMedia helpers
   config/                      values the build injects
   intl/                        Crowdin catalogues
   test/                        setup files, fixtures/, msw/, storybook/ and utils/
