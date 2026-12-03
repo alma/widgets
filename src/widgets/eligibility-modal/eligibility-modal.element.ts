@@ -1,7 +1,8 @@
 import { nothing, type PropertyValues, render } from 'lit'
 import { property, state } from 'lit/decorators.js'
 
-import type { ConfigPlan } from '@/domain/plans.types'
+import { StatusResponse } from '@/domain/api/eligibility.const'
+import type { ConfigPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { filterEligiblePlans } from '@/domain/utils/filter-plans'
 import { isSomePlanDeferred } from '@/domain/utils/plan-kind'
 import { warnOnce } from '@/lib/errors'
@@ -32,9 +33,15 @@ export interface AlmaEligibilityModalProperties {
   cards?: Card[]
   locale: string
   onClose?: (event: MouseEvent | KeyboardEvent) => void
+  // Plans already loaded, such as the widget's: the modal sends no request.
+  plans?: EligibilityPlanToDisplay[]
+  // Among the eligible plans. Read when the modal opens.
+  initialPlanIndex?: number
+  // After the modal closes, or when it can't open.
+  onDismiss?: () => void
 }
 
-// The standalone modal of add(Modal).
+// The modal of add(Modal), and of the widget's know-more button, which sets plans.
 // It renders only its <dialog>, in the host.
 @safeCustomElement(ELIGIBILITY_MODAL_TAG)
 export class AlmaEligibilityModal
@@ -70,15 +77,25 @@ export class AlmaEligibilityModal
 
   @property({ attribute: false }) onClose?: (event: MouseEvent | KeyboardEvent) => void
 
+  @property({ attribute: false }) plans?: EligibilityPlanToDisplay[]
+
+  @property({ attribute: false }) initialPlanIndex?: number
+
+  @property({ attribute: false }) onDismiss?: () => void
+
   // Among the eligible plans.
   @state() private currentPlanIndex = 0
 
-  // Starts on the first valid connect only.
-  private readonly eligibility = new EligibilityController(this)
+  // Starts on the first valid connect only, and never when plans are set.
+  private eligibility?: EligibilityController
 
   private readonly bigScreen = new MediaQueryController(this, desktopMediaQuery)
 
-  private readonly portal = new ModalPortalController(this, (event) => this.requestClose(event))
+  private readonly portal = new ModalPortalController(
+    this,
+    (event) => this.requestClose(event),
+    () => this.onDismiss?.(),
+  )
 
   private currentLocale: string = Locale.en
 
@@ -92,8 +109,21 @@ export class AlmaEligibilityModal
       warnOnce(`The modal doesn't open: "${this.locale}" is not a valid locale.`)
       return
     }
+    // Callers set the properties before append(), so plans is known here.
+    if (!this.plans && !this.eligibility) {
+      this.eligibility = new EligibilityController(this)
+    }
+    // A host moved while open keeps the plan the shopper picked, and its portal calls onDismiss
+    // itself if the move closes it.
+    const wasOpen = this.portal.isOpen
+    if (!wasOpen) {
+      this.currentPlanIndex = this.initialPlanIndex ?? 0
+    }
     super.connectedCallback()
     this.portal.open()
+    if (!wasOpen && !this.portal.isOpen) {
+      this.onDismiss?.()
+    }
   }
 
   protected override render() {
@@ -102,7 +132,7 @@ export class AlmaEligibilityModal
 
   protected override update(changedProperties: PropertyValues): void {
     super.update(changedProperties)
-    const { plans, status } = this.eligibility
+    const { plans, status } = this.loadedPlans()
     render(
       modalContentTemplate({
         eligiblePlans: filterEligiblePlans(plans),
@@ -117,6 +147,16 @@ export class AlmaEligibilityModal
       }),
       this.portal.content,
     )
+  }
+
+  private loadedPlans(): { plans: EligibilityPlanToDisplay[]; status: StatusResponse } {
+    if (this.plans) {
+      return { plans: this.plans, status: StatusResponse.SUCCESS }
+    }
+    return {
+      plans: this.eligibility?.plans ?? [],
+      status: this.eligibility?.status ?? StatusResponse.PENDING,
+    }
   }
 
   private readonly setCurrentPlanIndex = (index: number): Promise<boolean> => {
