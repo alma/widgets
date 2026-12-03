@@ -87,7 +87,6 @@ const selectPlan = (label: string) => async () => {
 }
 
 const meta = {
-  title: 'Widgets/EligibilityModal',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,
