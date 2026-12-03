@@ -26,7 +26,7 @@ describe('loadFonts', () => {
     Reflect.deleteProperty(document, 'fonts')
   })
 
-  it('should add Venn regular and bold and Argent demibold from the Alma CDN', () => {
+  it('should add Venn regular and bold, Argent demibold and Alma Inter as woff2 from the Alma CDN', () => {
     const fonts = stubFontSet()
 
     loadFonts()
@@ -34,21 +34,25 @@ describe('loadFonts', () => {
     expect([...fonts]).toEqual([
       {
         family: 'Venn',
-        source:
-          "url('https://cdn.almapay.com/fonts/Venn/Venn-Regular.woff2') format('woff2'), url('https://cdn.almapay.com/fonts/Venn/Venn-Regular.woff') format('woff')",
+        source: "url('https://cdn.almapay.com/fonts/Venn/Venn-Regular.woff2') format('woff2')",
         descriptors: { weight: '400', style: 'normal', display: 'swap' },
       },
       {
         family: 'Venn',
-        source:
-          "url('https://cdn.almapay.com/fonts/Venn/Venn-Bold.woff2') format('woff2'), url('https://cdn.almapay.com/fonts/Venn/Venn-Bold.woff') format('woff')",
+        source: "url('https://cdn.almapay.com/fonts/Venn/Venn-Bold.woff2') format('woff2')",
         descriptors: { weight: '700', style: 'normal', display: 'swap' },
       },
       {
         family: 'Argent',
         source:
-          "url('https://cdn.almapay.com/fonts/Argent/ArgentCF-DemiBold.woff2') format('woff2'), url('https://cdn.almapay.com/fonts/Argent/ArgentCF-DemiBold.woff') format('woff')",
+          "url('https://cdn.almapay.com/fonts/Argent/ArgentCF-DemiBold.woff2') format('woff2')",
         descriptors: { weight: '600', style: 'normal', display: 'swap' },
+      },
+      {
+        family: 'Alma Inter',
+        source:
+          "url('https://cdn.almapay.com/fonts/Inter/InterVariable-latin.woff2') format('woff2')",
+        descriptors: { weight: '400 700', style: 'normal', display: 'swap' },
       },
     ])
   })
@@ -59,19 +63,28 @@ describe('loadFonts', () => {
     loadFonts()
     loadFonts()
 
-    expect(fonts.size).toBe(3)
+    expect(fonts.size).toBe(4)
   })
 
   it.each([
-    ['Venn', ['Venn', 'Argent']],
-    ['"Venn"', ['"Venn"', 'Argent']],
-    ['Argent', ['Argent', 'Venn', 'Venn']],
+    ['Venn', ['Venn', 'Argent', 'Alma Inter']],
+    ['"Venn"', ['"Venn"', 'Argent', 'Alma Inter']],
+    ['Argent', ['Argent', 'Venn', 'Venn', 'Alma Inter']],
+    ['"Alma Inter"', ['"Alma Inter"', 'Venn', 'Venn', 'Argent']],
   ])('should skip only the family that the page already has as %s', (family, expected) => {
     const fonts = stubFontSet([{ family }])
 
     loadFonts()
 
     expect(families(fonts)).toEqual(expected)
+  })
+
+  it('should still add Alma Inter when the page has its own Inter', () => {
+    const fonts = stubFontSet([{ family: 'Inter' }])
+
+    loadFonts()
+
+    expect(families(fonts)).toEqual(['Inter', 'Venn', 'Venn', 'Argent', 'Alma Inter'])
   })
 
   it('should do nothing where FontFace does not exist', () => {
