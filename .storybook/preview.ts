@@ -2,6 +2,7 @@ import type { Preview } from '@storybook/web-components-vite'
 import { setupWorker } from 'msw/browser'
 import { mswLoader } from 'msw-storybook-addon/csf3'
 
+import { loadFonts } from '@/shared/fonts/load-fonts'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { TODAY } from '@/test/fixtures/plan-builders'
 import { blockAlmaApi } from '@/test/msw/block-alma-api'
@@ -42,6 +43,9 @@ const keepBodyClean = () => {
     })
   }
 }
+
+// Template stories render without an element, so no connectedCallback loads the fonts.
+loadFonts()
 
 const preview: Preview = {
   loaders: [mswLoader(startMsw)],
