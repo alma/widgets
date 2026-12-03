@@ -1,12 +1,12 @@
 import { html } from 'lit'
 
 import { MediaQueryController } from '@/shared/controllers/media-query.controller'
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { useFakeMatchMedia } from '@/test/utils/match-media'
 
 const WIDE = '(min-width: 800px)'
 
-class MediaQueryHost extends LightDomElement {
+class MediaQueryHost extends ShadowDomElement {
   readonly wide = new MediaQueryController(this, WIDE)
 
   // The value that each render saw.
@@ -43,7 +43,7 @@ describe('MediaQueryController', () => {
       const host = appendHost()
 
       expect(host.renders).toEqual([true])
-      expect(host.textContent).toBe('wide')
+      expect(host.shadowRoot?.textContent).toBe('wide')
     })
 
     it('should update the host once on each change', async () => {

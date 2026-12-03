@@ -1,12 +1,12 @@
 import { html } from 'lit'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { PlanCyclingController } from '@/widgets/payment-plans/controllers/plan-cycling.controller'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
-class TestPlanCyclingHost extends LightDomElement {
+class TestPlanCyclingHost extends ShadowDomElement {
   iterateValues: number[] = []
 
   transitionDelay = 1000
@@ -318,12 +318,12 @@ describe('PlanCyclingController', () => {
   describe('Host updates', () => {
     it('should render each step', async () => {
       const host = appendHost([100, 200, 300], 1000)
-      expect(host).toHaveTextContent('100')
+      expect(host.shadowRoot?.textContent).toContain('100')
 
       await vi.advanceTimersByTimeAsync(1000)
       await host.updateComplete
 
-      expect(host).toHaveTextContent('200')
+      expect(host.shadowRoot?.textContent).toContain('200')
     })
 
     it('should restart the countdown on a host update that changes no input', async () => {

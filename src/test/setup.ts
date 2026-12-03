@@ -22,7 +22,7 @@ beforeEach(() => {
   imageSrc = vi.spyOn(HTMLImageElement.prototype, 'src', 'set')
 })
 
-// Light DOM elements leave their DOM in <body>, so each test starts from an empty page.
+// Hosts stay in <body> after a test, so each test starts from an empty page.
 afterEach(() => {
   vi.restoreAllMocks()
   vi.clearAllMocks()

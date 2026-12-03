@@ -7,7 +7,7 @@ import type {
   ModalOptions,
   PaymentPlanWidgetOptions,
 } from '@/public-api/public-api.types'
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { TEST_CONTAINER, TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
 import { closeModalOf } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
@@ -23,7 +23,7 @@ vi.mock('@/widgets/eligibility-modal/controllers/modal-portal.controller', () =>
 }))
 
 // Stands in for the real elements, which the facade tests leave out.
-class PlaceholderHost extends LightDomElement {
+class PlaceholderHost extends ShadowDomElement {
   firstRender?: Record<string, unknown>
 
   disconnections = 0
@@ -107,7 +107,7 @@ describe('WidgetsController', () => {
         locale: Locale.en,
       })
       // Rendered before add() returned.
-      expect(host.querySelector('[data-testid="placeholder"]')).not.toBeNull()
+      expect(host.shadowRoot?.querySelector('[data-testid="placeholder"]')).not.toBeNull()
     })
 
     it('should empty the container in a browser without replaceChildren', () => {
@@ -275,7 +275,7 @@ describe('WidgetsController', () => {
         onClose: handle.close,
       })
       // Rendered before open() returned.
-      expect(host.querySelector('[data-testid="placeholder"]')).not.toBeNull()
+      expect(host.shadowRoot?.querySelector('[data-testid="placeholder"]')).not.toBeNull()
     })
 
     it('should give the modal host every option from its first render', () => {
