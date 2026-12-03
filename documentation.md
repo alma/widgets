@@ -91,13 +91,11 @@ You can customize the displayed plans with this parameter. You can hide a plan t
 
 By default, the widget will display all your available payment plans.
 
-## Customize CSS
+## Styles
 
-If you want to customize the look of the widget, you can edit all classes that start with `alma-`
+Each widget renders inside a custom element that it adds to your container. PaymentPlans uses `alma-payment-plans` and Modal uses `alma-eligibility-modal`. That element has `display: contents`, so it draws no box and doesn't change the layout.
 
-You can see the list by inspecting the element with your dev tools. Don't use the classes that have an unpronounceable name, they will change at each new version of the widget.
-
-Each widget renders inside a custom element that it adds to your container. PaymentPlans uses `alma-payment-plans` and Modal uses `alma-eligibility-modal`. That element has `display: contents`, so it draws no box and doesn't change the layout. It is still one more level in the DOM, so a child selector from your container, such as `#alma-widget > div`, no longer matches the widget. Use a descendant selector such as `#alma-widget div`, or an `alma-` class.
+The widget renders in a shadow root inside that element, with its own styles, so your page's CSS rules don't change it. To change how it looks, use the options of `add()`, such as `monochrome` and `hideBorder`.
 
 ## Locale option
 
@@ -165,7 +163,7 @@ If your page also loads another copy of Lit, that copy creates a policy with the
 Content-Security-Policy: require-trusted-types-for 'script'; trusted-types lit-html 'allow-duplicates'
 ```
 
-The widgets add no `<style>` element to your page. The Modal takes its styles from `widgets.css`. PaymentPlans keeps its styles inside its shadow root, where most browsers apply them without a `<style>` element. Safari before 16.4 and Firefox before 101 can't, so Lit adds a `<style>` element to the shadow root instead, and a `style-src` directive without `'unsafe-inline'` blocks it. If your policy has such a directive, give the nonce of your styles to Lit before the widgets' script loads:
+The widgets add no `<style>` element to your page. Each widget keeps its styles inside its shadow root, where most browsers apply them without a `<style>` element. Safari before 16.4 and Firefox before 101 can't, so Lit adds a `<style>` element to the shadow root instead, and a `style-src` directive without `'unsafe-inline'` blocks it. If your policy has such a directive, give the nonce of your styles to Lit before the widgets' script loads:
 
 ```html
 <script nonce="<YOUR SCRIPT NONCE>">
@@ -181,12 +179,10 @@ The package's `dist` folder, also served by jsDelivr, holds these files:
 |:--------------------|:------------------------------------------------------------------------------------------|
 | `widgets.umd.js`    | Load it with a `<script>` tag. It sets `window.Alma`.                                     |
 | `widgets.js`        | ES module, the package's `main` entry, for bundlers.                                      |
-| `widgets.css`       | The widgets' styles.                                                                      |
-| `widgets.min.css`   | The same styles, minified.                                                                |
 | `widgets-wc.umd.js` | Identical to `widgets.umd.js`. It stays in the package so existing integrations keep working. |
 | `types/index.d.ts`  | The TypeScript declarations of `widgets.js`. TypeScript finds them on its own.            |
 
-With a bundler, import the package itself. `import * as Alma from '@alma/widgets'` loads `widgets.js` and its types. Import the styles as `@alma/widgets/dist/widgets.css` or `@alma/widgets/dist/widgets.min.css`.
+With a bundler, import the package itself. `import * as Alma from '@alma/widgets'` loads `widgets.js` and its types.
 
 `widgets.umd.js` and `widgets-wc.umd.js` are for `<script>` tags only. The package doesn't export them, so a bundler that imports them by package path stops with an error.
 

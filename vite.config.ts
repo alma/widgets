@@ -1,30 +1,11 @@
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
-import CleanCSS from 'clean-css'
 import { defineConfig, type Plugin } from 'vite'
 import dts from 'vite-plugin-dts'
 
 import { alias, define, src } from './scripts/vite-config-utils'
 import { icuCatalogues } from './scripts/vite-plugin-icu'
-
-// Runs once per build, like master. Skips when widgets.css is missing (failed watch rebuild, Storybook).
-const minCss = (): Plugin => {
-  let outDir = ''
-  return {
-    name: 'alma-min-css',
-    apply: 'build',
-    configResolved(config) {
-      outDir = resolve(config.root, config.build.outDir)
-    },
-    closeBundle() {
-      const cssPath = resolve(outDir, 'widgets.css')
-      if (!existsSync(cssPath)) return
-      const css = readFileSync(cssPath, 'utf8')
-      writeFileSync(resolve(outDir, 'widgets.min.css'), new CleanCSS().minify(css).styles)
-    },
-  }
-}
 
 // A file in the folder writeBundle wrote to.
 const outFile = (dir: string | undefined, file: string) => {
@@ -85,7 +66,6 @@ export default defineConfig({
       name: 'Alma',
       formats: ['umd', 'es'],
       fileName: (format) => (format === 'es' ? 'widgets.js' : `widgets.${format}.js`),
-      cssFileName: 'widgets',
     },
     rollupOptions: {
       output: {
@@ -94,5 +74,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [icuCatalogues(), minCss(), wooCommerceCopy(), declarations()],
+  plugins: [icuCatalogues(), wooCommerceCopy(), declarations()],
 })

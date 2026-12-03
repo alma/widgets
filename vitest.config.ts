@@ -43,8 +43,6 @@ export default defineConfig({
           exclude: [...configDefaults.exclude, ...BROWSER_TESTS],
           server: { deps: { inline: ['intl-messageformat'] } },
           setupFiles: ['src/test/setup.ts', 'src/test/setup-jsdom.ts'],
-          // Like identity-obj-proxy on master: styles.planButton is 'planButton'.
-          css: { modules: { classNameStrategy: 'non-scoped' } },
         },
       },
       {

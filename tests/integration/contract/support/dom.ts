@@ -3,15 +3,14 @@ const HOST_TAGS = ['alma-payment-plans', 'alma-eligibility-modal']
 
 const isHost = (element: Element): boolean => HOST_TAGS.includes(element.localName)
 
-/**
- * The element children of a container, with each host replaced by what it renders, in its shadow
- * root or, for an element still in light DOM, in its own children.
- */
+/** The element children of a container, with each host replaced by its shadow root's children. */
 export const containerChildren = (container: ParentNode): Element[] =>
   Array.from(container.children).flatMap((child) => {
     // Without adoptedStyleSheets, as in jsdom, Lit puts a <style> in the shadow root.
     if (child.localName === 'style') return []
-    return isHost(child) ? containerChildren(child.shadowRoot ?? child) : [child]
+    if (!isHost(child)) return [child]
+    // A modal with an invalid locale has no shadow root.
+    return child.shadowRoot ? containerChildren(child.shadowRoot) : []
   })
 
 /** Every element under root that matches the selector, inside the open shadow roots too. */
