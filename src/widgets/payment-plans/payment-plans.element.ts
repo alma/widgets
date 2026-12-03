@@ -1,4 +1,4 @@
-import { html, nothing, type TemplateResult, unsafeCSS } from 'lit'
+import { html, nothing, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
@@ -23,12 +23,12 @@ import { AnnounceController } from '@/widgets/payment-plans/controllers/announce
 import { PlanCyclingController } from '@/widgets/payment-plans/controllers/plan-cycling.controller'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
-import loaderCss from '@/widgets/payment-plans/templates/loader/loader.css?inline'
-import paymentPlanInfoTextCss from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.css?inline'
-import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
-import paymentPlansCss from '@/widgets/payment-plans/templates/payment-plans.css?inline'
-import planButtonCss from '@/widgets/payment-plans/templates/plan-button/plan-button.css?inline'
 import {
+  paymentPlanInfoTextStyles,
+  paymentPlanInfoTextTemplate,
+} from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
+import {
+  plansContentStyles,
   plansLoadingTemplate,
   plansContentTemplate,
 } from '@/widgets/payment-plans/templates/plans-content.template'
@@ -67,13 +67,7 @@ export interface AlmaPaymentPlansProperties {
 
 @safeCustomElement(PAYMENT_PLANS_TAG)
 export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPlansProperties {
-  static override styles = [
-    ...sharedStyles,
-    unsafeCSS(paymentPlansCss),
-    unsafeCSS(planButtonCss),
-    unsafeCSS(loaderCss),
-    unsafeCSS(paymentPlanInfoTextCss),
-  ]
+  static override styles = [sharedStyles, plansContentStyles, paymentPlanInfoTextStyles]
 
   @property({ attribute: false }) purchaseAmount!: number
 
