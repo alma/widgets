@@ -25,7 +25,6 @@ Generic advice that doesn't apply here: the `@customElement` decorator, `CustomE
 - **ARCH-08** An option, a callback, the event that a callback receives, or a tag may be added when it is optional and its default keeps the current behaviour. `documentation.md` describes it, and the release is a minor one. Removing or renaming one, or changing its type or default, needs a major release. Why: an integration keeps working across the releases of one major version. Check: review, and the unit tests of ARCH-16 to ARCH-18.
 - **ARCH-09** No `new CustomEvent` and no `reflect: true`. A widget reaches the page only through the callbacks of its options. Why: an event or a reflected attribute adds to the contract with merchants. Check: review.
 - **ARCH-13** No exception reaches the merchant's page. Each distinct failure logs one console warning prefixed `[Alma widgets]`, through `warnOnce`, so a message is never logged twice. Why: an error in the widget must never break the merchant's checkout, and the console stays readable. Check: unit tests and contract tests.
-- **ARCH-19** `onClose` and `onModalClose` receive DOM events with the four members that preact/compat adds: `persist()`, `isPropagationStopped()`, `isDefaultPrevented()` and `nativeEvent`. Why: merchant callbacks may call them. Check: unit tests.
 
 ## Code
 
