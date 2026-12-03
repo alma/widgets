@@ -2,7 +2,7 @@ import type { Preview } from '@storybook/web-components-vite'
 import { setupWorker } from 'msw/browser'
 import { mswLoader } from 'msw-storybook-addon/csf3'
 
-import '@/main.css'
+import { loadFonts } from '@/shared/fonts/load-fonts'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { TODAY } from '@/test/fixtures/plan-builders'
 import { blockAlmaApi } from '@/test/msw/block-alma-api'
@@ -44,6 +44,9 @@ const keepBodyClean = () => {
   }
 }
 
+// Template stories render without an element, so no connectedCallback loads the fonts.
+loadFonts()
+
 const preview: Preview = {
   loaders: [mswLoader(startMsw)],
   // The first decorator is the innermost: withShadowRoot wraps withModalContainer,
@@ -51,7 +54,7 @@ const preview: Preview = {
   decorators: [withModalContainer, withShadowRoot, withFullViewport, withMerchantCss],
   globalTypes: {
     merchantCss: {
-      description: 'Load merchant CSS after main.css',
+      description: 'Load merchant CSS on the page',
       toolbar: {
         title: 'Merchant CSS',
         icon: 'paintbrush',

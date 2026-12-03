@@ -46,7 +46,6 @@ removed or changed. A change to the DOM, a class or an ID doesn't go here. -->
 - [ ] No element property is removed, renamed or retyped, nothing in the merchant contract is removed or renamed, an added option, callback, event member or tag is optional with a default that keeps the current behaviour, merchants get no hook other than the options, and no exception reaches the page. (ARCH-08, ARCH-10, ARCH-13, ARCH-16 to ARCH-20, ARCH-25)
 - [ ] Messages reuse the descriptors of the `*.messages.ts` files. (ARCH-04)
 - [ ] The CSS applies inside the shadow roots only, each custom property is an `--alma-*` declared inside the root, and templates add no inline style. (STYLE-01, STYLE-05, STYLE-10)
-- [ ] The CSS still in light DOM keeps `main.css` as the first import, and its templates bind classes with `classMap`. (STYLE-03, STYLE-04)
 - [ ] No change to the smoke tests under `tests/integration/contract/`. (CONTRACT)
 - [ ] Roles, names, ARIA states, keyboard handling and focus are at least as good as at the merge base. (A11Y-01, A11Y-06)
 - [ ] Axe violations are fixed in the markup, and an axe rule is turned off only for a wrong report, with a comment that says why. (A11Y-02)

@@ -1,4 +1,4 @@
-/* Declared inside the shadow root, so the page can't change them. main.css keeps a copy of the 4.x ones for the elements still in light DOM. */
+/* Declared inside the shadow root, so the page can't change them. */
 .root {
   --alma-weight-normal: 400;
   --alma-weight-medium: 500;

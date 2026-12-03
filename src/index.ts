@@ -1,6 +1,3 @@
-// First import: main.css must open widgets.css,
-// because merchant CSS overrides rely on that order.
-import '@/main.css'
 import * as utils from '@/public-api/alma-utils'
 import { ApiMode, WidgetTypes } from '@/public-api/public-api.const'
 import { WidgetsController } from '@/public-api/widgets'
