@@ -8,7 +8,7 @@ paths:
 
 Each element renders in an open shadow root, so the page's CSS rules don't apply to it, and merchants change the widget only through the options of `add()` (ARCH-25). These rules override generic Lit advice where it differs.
 
-Generic advice that doesn't apply here: the `@customElement` decorator, `CustomEvent`s, reflected attributes, slots, lazy loading with `import()`, and `unsafeHTML` for rich text.
+Generic advice that doesn't apply here: the `@customElement` decorator, `CustomEvent`s, reflected attributes, slots (apart from the `modal` slot below), lazy loading with `import()`, and `unsafeHTML` for rich text.
 
 ## Elements
 
@@ -51,4 +51,4 @@ This section goes when the last element moves into its shadow root.
 
 An element that extends `LightDomElement` renders in light DOM, and lint still bans `attachShadow`, `static styles` and `adoptedStyleSheets`. A change to such an element leaves it in light DOM: moving it is a change of its own, and that change adds the unit test of ARCH-06. Until the last one moves, `documentation.md` still tells merchants that they can style the `alma-` classes.
 
-The modal's `<dialog>` sits in the light DOM of its host, so `alma-payment-plans` shows it through a `<slot name="modal">` at the end of `plansContentTemplate`, outside `.root`, and `ModalPortalController` sets `slot="modal"` on it. This slot is the one exception to ARCH-25: only our dialog fills it, and no document offers it to merchants. It goes when the modal moves into its shadow root.
+The modal renders in light DOM. `alma-payment-plans` opens it on its own plans by adding an `<alma-eligibility-modal>` to its light DOM, and `PlansModalController` sets `slot="modal"` on that element. A `<slot name="modal">` at the end of `plansContentTemplate`, outside `.root`, shows it. This slot is the one exception to ARCH-25. Only our modal fills it, and no document offers it to merchants. It goes when the modal moves into its shadow root.

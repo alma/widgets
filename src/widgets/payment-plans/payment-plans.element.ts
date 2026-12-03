@@ -15,13 +15,15 @@ import { createIntl, isValidLocale } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { sharedStyles } from '@/shared/styles/shared-styles.const'
-import {
-  PlansModalController,
-  type PlansModalParams,
-} from '@/widgets/eligibility-modal/controllers/plans-modal.controller'
+// Registers <alma-eligibility-modal>, which the plans modal creates by its tag.
+import '@/widgets/eligibility-modal/eligibility-modal.element'
 import { AnimationInstructionsController } from '@/widgets/payment-plans/controllers/animation-instructions.controller'
 import { AnnounceController } from '@/widgets/payment-plans/controllers/announce.controller'
 import { PlanCyclingController } from '@/widgets/payment-plans/controllers/plan-cycling.controller'
+import {
+  PlansModalController,
+  type PlansModalParams,
+} from '@/widgets/payment-plans/controllers/plans-modal.controller'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
 import loaderCss from '@/widgets/payment-plans/templates/loader/loader.css?inline'
@@ -252,12 +254,12 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
       this.modal.sync()
       return
     }
+    // Plans only render on a successful response, so the modal gets no status.
     this.modal.sync({
       eligiblePlans: this.eligiblePlans,
-      status: this.eligibility.status,
       initialPlanIndex: () => Math.max(this.eligiblePlanKeys.indexOf(this.cycling.current), 0),
       cards: this.cards,
-      intl: this.intl,
+      locale: this.locale,
     })
   }
 

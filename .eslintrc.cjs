@@ -6,10 +6,13 @@
 const LAYERS = [['lib', 'config'], 'domain', 'shared', 'widgets', 'public-api']
 // The Crowdin catalogues, which only createIntl reads.
 const EXTRA_IMPORTS = { shared: ['intl'] }
-// Each widget stays private to its folder, except the controller that payment-plans opens the
-// modal with.
+// Each widget stays private to its folder, 
+// except the modal element and its tag, which payment-plans opens the modal with.
 const WIDGET_IMPORTS = {
-  'payment-plans': ['eligibility-modal/controllers/plans-modal.controller.ts'],
+  'payment-plans': [
+    'eligibility-modal/eligibility-modal.element.ts',
+    'eligibility-modal/eligibility-modal.const.ts',
+  ],
   'eligibility-modal': [],
 }
 const PLAIN_TS_LAYERS = ['lib', 'config', 'domain']
