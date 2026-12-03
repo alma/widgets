@@ -45,7 +45,7 @@ describe('the add(Modal) handle', () => {
   })
 
   describe('close(event)', () => {
-    it('should call onClose once for the close button, with the added event members', async () => {
+    it('should call onClose once for the close button, with the click event', async () => {
       const onClose = vi.fn()
       addModal({ onClose }).open()
       await whenOpen()
@@ -55,11 +55,8 @@ describe('the add(Modal) handle', () => {
       expect(portals()).toHaveLength(0)
       expect(onClose).toHaveBeenCalledOnce()
       const [event] = onClose.mock.calls[0]
+      expect(event).toBeInstanceOf(MouseEvent)
       expect(event.type).toBe('click')
-      expect(event.persist).toBeInstanceOf(Function)
-      expect(event.isPropagationStopped).toBeInstanceOf(Function)
-      expect(event.isDefaultPrevented).toBeInstanceOf(Function)
-      expect(event.nativeEvent).toBe(event)
     })
   })
 

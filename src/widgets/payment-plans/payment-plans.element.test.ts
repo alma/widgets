@@ -632,7 +632,7 @@ describe('AlmaPaymentPlans behaviour', () => {
         },
       ],
     ])(
-      'should call onModalClose once for %s, with the modal still open and the added event members',
+      'should call onModalClose once for %s, with the modal still open and the closing event',
       async (_name, type, close) => {
         let portalsDuringCallback: number | undefined
         const onModalClose = vi.fn(() => {
@@ -647,9 +647,8 @@ describe('AlmaPaymentPlans behaviour', () => {
         expect(onModalClose).toHaveBeenCalledOnce()
         expect(portalsDuringCallback).toBe(1)
         expect(portals()).toHaveLength(0)
-        const event = (onModalClose.mock.calls[0] as unknown[])[0] as Record<string, unknown>
+        const event = (onModalClose.mock.calls[0] as unknown[])[0] as Event
         expect(event.type).toBe(type)
-        expect(event.persist).toBeInstanceOf(Function)
       },
     )
 

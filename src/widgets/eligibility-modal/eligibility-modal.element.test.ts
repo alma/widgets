@@ -157,7 +157,7 @@ describe('AlmaEligibilityModal', () => {
   })
 
   describe('closing', () => {
-    it('should call onClose once with the added event members', async () => {
+    it('should call onClose once with the click event', async () => {
       const onClose = vi.fn()
       appendModal({ onClose })
       const button = await screen.findByTestId('modal-close-button')
@@ -167,11 +167,9 @@ describe('AlmaEligibilityModal', () => {
       expect(onClose).toHaveBeenCalledOnce()
       const [event] = onClose.mock.calls[0]
       expect(event).toBeInstanceOf(MouseEvent)
-      expect(event.nativeEvent).toBe(event)
-      expect(event.isDefaultPrevented()).toBe(false)
     })
 
-    it('should call onClose once for Escape, with the added event members', async () => {
+    it('should call onClose once for Escape, with the keydown event', async () => {
       const onClose = vi.fn()
       appendModal({ onClose })
       await screen.findByText('M+1')
@@ -184,7 +182,6 @@ describe('AlmaEligibilityModal', () => {
       expect(onClose).toHaveBeenCalledOnce()
       const [event] = onClose.mock.calls[0]
       expect(event).toBeInstanceOf(KeyboardEvent)
-      expect(event.nativeEvent).toBe(event)
     })
   })
 
