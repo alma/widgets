@@ -36,9 +36,8 @@ only `Missing input: <input>`, so that the caller adds it and runs you again.
 Read these files whole before you look at the diff:
 
 - `.claude/rules/lit-styling.md`
-- `.claude/rules/architecture.md`, for STYLE-03
 
-Your rules are the `STYLE-*` rules, STYLE-03 included, and the contract folder below.
+Your rules are the `STYLE-*` rules and the contract folder below.
 
 ## 2. Read each change
 
@@ -87,7 +86,7 @@ change makes it worse.
 
 - **CRITICAL** opens the shadow root or breaks the contract tests: CSS that reaches the page, a
   custom or inherited property that the page can set, or a change to a contract test.
-- **HIGH** has an effect that a user can notice: an inline style (STYLE-01, STYLE-05), a class that matches no rule of its element's CSS (STYLE-12), or an import order that changes the look of `widgets.css` (STYLE-03).
+- **HIGH** has an effect that a user can notice: an inline style (STYLE-01, STYLE-05), or a class that matches no rule of its element's CSS (STYLE-12).
 - **MEDIUM** has no visible effect yet, such as a custom property without the prefix or a lint gap
   with no effect on the built CSS.
 
