@@ -1,6 +1,6 @@
 ---
 name: css-contract-reviewer
-description: Read-only reviewer of a branch that changes the Lit widgets, against the STYLE rules of .claude/rules/. It checks that the CSS stays inside the shadow roots, that the page can't set the widget's custom properties, that the CSS still in light DOM keeps working until its element moves, and that the contract tests stay untouched. The lit-review skill runs it with lit-architecture-reviewer and a11y-reviewer. Call it directly only to review CSS and the contract tests alone, such as "does this change leak CSS to the page", and pass it the merge base SHA and the list of changed files.
+description: Read-only reviewer of a branch that changes the Lit widgets, against the STYLE rules of .claude/rules/. It checks that the CSS stays inside the shadow roots, that the page can't set the widget's custom properties, and that the contract tests stay untouched. The lit-review skill runs it with lit-architecture-reviewer and a11y-reviewer. Call it directly only to review CSS and the contract tests alone, such as "does this change leak CSS to the page", and pass it the merge base SHA and the list of changed files.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -39,21 +39,6 @@ Read these files whole before you look at the diff:
 - `.claude/rules/architecture.md`, for STYLE-03
 
 Your rules are the `STYLE-*` rules, STYLE-03 included, and the contract folder below.
-
-### Elements still in light DOM
-
-This subsection goes when the last element moves into its shadow root.
-
-An element that extends `LightDomElement` renders in light DOM, and so does the CSS of the
-templates it renders. Check that CSS against STYLE-05 to STYLE-08 and the checks below, and the CSS
-of the other elements against STYLE-01, STYLE-05 to STYLE-08 and STYLE-10 to STYLE-13.
-
-- **CSS order (STYLE-03).** `src/main.css` stays the first CSS import of `src/index.ts`. An
-  import that moves before it changes the order of `widgets.css`, and so the look of the elements
-  still in light DOM.
-- **Class binding (STYLE-04).** A template still in light DOM takes its classes from its CSS module
-  through `classMap`. A class written as a string instead of taken from the module matches no rule
-  of the build, and is a finding.
 
 ## 2. Read each change
 
@@ -102,8 +87,7 @@ change makes it worse.
 
 - **CRITICAL** opens the shadow root or breaks the contract tests: CSS that reaches the page, a
   custom or inherited property that the page can set, or a change to a contract test.
-- **HIGH** has an effect that a user can notice: an inline style (STYLE-01, STYLE-05), a class that
-  matches no rule (STYLE-04), or an import order that changes the look of `widgets.css` (STYLE-03).
+- **HIGH** has an effect that a user can notice: an inline style (STYLE-01, STYLE-05), a class that matches no rule of its element's CSS (STYLE-12), or an import order that changes the look of `widgets.css` (STYLE-03).
 - **MEDIUM** has no visible effect yet, such as a custom property without the prefix or a lint gap
   with no effect on the built CSS.
 

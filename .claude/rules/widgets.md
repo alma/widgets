@@ -12,7 +12,7 @@ Generic advice that doesn't apply here: the `@customElement` decorator, `CustomE
 
 ## Elements
 
-- **ARCH-06** An element renders in an open shadow root, through a base class of `shared/custom-elements/`. Only those base classes extend `LitElement`. Why: the page's CSS rules stop at the shadow root, so with the reset of STYLE-10 a merchant stylesheet can't change or break the widget, and an open root still lets tests reach it through `shadowRoot`. Check: lint for `extends LitElement`, and a unit test per element that checks `shadowRoot?.mode === 'open'`.
+- **ARCH-06** An element renders in an open shadow root, through `ShadowDomElement` of `shared/custom-elements/`. Only that class extends `LitElement`. Why: the page's CSS rules stop at the shadow root, so with the reset of STYLE-10 a merchant stylesheet can't change or break the widget, and an open root still lets tests reach it through `shadowRoot`. Check: lint for `extends LitElement`, and a unit test per element that checks `shadowRoot?.mode === 'open'`.
 - **ARCH-07** A tag registers with the `safeCustomElement` decorator from `shared/custom-elements/`, never with `@customElement` or `customElements.define`. Why: when two bundles load on one page, the first definition wins and the second warns instead of throwing. The tags stay `alma-payment-plans` and `alma-eligibility-modal` in every major version, so a page that loads a 4.x bundle and then a 5.x bundle renders both widgets with the 4.x code. Check: lint.
 - **ARCH-10** An element property is never removed, renamed or retyped. A new property has a default, so the element still works when a bundle that doesn't know it sets the others. A unit test per element pins the list. Why: when two bundles load on one page, the first bundle's class stays registered (ARCH-07), and the second bundle sets its properties on that class. Check: review.
 - **ARCH-11** A part of a widget's markup that another file or a test renders is a template function in a `.template.ts` file. A part that stays inside one element is a `private render<Part>()` method (NAME-05). Logic with state or a lifecycle is a reactive controller in a `.controller.ts` file. Why: a template is a pure function that a test renders before any element uses it. Check: review.
@@ -43,10 +43,4 @@ Lit sets no naming rule for templates, so these follow lit.dev's examples and th
 - **NAME-05** A part of an element's template that stays inside the element is a `private render<Part>()` method, such as `renderPlans()`. A part in its own `.template.ts` file is a template function instead (ARCH-11). Why: lit.dev uses this form, and the name tells it apart from the exported templates. Check: review.
 - **NAME-06** A controller class is `<Name>Controller` in `<name>.controller.ts`, and the host type it needs is `<Name>Host`, such as `EligibilityController` and `EligibilityHost`. Why: Lit names controllers this way, and `src/` already does. Check: review.
 - **NAME-07** Internal reactive state is a `@state() private` field without the underscore of lit.dev's examples, such as `@state() private activeIndex`. Why: the rest of `src/` writes private members as `private` or `private readonly`, with no underscore. Check: review.
-- **NAME-08** A template of an element still in light DOM imports its own CSS module as `styles`. A `.messages.ts` file exports `<part>Messages` objects built with `defineMessages`, such as `legalMentionsMessages`. Why: `src/` already uses these names. Check: review.
-
-## Elements still in light DOM
-
-This section goes when the last element moves into its shadow root.
-
-An element that extends `LightDomElement` renders in light DOM, and lint still bans `attachShadow`, `static styles` and `adoptedStyleSheets`. A change to such an element leaves it in light DOM: moving it is a change of its own, and that change adds the unit test of ARCH-06. Until the last one moves, `documentation.md` still tells merchants that they can style the `alma-` classes.
+- **NAME-08** A `.messages.ts` file exports `<part>Messages` objects built with `defineMessages`, such as `legalMentionsMessages`. Why: `src/` already uses these names. Check: review.

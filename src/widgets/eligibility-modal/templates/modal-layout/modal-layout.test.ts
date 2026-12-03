@@ -2,12 +2,13 @@ import { screen, within } from '@testing-library/dom'
 import { html } from 'lit'
 
 import { MediaQueryController } from '@/shared/controllers/media-query.controller'
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { mockCards } from '@/test/fixtures/plans'
 import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { renderTemplate } from '@/test/utils/render-template'
+import { shadowScreen } from '@/test/utils/shadow-screen'
 import { desktopMediaQuery } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
 import {
@@ -19,7 +20,7 @@ import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-
 const intl = createIntl(Locale.fr)
 
 // Picks the layout as the eligibility modal will, from the desktop query.
-class ModalLayoutHost extends LightDomElement {
+class ModalLayoutHost extends ShadowDomElement {
   readonly isBigScreen = new MediaQueryController(this, desktopMediaQuery)
 
   protected override render() {
@@ -58,30 +59,30 @@ const renderModal = (params: Partial<ModalLayoutParams> = {}) =>
     }),
   )
 
-const leftSide = () => document.querySelector('.alma-eligibility-modal-left-side')
+const leftSide = (root: ParentNode) => root.querySelector('.alma-eligibility-modal-left-side')
 
 describe('modal layout switch', () => {
   const matchMedia = useFakeMatchMedia()
 
   it('should render the desktop layout when the desktop query matches', async () => {
     matchMedia.setMatches(desktopMediaQuery, true)
-    await appendHost()
+    const host = await appendHost()
 
-    expect(screen.getByTestId('modal-container')).toHaveClass(
+    expect(shadowScreen(host).getByTestId('modal-container')).toHaveClass(
       'desktop-layout alma-eligibility-modal-desktop-modal',
       { exact: true },
     )
-    expect(leftSide()).toBeInTheDocument()
+    expect(leftSide(host.shadowRoot!)).toBeInTheDocument()
   })
 
   it('should render the mobile layout when the desktop query does not match', async () => {
-    await appendHost()
+    const host = await appendHost()
 
-    expect(screen.getByTestId('modal-container')).toHaveClass(
+    expect(shadowScreen(host).getByTestId('modal-container')).toHaveClass(
       'mobile-layout alma-eligibility-modal-mobile-modal',
       { exact: true },
     )
-    expect(leftSide()).not.toBeInTheDocument()
+    expect(leftSide(host.shadowRoot!)).not.toBeInTheDocument()
   })
 })
 

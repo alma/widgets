@@ -71,7 +71,7 @@ yet.
    `*.types.ts` files, for LAYER-11: a function in a file that holds constants or
    types only
 7. `fetch|sessionStorage`, for LAYER-07: a hit outside `domain/api/` and `lib/http.ts`
-8. `new CustomEvent|reflect: true|unsafe[A-Z]|static-html|innerHTML|import\(|from '\.|attachShadow|extends LitElement|extends LightDomElement|createRenderRoot|shadowRootOptions|\bpart=|<slot\b|@customElement\(|customElements\.define|timeZone|\bprocess\.|\bBuffer\b|\bglobal\.|\brequire\(|__dirname|__filename|from '(react|react-dom)(/[^']*)?'|import '(react|react-dom)(/[^']*)?'`,
+8. `new CustomEvent|reflect: true|unsafe[A-Z]|static-html|innerHTML|import\(|from '\.|attachShadow|extends LitElement|createRenderRoot|shadowRootOptions|\bpart=|<slot\b|@customElement\(|customElements\.define|timeZone|\bprocess\.|\bBuffer\b|\bglobal\.|\brequire\(|__dirname|__filename|from '(react|react-dom)(/[^']*)?'|import '(react|react-dom)(/[^']*)?'`,
    for ARCH-03, ARCH-05 to ARCH-07, ARCH-09, ARCH-14, ARCH-15, ARCH-25, LAYER-08 and LAYER-09
 9. `from '@/(public-api|widgets|shared|domain|lib|config)`, and in the changed `domain/` files also
    `from '(lit|@lit)|window\.|document\.`, for LAYER-01, LAYER-02, LAYER-03 and LAYER-05. Check
@@ -122,7 +122,7 @@ diff adds. Your rules say what each one requires. These checks add what the rule
   attribute, a `<slot>`, or a class or ID that the docs tell merchants to style. The DOM inside the
   container may change.
 - **Names (NAME-01 to NAME-08).** Compare each new element class, template, params interface,
-  controller, host type, `@state()` field, `styles` import and `*Messages` export with the forms of
+  controller, host type, `@state()` field and `*Messages` export with the forms of
   `widgets.md`.
 
 ### Rules with a lint check
