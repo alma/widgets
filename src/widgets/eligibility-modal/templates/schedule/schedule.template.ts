@@ -1,4 +1,4 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 
@@ -6,11 +6,32 @@ import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
-import { installmentTemplate } from '@/widgets/eligibility-modal/templates/schedule/installment/installment.template'
-import { legalMentionsTemplate } from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.template'
+import {
+  installmentStyles,
+  installmentTemplate,
+} from '@/widgets/eligibility-modal/templates/schedule/installment/installment.template'
+import {
+  legalMentionsStyles,
+  legalMentionsTemplate,
+} from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.template'
+import scheduleCss from '@/widgets/eligibility-modal/templates/schedule/schedule.css?inline'
 import { scheduleMessages } from '@/widgets/eligibility-modal/templates/schedule/schedule.messages'
-import { totalBlockTemplate } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.template'
-import { warningMessageTemplate } from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.template'
+import {
+  totalBlockStyles,
+  totalBlockTemplate,
+} from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.template'
+import {
+  warningMessageStyles,
+  warningMessageTemplate,
+} from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.template'
+
+export const scheduleStyles: CSSResultGroup = [
+  installmentStyles,
+  totalBlockStyles,
+  warningMessageStyles,
+  legalMentionsStyles,
+  unsafeCSS(scheduleCss),
+]
 
 export interface ScheduleParams {
   currentPlan: EligibilityPlanToDisplay

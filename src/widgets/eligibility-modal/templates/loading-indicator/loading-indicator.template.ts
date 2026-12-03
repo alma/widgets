@@ -1,7 +1,10 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import { withClassName } from '@/shared/utils/class-name'
+import loadingIndicatorCss from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.css?inline'
+
+export const loadingIndicatorStyles: CSSResult = unsafeCSS(loadingIndicatorCss)
 
 export interface LoadingIndicatorParams {
   className?: string

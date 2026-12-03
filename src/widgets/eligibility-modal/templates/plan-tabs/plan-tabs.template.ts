@@ -1,4 +1,4 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResult, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 import { repeat } from 'lit/directives/repeat.js'
@@ -7,7 +7,10 @@ import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isP1X } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
+import planTabsCss from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.css?inline'
 import { planTabsMessages } from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.messages'
+
+export const planTabsStyles: CSSResult = unsafeCSS(planTabsCss)
 
 export interface PlanTabsParams {
   eligibilityPlans: EligibilityPlanToDisplay[]

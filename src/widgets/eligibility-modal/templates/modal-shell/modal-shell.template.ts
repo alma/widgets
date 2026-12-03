@@ -1,11 +1,14 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { crossTemplate } from '@/shared/templates/icons/cross.template'
 import { withClassName } from '@/shared/utils/class-name'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
+import modalShellCss from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.css?inline'
 import { modalShellMessages } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.messages'
+
+export const modalShellStyles: CSSResult = unsafeCSS(modalShellCss)
 
 export interface ModalShellParams {
   children?: unknown

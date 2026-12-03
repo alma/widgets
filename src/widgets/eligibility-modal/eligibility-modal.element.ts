@@ -1,4 +1,4 @@
-import { nothing, type PropertyValues, render, unsafeCSS } from 'lit'
+import { nothing, type PropertyValues, render } from 'lit'
 import { property, state } from 'lit/decorators.js'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
@@ -15,29 +15,19 @@ import { loadFonts } from '@/shared/fonts/load-fonts'
 import { createIntl, isValidLocale } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { sharedStyles } from '@/shared/styles/shared-styles.const'
-import { ModalPortalController } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
-import modalPortalCss from '@/widgets/eligibility-modal/controllers/modal-portal.css?inline'
+import {
+  ModalPortalController,
+  modalPortalStyles,
+} from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 import {
   desktopMediaQuery,
   ELIGIBILITY_MODAL_TAG,
 } from '@/widgets/eligibility-modal/eligibility-modal.const'
-import loadingIndicatorCss from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.css?inline'
-import modalContentCss from '@/widgets/eligibility-modal/templates/modal-content.css?inline'
-import { modalContentTemplate } from '@/widgets/eligibility-modal/templates/modal-content.template'
-import cardsCss from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.css?inline'
+import {
+  modalContentStyles,
+  modalContentTemplate,
+} from '@/widgets/eligibility-modal/templates/modal-content.template'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
-import desktopLayoutCss from '@/widgets/eligibility-modal/templates/modal-layout/desktop-layout/desktop-layout.css?inline'
-import infoCss from '@/widgets/eligibility-modal/templates/modal-layout/info/info.css?inline'
-import mobileLayoutCss from '@/widgets/eligibility-modal/templates/modal-layout/mobile-layout/mobile-layout.css?inline'
-import titleCss from '@/widgets/eligibility-modal/templates/modal-layout/title/title.css?inline'
-import modalShellCss from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.css?inline'
-import planTabsCss from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.css?inline'
-import installmentCss from '@/widgets/eligibility-modal/templates/schedule/installment/installment.css?inline'
-import legalMentionsCss from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.css?inline'
-import scheduleCss from '@/widgets/eligibility-modal/templates/schedule/schedule.css?inline'
-import totalBlockCss from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.css?inline'
-import warningMessageCss from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.css?inline'
-import skipLinksCss from '@/widgets/eligibility-modal/templates/skip-links/skip-links.css?inline'
 
 // Frozen: another bundle of the widget on the same page may have defined the element, and this
 // bundle sets these properties on it.
@@ -66,25 +56,7 @@ export class AlmaEligibilityModal
   extends ShadowDomElement
   implements AlmaEligibilityModalProperties
 {
-  static override styles = [
-    ...sharedStyles,
-    unsafeCSS(modalPortalCss),
-    unsafeCSS(modalContentCss),
-    unsafeCSS(modalShellCss),
-    unsafeCSS(skipLinksCss),
-    unsafeCSS(planTabsCss),
-    unsafeCSS(loadingIndicatorCss),
-    unsafeCSS(desktopLayoutCss),
-    unsafeCSS(mobileLayoutCss),
-    unsafeCSS(titleCss),
-    unsafeCSS(infoCss),
-    unsafeCSS(cardsCss),
-    unsafeCSS(scheduleCss),
-    unsafeCSS(installmentCss),
-    unsafeCSS(totalBlockCss),
-    unsafeCSS(warningMessageCss),
-    unsafeCSS(legalMentionsCss),
-  ]
+  static override styles = [sharedStyles, modalPortalStyles, modalContentStyles]
 
   @property({ attribute: false }) purchaseAmount!: number
 

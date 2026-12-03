@@ -1,8 +1,11 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
+import skipLinksCss from '@/widgets/eligibility-modal/templates/skip-links/skip-links.css?inline'
 import { skipLinksMessages } from '@/widgets/eligibility-modal/templates/skip-links/skip-links.messages'
+
+export const skipLinksStyles: CSSResult = unsafeCSS(skipLinksCss)
 
 export interface SkipLink {
   href: string
