@@ -60,15 +60,7 @@ const preview: Preview = {
         icon: 'paintbrush',
         items: [
           { value: 'off', title: 'Without merchant CSS' },
-          { value: 'on', title: 'Merchant page CSS (should not affect the widget)' },
-          {
-            value: 'customized',
-            title: 'Merchant page CSS + 4.x customization (restyles the modal only)',
-          },
-          {
-            value: 'page-rules',
-            title: 'Page rules on buttons, 4.x classes and the host (should not affect the widget)',
-          },
+          { value: 'hostile', title: 'With hostile merchant CSS (should not change the widget)' },
         ],
         dynamicTitle: true,
       },
