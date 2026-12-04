@@ -16,6 +16,15 @@ const USAGE_COLORS = [
   { token: 'surface-white', primitive: 'foundation-white' },
   { token: 'surface-black', primitive: 'foundation-black' },
   { token: 'surface-page-background', primitive: 'gray-page' },
+  { token: 'surface-hover', primitive: 'gray-700' },
+  { token: 'border-focus', primitive: 'blue-600' },
+]
+
+// Named by size, so the story shows the Figma name next to each.
+const SIZES = [
+  { token: 'spacing-2xs', figma: 'spacing/4' },
+  { token: 'spacing-xs', figma: 'spacing/8' },
+  { token: 'shadow-sm', figma: 'Small shadow' },
 ]
 
 const meta: Meta = {
@@ -34,6 +43,19 @@ const meta: Meta = {
               <span>
                 --alma-${token}
                 <span class="primitive">--alma-${primitive}</span>
+              </span>
+            </li>
+          `,
+        )}
+      </ul>
+      <ul class="sizes">
+        ${SIZES.map(
+          ({ token, figma }) => html`
+            <li class="size">
+              <span class="sample-box ${token}"></span>
+              <span>
+                --alma-${token}
+                <span class="primitive">${figma}</span>
               </span>
             </li>
           `,
