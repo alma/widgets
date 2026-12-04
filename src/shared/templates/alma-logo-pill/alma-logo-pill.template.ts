@@ -14,7 +14,7 @@ const PILL_SIZES: Record<AlmaLogoPillSize, { width: number; height: number }> = 
   lg: { width: 68, height: 34 },
 }
 
-// "Alma" is the brand name, so it isn't translated.
+// Same label in every language, so no Crowdin key.
 export const almaLogoPillTemplate = ({ monochrome, size }: AlmaLogoPillParams): TemplateResult => {
   const { width, height } = PILL_SIZES[size]
   return html`<svg
@@ -24,7 +24,7 @@ export const almaLogoPillTemplate = ({ monochrome, size }: AlmaLogoPillParams): 
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     role="img"
-    aria-label="Alma"
+    aria-label="Alma Logo"
   >
     <rect
       width="60"
