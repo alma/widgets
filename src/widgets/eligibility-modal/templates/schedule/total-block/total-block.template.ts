@@ -23,26 +23,19 @@ export interface TotalBlockParams {
 
 const EUR: Intl.NumberFormatOptions = { style: 'currency', currency: 'EUR' }
 
-type ClassInfo = ReturnType<typeof classMap>
-
-const p1xFeesTemplate = (label: string, cost: string, costClasses: ClassInfo) =>
-  html`<span>${label}</span><span class=${costClasses}>${cost}</span>`
+const p1xFeesTemplate = (label: string, cost: string) =>
+  html`<span>${label}</span><span class="credit-cost">${cost}</span>`
 
 // Unlike the P1X label, the credit label is a bare text node, with no <span>.
-const creditFeesTemplate = (label: string, cost: string, costClasses: ClassInfo) =>
-  html`${label}<span class=${costClasses}>${cost}</span>`
+const creditFeesTemplate = (label: string, cost: string) =>
+  html`${label}<span class="credit-cost">${cost}</span>`
 
 export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): TemplateResult => {
   const total = priceFromCents(getTotalPurchaseAmount(currentPlan))
   const creditCost = intl.formatNumber(priceFromCents(getTotalCreditCost(currentPlan)), EUR)
-  const creditCostClasses = 'credit-cost'
 
   const fees = isP1X(currentPlan)
-    ? p1xFeesTemplate(
-        intl.formatMessage(totalBlockMessages.totalFees),
-        creditCost,
-        creditCostClasses,
-      )
+    ? p1xFeesTemplate(intl.formatMessage(totalBlockMessages.totalFees), creditCost)
     : creditFeesTemplate(
         intl.formatMessage(totalBlockMessages.totalCreditCost),
         intl.formatMessage(totalBlockMessages.creditCostDisplay, {
@@ -53,7 +46,6 @@ export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): Tem
             maximumFractionDigits: 2,
           }),
         }),
-        creditCostClasses,
       )
 
   const containerClasses = classMap({
