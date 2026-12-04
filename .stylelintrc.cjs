@@ -36,5 +36,7 @@ module.exports = {
     'node_modules/**',
     'build/**',
     'dist/**',
+    // Hostile page CSS for the tests and Storybook, which breaks these rules on purpose.
+    'src/test/fixtures/hostile-page.css',
   ],
 }
