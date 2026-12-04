@@ -118,30 +118,3 @@ span {
   font-size: 14px;
   color: #00425d;
 }
-
-/* Customize widget as a merchant would do */
-@media screen and (prefers-reduced-motion: reduce) {
-  #alma-widget-payment-plans-custom .alma-payment-plans-eligibility-options button {
-    cursor: pointer;
-    background: white;
-    color: deeppink;
-    transition: none;
-  }
-}
-
-#alma-widget-payment-plans-custom .alma-payment-plans-eligibility-options button {
-  cursor: pointer;
-  background: white;
-  color: deeppink;
-  transition: transform;
-  border-radius: 100%;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-}
-
-#alma-widget-payment-plans-custom .alma-payment-plans-eligibility-options button.alma-payment-plans-active-option {
-  background: deeppink;
-  color: white;
-  border: 1px solid deeppink;
-}

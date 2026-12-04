@@ -1,3 +1,4 @@
+import hostilePageCss from '@/test/fixtures/hostile-page.css?raw'
 import { mockButtonPlans } from '@/test/fixtures/plans'
 import { mountWidget } from '@/test/utils/mount-widget'
 import { shadowRootOf } from '@/test/utils/shadow-screen'
@@ -7,12 +8,13 @@ import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 // Else Chromium downloads the fonts from the CDN.
 vi.mock('@/shared/fonts/load-fonts', () => ({ loadFonts: vi.fn() }))
 
-// One rule for each way merchant CSS reached the 4.x widget: an element, a 4.x class and the host.
-const MERCHANT_RULES = [
-  'button { color: red }',
-  '.alma-payment-plans-container { display: none }',
-  '#alma-widget > * { font-family: serif }',
-]
+// One case per rule, so a failure names the rule that reached the widget.
+const parseRules = (css: string) => {
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(css)
+  return Array.from(sheet.cssRules, (rule) => rule.cssText)
+}
+const HOSTILE_RULES = parseRules(hostilePageCss)
 
 // Every computed property of every element in the shadow root.
 const computedStyles = (root: ShadowRoot) =>
@@ -46,14 +48,14 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     const pageButton = document.createElement('button')
     container.append(pageButton)
 
-    pageStyle.textContent = MERCHANT_RULES.join('\n')
+    pageStyle.textContent = hostilePageCss
     document.head.append(pageStyle)
 
     expect(getComputedStyle(pageButton).color).toBe('rgb(255, 0, 0)')
     expect(getComputedStyle(container.querySelector(PAYMENT_PLANS_TAG)!).fontFamily).toBe('serif')
   })
 
-  it.each(MERCHANT_RULES)('should leave the widget unchanged with %s', (rule) => {
+  it.each(HOSTILE_RULES)('should leave the widget unchanged with %s', (rule) => {
     const root = shadowRootOf(PAYMENT_PLANS_TAG)
     const before = computedStyles(root)
 
@@ -102,16 +104,6 @@ describe('merchant CSS on the PaymentPlans widget', () => {
 })
 
 describe('merchant CSS on the modal opened from the PaymentPlans widget', () => {
-  // One rule for each way merchant CSS reached the 4.x modal: an element, the dialog's ID, a 4.x
-  // class, a custom property of ours, and the properties that the widget's container passes down.
-  const MODAL_RULES = [
-    'button, dialog { color: red; background: red }',
-    '#alma-widget-modal-main-container { padding: 40px; font-family: serif }',
-    '.alma-eligibility-modal-active-option { color: red }',
-    ':root { --alma-orange: red; --alma-off-black: red }',
-    '#alma-widget { direction: rtl; font-family: serif; line-height: 3 }',
-  ]
-
   const pageStyle = document.createElement('style')
 
   beforeEach(async () => {
@@ -135,13 +127,55 @@ describe('merchant CSS on the modal opened from the PaymentPlans widget', () => 
     pageStyle.remove()
   })
 
-  it.each(MODAL_RULES)('should leave the modal unchanged with %s', (rule) => {
-    const root = shadowRootOf(ELIGIBILITY_MODAL_TAG)
-    const before = computedStyles(root)
+  // The PaymentPlans widget checks right to left in a test of its own.
+  it.each([...HOSTILE_RULES, '#alma-widget { direction: rtl }'])(
+    'should leave the modal unchanged with %s',
+    (rule) => {
+      const root = shadowRootOf(ELIGIBILITY_MODAL_TAG)
+      const before = computedStyles(root)
 
-    pageStyle.textContent = rule
-    document.head.append(pageStyle)
+      pageStyle.textContent = rule
+      document.head.append(pageStyle)
 
-    expect(computedStyles(root)).toEqual(before)
+      expect(computedStyles(root)).toEqual(before)
+    },
+  )
+})
+
+describe('merchant CSS on the modal of add(Modal)', () => {
+  const pageStyle = document.createElement('style')
+
+  beforeEach(async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    const container = document.createElement('div')
+    container.id = 'alma-modal'
+    document.body.append(container)
+    const { handle } = await mountWidget('Modal', {
+      purchaseAmount: 40000,
+      container: '#alma-modal',
+    })
+    handle?.open()
+    await vi.waitFor(() =>
+      expect(
+        shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[aria-pressed="true"]'),
+      ).not.toBeNull(),
+    )
   })
+
+  afterEach(() => {
+    pageStyle.remove()
+  })
+
+  it.each([...HOSTILE_RULES, '#alma-modal { direction: rtl }'])(
+    'should leave the modal unchanged with %s',
+    (rule) => {
+      const root = shadowRootOf(ELIGIBILITY_MODAL_TAG)
+      const before = computedStyles(root)
+
+      pageStyle.textContent = rule
+      document.head.append(pageStyle)
+
+      expect(computedStyles(root)).toEqual(before)
+    },
+  )
 })
