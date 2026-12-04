@@ -1,11 +1,9 @@
 import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import {
   installmentStyles,
   installmentTemplate,
@@ -41,10 +39,6 @@ export interface ScheduleParams {
 
 export const scheduleTemplate = ({ currentPlan, id, intl }: ScheduleParams): TemplateResult => {
   const withLegalDisclosure = requiresLegalDisclosure(currentPlan)
-  const scheduleClasses = classMap({
-    schedule: true,
-    [STATIC_CUSTOMISATION_CLASSES.scheduleDetails]: true,
-  })
   const installments = (currentPlan?.payment_plan || []).map(
     (installment, index) =>
       html`<li class="schedule-item">${installmentTemplate({ installment, index, intl })}</li>`,
@@ -69,7 +63,7 @@ export const scheduleTemplate = ({ currentPlan, id, intl }: ScheduleParams): Tem
   >
     <div id="payment-schedule-title" class="sr-only" role="heading" aria-level="2">${title}</div>
     <div id="payment-schedule-description">
-      <ul class=${scheduleClasses} data-testid="modal-installments-element">
+      <ul class="schedule" data-testid="modal-installments-element">
         ${installments}
       </ul>
       ${warning} ${totalBlockTemplate({ currentPlan, intl })} ${legalMentions}

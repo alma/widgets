@@ -33,12 +33,8 @@ describe('infoTemplate', () => {
 
     const info = screen.getByRole('region', { name: 'Comment procéder au paiement' })
     const items = within(info).getAllByRole('listitem')
-    expect(
-      items.map((item) => item.querySelector('.alma-eligibility-modal-bullet')?.textContent),
-    ).toEqual(['1', '2', '3'])
-    expect(
-      items.map((item) => item.querySelector('.alma-eligibility-modal-info-message')?.textContent),
-    ).toEqual(bullets)
+    expect(items.map((item) => item.querySelector('.bullet')?.textContent)).toEqual(['1', '2', '3'])
+    expect(items.map((item) => item.querySelector('.bullet + div')?.textContent)).toEqual(bullets)
     expect([...info.querySelectorAll('strong')].map((strong) => strong.textContent)).toEqual(
       strongTexts,
     )

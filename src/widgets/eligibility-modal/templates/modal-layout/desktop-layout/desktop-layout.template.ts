@@ -1,9 +1,7 @@
 import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
 
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.template'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import {
   cardsStyles,
   cardsTemplate,
@@ -41,32 +39,19 @@ export const desktopLayoutTemplate = ({
   children,
   intl,
 }: DesktopLayoutParams): TemplateResult => {
-  const containerClasses = classMap({
-    'desktop-layout': true,
-    [STATIC_CUSTOMISATION_CLASSES.desktopModal]: true,
-  })
-  const leftClasses = classMap({
-    block: true,
-    left: true,
-    [STATIC_CUSTOMISATION_CLASSES.leftSide]: true,
-  })
-  const rightClasses = classMap({
-    block: true,
-    [STATIC_CUSTOMISATION_CLASSES.rightSide]: true,
-  })
   return html`<div
-    class=${containerClasses}
+    class="desktop-layout"
     data-testid="modal-container"
     role="dialog"
     aria-modal="true"
     aria-labelledby="modal-title"
   >
-    <div class=${leftClasses}>
+    <div class="block left">
       ${titleTemplate({ isSomePlanDeferred, isCurrentPlanP1X, intl })}
       ${infoTemplate({ id: 'payment-info', isCurrentPlanP1X, intl })}
       ${cards ? cardsTemplate({ cards, intl }) : nothing}
       ${almaLogoTemplate({ className: 'desktop-logo', width: '75' })}
     </div>
-    <div class=${rightClasses}>${children}</div>
+    <div class="block">${children}</div>
   </div>`
 }

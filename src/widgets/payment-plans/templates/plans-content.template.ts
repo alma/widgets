@@ -6,7 +6,6 @@ import { repeat } from 'lit/directives/repeat.js'
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.template'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/payment-plans/payment-plans.const'
 import {
   loaderStyles,
   loaderTemplate,
@@ -57,7 +56,6 @@ const knowMoreTemplate = (
     'know-more': true,
     clickable: true,
     monochrome: !!monochrome,
-    [STATIC_CUSTOMISATION_CLASSES.knowMoreAction]: true,
   })
   const onKeyDown = (event: KeyboardEvent) => {
     if (isEnterOrSpace(event)) {
@@ -84,13 +82,9 @@ const knowMoreTemplate = (
 const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateResult => {
   const { plans, current, monochrome, onPlanHover, onPlanLeave, onPlanKeyDown, onPlanClick } =
     params
-  const classes = classMap({
-    'payment-plans': true,
-    [STATIC_CUSTOMISATION_CLASSES.eligibilityOptions]: true,
-  })
   // Keyed, so a button follows its plan when the list changes.
   return html`<div
-    class=${classes}
+    class="payment-plans"
     role="listbox"
     aria-label=${intl.formatMessage(plansContentMessages.listboxAriaLabel)}
   >
@@ -114,16 +108,15 @@ const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateRes
   </div>`
 }
 
+type InfoTemplateParams = Pick<PlansContentParams, 'isInfoClickable' | 'info' | 'onOpenModal'>
+
 const infoTemplate = (
-  { plans, current, isInfoClickable, info, onOpenModal }: PlansContentParams,
+  { isInfoClickable, info, onOpenModal }: InfoTemplateParams,
   intl: IntlShape,
 ): TemplateResult => {
-  const notEligible = !plans[current]?.eligible
   const classes = classMap({
     info: true,
-    [STATIC_CUSTOMISATION_CLASSES.notEligibleOption]: notEligible,
     clickable: isInfoClickable,
-    [STATIC_CUSTOMISATION_CLASSES.paymentInfo]: true,
   })
   const onKeyDown = (event: KeyboardEvent) => {
     if (isEnterOrSpace(event)) {
@@ -162,19 +155,10 @@ export const plansContentTemplate = (
     'widget-container': true,
     'hide-border': !!hideBorder,
     monochrome: !!monochrome,
-    [STATIC_CUSTOMISATION_CLASSES.container]: true,
-  })
-  const lineClasses = classMap({
-    'primary-container': true,
-    [STATIC_CUSTOMISATION_CLASSES.eligibilityLine]: true,
   })
   const title = intl.formatMessage(plansContentMessages.sectionTitle)
-  const widget = html`<div
-    id="alma-widget-payment-plans-main-container"
-    class=${rootClasses}
-    data-testid="widget-container"
-  >
-    <div role="region" aria-labelledby="payment-plans-title" class=${lineClasses}>
+  const widget = html`<div class=${rootClasses} data-testid="widget-container">
+    <div role="region" aria-labelledby="payment-plans-title" class="primary-container">
       <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">${title}</div>
       ${knowMoreTemplate(params, intl)}${plansTemplate(params, intl)}
     </div>

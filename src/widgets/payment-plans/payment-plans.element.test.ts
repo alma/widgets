@@ -393,8 +393,7 @@ describe('AlmaPaymentPlans behaviour', () => {
     }
 
     const activePlan = () =>
-      shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.alma-payment-plans-active-option')
-        ?.textContent ?? null
+      shadowRootOf(PAYMENT_PLANS_TAG).querySelector('[aria-selected="true"]')?.textContent ?? null
 
     // Checks every second, since a full cycle ends on the plan it started from.
     const expectNoCycling = async (plan: string | null) => {
@@ -555,8 +554,7 @@ describe('AlmaPaymentPlans behaviour', () => {
 
   describe('modal', () => {
     const modalPlan = () =>
-      shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('.alma-eligibility-modal-active-option')
-        ?.textContent
+      shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[aria-pressed="true"]')?.textContent
     const knowMore = () =>
       widget().getByRole('button', {
         name: 'Ouvrir les options de paiement Alma pour en savoir plus',
@@ -650,11 +648,9 @@ describe('AlmaPaymentPlans behaviour', () => {
         'Escape',
         'keydown',
         () =>
-          shadowRootOf(ELIGIBILITY_MODAL_TAG)
-            .querySelector('#alma-widget-modal-main-container')
-            ?.dispatchEvent(
-              new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
-            ),
+          portals()[0].dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
+          ),
       ],
       [
         'a backdrop click',
@@ -778,7 +774,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       server.use(eligibilityPlans(mockButtonPlans))
     })
 
-    it('should render both widgets, with the same main container ID', async () => {
+    it('should render both widgets', async () => {
       await mountWidget('PaymentPlans', {
         purchaseAmount: 40000,
         container: addContainer('alma-widget-first'),
@@ -790,12 +786,6 @@ describe('AlmaPaymentPlans behaviour', () => {
 
       // findAll resolves on the first widget, before the second one's response
       await waitFor(() => expect(widgetContainers()).toHaveLength(2))
-      const containers = widgetContainers()
-
-      // Each ID sits in its own shadow root, so the two no longer clash.
-      const widgetIds = containers.map((container) => container.id)
-      expect(widgetIds[0]).toBe('alma-widget-payment-plans-main-container')
-      expect(widgetIds[1]).toBe('alma-widget-payment-plans-main-container')
     })
 
     describe('once the merchant empties one container', () => {

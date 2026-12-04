@@ -50,9 +50,6 @@ widgets.add(Alma.Widgets.PaymentPlans, {
 })
 ```
 
-The CSS import needs a CSS loader in your bundler. Without one, keep the `<link>` tag above.
-If your TypeScript config turns on `noUncheckedSideEffectImports`, add `declare module '*.css'` to a `.d.ts` file. Vite projects can reference `vite/client` instead.
-
 The package includes its TypeScript declarations. Import `@alma/widgets`, not `@alma/widgets/dist/widgets.umd.js`. The UMD file is for `<script>` tags only, and the package doesn't export it, so a bundler that imports it stops with an error.
 
 ## Browser support
