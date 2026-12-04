@@ -35,7 +35,6 @@
   /* V5, from the Figma Design System. Templates read the usage tokens, never the primitives. */
   --alma-gray-900: #130a07;
   --alma-gray-800: #6c6c6c;
-  --alma-gray-700: #cacaca;
   --alma-gray-600: #ececec;
   --alma-gray-default: #f7f7f7;
   --alma-gray-page: #fefefe;
@@ -55,8 +54,8 @@
   --alma-surface-black: var(--alma-foundation-black);
   --alma-surface-page-background: var(--alma-gray-page);
 
-  /* Hover and focus aren't in the mockups. The Design System's hover grey was too pale, so we take its next grey. */
-  --alma-surface-hover: var(--alma-gray-700);
+  /* Hover and focus aren't in the mockups, so they come from the Design System. */
+  --alma-surface-strong: var(--alma-gray-600);
   --alma-border-focus: var(--alma-blue-600);
   --alma-border-radius-xl: 100px;
   --alma-border-radius-md: 20px;
