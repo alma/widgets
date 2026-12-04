@@ -18,6 +18,20 @@ const USAGE_COLORS = [
   { token: 'surface-page-background', primitive: 'gray-page' },
 ]
 
+// Figma names each token differently, so the story shows the mapping.
+const SPACINGS = [
+  { token: 'spacing-2xs', figma: 'spacing/4' },
+  { token: 'spacing-xs', figma: 'spacing/8' },
+  { token: 'spacing-sm', figma: 'spacing/12' },
+  { token: 'spacing-md', figma: 'spacing/16' },
+  { token: 'spacing-lg', figma: 'spacing/20' },
+]
+
+const SHADOWS = [
+  { token: 'shadow-sm', figma: 'Small shadow' },
+  { token: 'shadow-md', figma: 'Regular shadow' },
+]
+
 const meta: Meta = {
   parameters: { shadowStyles: unsafeCSS(tokensStoryCss) },
   // The widget's elements load the fonts when they connect, and this story renders none of them.
@@ -51,3 +65,33 @@ export default meta
 type Story = StoryObj
 
 export const ColorsAndFonts: Story = {}
+
+export const SpacingAndShadows: Story = {
+  render: () => html`
+    <div class="root tokens">
+      <ul class="spacings">
+        ${SPACINGS.map(
+          ({ token, figma }) => html`
+            <li class="spacing">
+              <span class="spacing-bar ${token}"></span>
+              <span>
+                --alma-${token}
+                <span class="primitive">${figma}</span>
+              </span>
+            </li>
+          `,
+        )}
+      </ul>
+      <ul class="shadows">
+        ${SHADOWS.map(
+          ({ token, figma }) => html`
+            <li class="shadow ${token}">
+              --alma-${token}
+              <span class="primitive">${figma}</span>
+            </li>
+          `,
+        )}
+      </ul>
+    </div>
+  `,
+}

@@ -57,6 +57,13 @@
   --alma-border-radius-sm: 16px;
   --alma-border-radius-xs: 12px;
   --alma-border-radius-2xs: 8px;
+  --alma-spacing-2xs: 4px;
+  --alma-spacing-xs: 8px;
+  --alma-spacing-sm: 12px;
+  --alma-spacing-md: 16px;
+  --alma-spacing-lg: 20px;
+  --alma-shadow-sm: 0 2px 3px #00000014;
+  --alma-shadow-md: 0 5px 16px #00000014, 0 0 4px #00000014;
   --alma-font-family-argent: 'Alma Argent', serif;
   --alma-font-family-inter: 'Alma Inter', sans-serif;
   --alma-font-weight-regular: 400;
