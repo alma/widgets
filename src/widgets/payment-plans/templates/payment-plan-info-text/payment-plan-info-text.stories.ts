@@ -12,13 +12,15 @@ import {
   mockPayLater30DaysEligiblePlan,
   mockPayLater30DaysEligiblePlanWithFees,
 } from '@/test/fixtures/plans'
-import { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
-import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
+import {
+  paymentPlanInfoTextStyles,
+  paymentPlanInfoTextTemplate,
+} from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
 
 type InfoTextArgs = { plan: EligibilityPlanToDisplay }
 
 const meta: Meta<InfoTextArgs> = {
-  parameters: { shadowStyles: AlmaPaymentPlans.styles },
+  parameters: { shadowStyles: paymentPlanInfoTextStyles },
   render: ({ plan }, { globals }) =>
     paymentPlanInfoTextTemplate({ plan, intl: createIntl(globals.locale) }),
 }

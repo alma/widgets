@@ -1,9 +1,17 @@
-import type { ReactiveController, ReactiveControllerHost } from 'lit'
+import {
+  type CSSResult,
+  type ReactiveController,
+  type ReactiveControllerHost,
+  unsafeCSS,
+} from 'lit'
 import noScroll from 'no-scroll'
 
 import { warnOnce } from '@/lib/errors'
+import modalPortalCss from '@/widgets/eligibility-modal/controllers/modal-portal.css?inline'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
+
+export const modalPortalStyles: CSSResult = unsafeCSS(modalPortalCss)
 
 export type ModalPortalHost = ReactiveControllerHost &
   HTMLElement & { readonly renderRoot: HTMLElement | DocumentFragment }

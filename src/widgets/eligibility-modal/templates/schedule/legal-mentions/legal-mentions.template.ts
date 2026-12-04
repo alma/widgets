@@ -1,4 +1,4 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isCredit, isPayLater } from '@/domain/utils/plan-kind'
@@ -15,7 +15,10 @@ import { secondsToMilliseconds } from '@/lib/date'
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
+import legalMentionsCss from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.css?inline'
 import { legalMentionsMessages } from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.messages'
+
+export const legalMentionsStyles: CSSResult = unsafeCSS(legalMentionsCss)
 
 export interface LegalMentionsParams {
   currentPlan: EligibilityPlanToDisplay

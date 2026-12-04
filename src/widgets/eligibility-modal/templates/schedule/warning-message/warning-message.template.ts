@@ -1,8 +1,11 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResult, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
+import warningMessageCss from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.css?inline'
 import { warningMessages } from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.messages'
+
+export const warningMessageStyles: CSSResult = unsafeCSS(warningMessageCss)
 
 export interface WarningMessageParams {
   currentPlan: EligibilityPlanToDisplay

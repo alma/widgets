@@ -1,23 +1,48 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isP1X } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
-import { loadingIndicatorTemplate } from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
+import {
+  loadingIndicatorStyles,
+  loadingIndicatorTemplate,
+} from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
+import modalContentCss from '@/widgets/eligibility-modal/templates/modal-content.css?inline'
 import { modalContentMessages } from '@/widgets/eligibility-modal/templates/modal-content.messages'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
-import { modalLayoutTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/modal-layout.template'
-import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
+import {
+  modalLayoutStyles,
+  modalLayoutTemplate,
+} from '@/widgets/eligibility-modal/templates/modal-layout/modal-layout.template'
+import {
+  modalShellStyles,
+  modalShellTemplate,
+} from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 import {
   type PlanTabsParams,
+  planTabsStyles,
   planTabsTemplate,
 } from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.template'
-import { scheduleTemplate } from '@/widgets/eligibility-modal/templates/schedule/schedule.template'
+import {
+  scheduleStyles,
+  scheduleTemplate,
+} from '@/widgets/eligibility-modal/templates/schedule/schedule.template'
 import {
   type SkipLink,
+  skipLinksStyles,
   skipLinksTemplate,
 } from '@/widgets/eligibility-modal/templates/skip-links/skip-links.template'
+
+export const modalContentStyles: CSSResultGroup = [
+  modalShellStyles,
+  skipLinksStyles,
+  planTabsStyles,
+  loadingIndicatorStyles,
+  modalLayoutStyles,
+  scheduleStyles,
+  unsafeCSS(modalContentCss),
+]
 
 export interface ModalContentParams {
   eligiblePlans: EligibilityPlanToDisplay[]
