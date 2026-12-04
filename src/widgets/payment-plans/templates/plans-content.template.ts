@@ -1,4 +1,4 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 import { repeat } from 'lit/directives/repeat.js'
@@ -7,9 +7,22 @@ import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.template'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/payment-plans/payment-plans.const'
-import { loaderTemplate } from '@/widgets/payment-plans/templates/loader/loader.template'
-import { planButtonTemplate } from '@/widgets/payment-plans/templates/plan-button/plan-button.template'
+import {
+  loaderStyles,
+  loaderTemplate,
+} from '@/widgets/payment-plans/templates/loader/loader.template'
+import paymentPlansCss from '@/widgets/payment-plans/templates/payment-plans.css?inline'
+import {
+  planButtonStyles,
+  planButtonTemplate,
+} from '@/widgets/payment-plans/templates/plan-button/plan-button.template'
 import { plansContentMessages } from '@/widgets/payment-plans/templates/plans-content.messages'
+
+export const plansContentStyles: CSSResultGroup = [
+  planButtonStyles,
+  loaderStyles,
+  unsafeCSS(paymentPlansCss),
+]
 
 type OpenEvent = MouseEvent | KeyboardEvent
 

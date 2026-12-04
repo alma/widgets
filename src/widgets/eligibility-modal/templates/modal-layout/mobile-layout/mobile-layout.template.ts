@@ -1,13 +1,30 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.template'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
-import { cardsTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.template'
+import {
+  cardsStyles,
+  cardsTemplate,
+} from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.template'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
-import { infoTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/info/info.template'
-import { titleTemplate } from '@/widgets/eligibility-modal/templates/modal-layout/title/title.template'
+import {
+  infoStyles,
+  infoTemplate,
+} from '@/widgets/eligibility-modal/templates/modal-layout/info/info.template'
+import mobileLayoutCss from '@/widgets/eligibility-modal/templates/modal-layout/mobile-layout/mobile-layout.css?inline'
+import {
+  titleStyles,
+  titleTemplate,
+} from '@/widgets/eligibility-modal/templates/modal-layout/title/title.template'
+
+export const mobileLayoutStyles: CSSResultGroup = [
+  titleStyles,
+  infoStyles,
+  cardsStyles,
+  unsafeCSS(mobileLayoutCss),
+]
 
 export interface MobileLayoutParams {
   isCurrentPlanP1X: boolean

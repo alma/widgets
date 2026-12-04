@@ -1,4 +1,3 @@
-import { unsafeCSS } from 'lit'
 import type { MockInstance } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
@@ -9,9 +8,9 @@ import { mountWidget } from '@/test/utils/mount-widget'
 import { shadowRootOf } from '@/test/utils/shadow-screen'
 import {
   ModalPortalController,
+  modalPortalStyles,
   type RequestClose,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
-import modalPortalCss from '@/widgets/eligibility-modal/controllers/modal-portal.css?inline'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
@@ -20,7 +19,7 @@ import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 vi.mock('@/shared/fonts/load-fonts', () => ({ loadFonts: vi.fn() }))
 
 // The styles of the modal element that the portal's dialog relies on.
-const portalStyles = [...sharedStyles, unsafeCSS(modalPortalCss)]
+const portalStyles = [sharedStyles, modalPortalStyles]
 
 class ModalPortalHost extends ShadowDomElement {
   static override styles = portalStyles

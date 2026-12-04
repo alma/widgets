@@ -1,4 +1,4 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 
@@ -6,7 +6,10 @@ import type { PaymentPlan } from '@/domain/plans.types'
 import { isToday, secondsToMilliseconds } from '@/lib/date'
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
+import installmentCss from '@/widgets/eligibility-modal/templates/schedule/installment/installment.css?inline'
 import { installmentMessages } from '@/widgets/eligibility-modal/templates/schedule/installment/installment.messages'
+
+export const installmentStyles: CSSResult = unsafeCSS(installmentCss)
 
 export interface InstallmentParams {
   installment: PaymentPlan

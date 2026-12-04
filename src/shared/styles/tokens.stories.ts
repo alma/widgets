@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 import { html, unsafeCSS } from 'lit'
 
 import { loadFonts } from '@/shared/fonts/load-fonts'
-import { sharedStyles } from '@/shared/styles/shared-styles.const'
 import tokensStoryCss from '@/shared/styles/tokens.stories.css?inline'
 
 const USAGE_COLORS = [
@@ -18,7 +17,7 @@ const USAGE_COLORS = [
 ]
 
 const meta: Meta = {
-  parameters: { shadowStyles: [sharedStyles, unsafeCSS(tokensStoryCss)] },
+  parameters: { shadowStyles: unsafeCSS(tokensStoryCss) },
   // The widget's elements load the fonts when they connect, and this story renders none of them.
   beforeEach: () => {
     loadFonts()

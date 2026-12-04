@@ -1,7 +1,10 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import { withClassName } from '@/shared/utils/class-name'
+import loaderCss from '@/widgets/payment-plans/templates/loader/loader.css?inline'
+
+export const loaderStyles: CSSResult = unsafeCSS(loaderCss)
 
 export interface LoaderParams {
   className?: string

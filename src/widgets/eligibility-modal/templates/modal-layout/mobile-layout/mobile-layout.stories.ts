@@ -2,12 +2,17 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import { mockCards } from '@/test/fixtures/plans'
-import { AlmaEligibilityModal } from '@/widgets/eligibility-modal/eligibility-modal.element'
-import { loadingIndicatorTemplate } from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
+import { modalPortalStyles } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
+import {
+  loadingIndicatorStyles,
+  loadingIndicatorTemplate,
+} from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
 import {
   type MobileLayoutParams,
+  mobileLayoutStyles,
   mobileLayoutTemplate,
 } from '@/widgets/eligibility-modal/templates/modal-layout/mobile-layout/mobile-layout.template'
+import { modalShellStyles } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
 type MobileLayoutArgs = Omit<MobileLayoutParams, 'intl' | 'children'>
 
@@ -20,7 +25,7 @@ const meta: Meta<MobileLayoutArgs> = {
     }),
   parameters: {
     modalContainer: 'shell',
-    shadowStyles: AlmaEligibilityModal.styles,
+    shadowStyles: [modalPortalStyles, modalShellStyles, mobileLayoutStyles, loadingIndicatorStyles],
     chromatic: {
       modes: {
         desktop: { disable: true },
