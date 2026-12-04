@@ -26,7 +26,7 @@ describe('loadFonts', () => {
     Reflect.deleteProperty(document, 'fonts')
   })
 
-  it('should add Venn regular and bold, Argent demibold and Alma Inter as woff2 from the Alma CDN', () => {
+  it('should add Venn regular and bold, Alma Argent demibold and Alma Inter as woff2 from the Alma CDN', () => {
     const fonts = stubFontSet()
 
     loadFonts()
@@ -43,7 +43,7 @@ describe('loadFonts', () => {
         descriptors: { weight: '700', style: 'normal', display: 'swap' },
       },
       {
-        family: 'Argent',
+        family: 'Alma Argent',
         source:
           "url('https://cdn.almapay.com/fonts/Argent/ArgentCF-DemiBold.woff2') format('woff2')",
         descriptors: { weight: '600', style: 'normal', display: 'swap' },
@@ -67,10 +67,10 @@ describe('loadFonts', () => {
   })
 
   it.each([
-    ['Venn', ['Venn', 'Argent', 'Alma Inter']],
-    ['"Venn"', ['"Venn"', 'Argent', 'Alma Inter']],
-    ['Argent', ['Argent', 'Venn', 'Venn', 'Alma Inter']],
-    ['"Alma Inter"', ['"Alma Inter"', 'Venn', 'Venn', 'Argent']],
+    ['Venn', ['Venn', 'Alma Argent', 'Alma Inter']],
+    ['"Venn"', ['"Venn"', 'Alma Argent', 'Alma Inter']],
+    ['Alma Argent', ['Alma Argent', 'Venn', 'Venn', 'Alma Inter']],
+    ['"Alma Inter"', ['"Alma Inter"', 'Venn', 'Venn', 'Alma Argent']],
   ])('should skip only the family that the page already has as %s', (family, expected) => {
     const fonts = stubFontSet([{ family }])
 
@@ -79,12 +79,20 @@ describe('loadFonts', () => {
     expect(families(fonts)).toEqual(expected)
   })
 
+  it('should still add Alma Argent when the page has its own Argent', () => {
+    const fonts = stubFontSet([{ family: 'Argent' }])
+
+    loadFonts()
+
+    expect(families(fonts)).toEqual(['Argent', 'Venn', 'Venn', 'Alma Argent', 'Alma Inter'])
+  })
+
   it('should still add Alma Inter when the page has its own Inter', () => {
     const fonts = stubFontSet([{ family: 'Inter' }])
 
     loadFonts()
 
-    expect(families(fonts)).toEqual(['Inter', 'Venn', 'Venn', 'Argent', 'Alma Inter'])
+    expect(families(fonts)).toEqual(['Inter', 'Venn', 'Venn', 'Alma Argent', 'Alma Inter'])
   })
 
   it('should do nothing where FontFace does not exist', () => {
