@@ -13,7 +13,8 @@ const FONT_FAMILIES = [
     ],
   },
   {
-    family: 'Argent',
+    // Our own name, so a merchant's Argent never mixes with ours.
+    family: 'Alma Argent',
     faces: [{ weight: '600', source: getWoff2FontSource('Argent/ArgentCF-DemiBold') }],
   },
   {
