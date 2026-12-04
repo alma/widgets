@@ -15,13 +15,8 @@ module.exports = {
     'selector-class-pattern': null,
     // An !important rule wins over every later rule of ours, so no state or variant can change it.
     'declaration-no-important': true,
-    // Keeps the widget easy to override. master's ID-scoped .sr-only rules are exempt.
-    'selector-max-specificity': [
-      '0,3,0',
-      {
-        ignoreSelectors: ['#alma-widget-modal-main-container'],
-      },
-    ],
+    // Low, even weights let a state or a variant override a rule of ours.
+    'selector-max-specificity': '0,3,0',
     // Bans bare type selectors such as `p`.
     'selector-max-type': [0, { ignore: ['descendant', 'child', 'compounded', 'next-sibling'] }],
     // Cascade layers and :where() change override order. A page rule on the host wins over :host.

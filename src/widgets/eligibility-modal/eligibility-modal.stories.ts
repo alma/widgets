@@ -81,7 +81,7 @@ const waitForModal = () =>
 
 const selectPlan = (label: string) => async () => {
   await waitForModal()
-  const planButtons = queryModal<HTMLElement>('.alma-eligibility-modal-eligibility-options')
+  const planButtons = queryModal<HTMLElement>('[role="group"]')
   if (!planButtons) throw new Error('No plan buttons in the modal')
   await userEvent.click(within(planButtons).getByText(label))
 }

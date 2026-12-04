@@ -4,7 +4,6 @@ import { classMap } from 'lit/directives/class-map.js'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { crossTemplate } from '@/shared/templates/icons/cross.template'
 import { withClassName } from '@/shared/utils/class-name'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import modalShellCss from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.css?inline'
 import { modalShellMessages } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.messages'
 
@@ -25,10 +24,6 @@ export const modalShellTemplate = ({
   scrollable = false,
   intl,
 }: ModalShellParams): TemplateResult => {
-  const closeButtonClasses = classMap({
-    'close-button': true,
-    [STATIC_CUSTOMISATION_CLASSES.closeButton]: true,
-  })
   const contentClasses = classMap({
     ...withClassName('content', contentClassName),
     'content-scrollable': scrollable,
@@ -38,7 +33,7 @@ export const modalShellTemplate = ({
       <button
         type="button"
         @click=${onClose}
-        class=${closeButtonClasses}
+        class="close-button"
         data-testid="modal-close-button"
         aria-label=${closeLabel}
       >
