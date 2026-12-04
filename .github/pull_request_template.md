@@ -26,7 +26,7 @@ Fixes <!-- the issue link, when there is one -->
 npm run test:no-coverage -- <test files>
 ```
 
-<!-- The Storybook stories to open, with Merchant CSS off and on, and what you should see. -->
+<!-- The Storybook stories to open, with Merchant CSS off and hostile, and what you should see. -->
 
 ## Merchant contract
 
@@ -49,7 +49,7 @@ removed or changed. A change to the DOM, a class or an ID doesn't go here. -->
 - [ ] No change to the smoke tests under `tests/integration/contract/`. (CONTRACT)
 - [ ] Roles, names, ARIA states, keyboard handling and focus are at least as good as at the merge base. (A11Y-01, A11Y-06)
 - [ ] Axe violations are fixed in the markup, and an axe rule is turned off only for a wrong report, with a comment that says why. (A11Y-02)
-- [ ] Each story was checked in Storybook with Merchant CSS off and on, and with the Accessibility panel.
+- [ ] Each story was checked in Storybook with Merchant CSS off and hostile, and with the Accessibility panel.
 - [ ] `/lit-review` ran, and each finding is fixed or rejected with a reason.
 
 </details>
