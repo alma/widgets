@@ -82,6 +82,49 @@
   background: var(--alma-surface-page-background);
 }
 
+.surface-hover {
+  background: var(--alma-surface-hover);
+}
+
+.border-focus {
+  background: var(--alma-border-focus);
+}
+
+.sizes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.size {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.sample-box {
+  flex: none;
+  height: 40px;
+  background: var(--alma-surface-default);
+}
+
+.spacing-2xs {
+  width: var(--alma-spacing-2xs);
+}
+
+.spacing-xs {
+  width: var(--alma-spacing-xs);
+}
+
+.shadow-sm {
+  width: 40px;
+  border-radius: var(--alma-border-radius-2xs);
+  background: var(--alma-surface-white);
+  box-shadow: var(--alma-shadow-sm);
+}
+
 .sample {
   margin: 0;
 }
