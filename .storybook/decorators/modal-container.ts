@@ -41,7 +41,7 @@ export const withModalContainer: Decorator = (story, { parameters, globals }) =>
         })
       : story()
   return fullViewportTemplate(
-    html`<dialog id="alma-widget-modal-main-container" class="root modal" ${ref(openAsModal)}>
+    html`<dialog class="root modal" ${ref(openAsModal)}>
       <div class="frame">${content}</div>
     </dialog>`,
   )

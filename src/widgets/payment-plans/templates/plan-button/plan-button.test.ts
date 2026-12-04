@@ -103,9 +103,7 @@ describe('planButtonTemplate', () => {
   ])('should set the not-eligible class for %s plan', (_kind, plan, hasClass) => {
     renderPlan(plan, 'fr')
 
-    expect(
-      screen.getByRole('option').classList.contains('alma-payment-plans-not-eligible-option'),
-    ).toBe(hasClass)
+    expect(screen.getByRole('option').classList.contains('not-eligible')).toBe(hasClass)
   })
 
   it.each([

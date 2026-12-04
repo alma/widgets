@@ -1,5 +1,4 @@
 import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isP1X } from '@/domain/utils/plan-kind'
@@ -10,7 +9,6 @@ import {
 } from '@/domain/utils/regulatory-figures'
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import totalBlockCss from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.css?inline'
 import { totalBlockMessages } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.messages'
 
@@ -48,23 +46,11 @@ export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): Tem
         }),
       )
 
-  const containerClasses = classMap({
-    'total-block': true,
-    [STATIC_CUSTOMISATION_CLASSES.summary]: true,
-  })
-  const totalClasses = classMap({
-    total: true,
-    [STATIC_CUSTOMISATION_CLASSES.scheduleTotal]: true,
-  })
-  const feesClasses = classMap({
-    fees: true,
-    [STATIC_CUSTOMISATION_CLASSES.scheduleCredit]: true,
-  })
   const totalLabel = intl.formatMessage(totalBlockMessages.totalAmount)
   const totalAmount = intl.formatNumber(total || 0, EUR)
-  const totalLine = html`<p class=${totalClasses}><span>${totalLabel}</span>${totalAmount}</p>`
-  const feesLine = html`<p class=${feesClasses}>${fees}</p>`
+  const totalLine = html`<p class="total"><span>${totalLabel}</span>${totalAmount}</p>`
+  const feesLine = html`<p class="fees">${fees}</p>`
   // No whitespace between the lines, which Prettier would add: the textContent has none.
   // prettier-ignore
-  return html`<div class=${containerClasses} data-testid="modal-summary">${totalLine}${feesLine}</div>`
+  return html`<div class="total-block" data-testid="modal-summary">${totalLine}${feesLine}</div>`
 }

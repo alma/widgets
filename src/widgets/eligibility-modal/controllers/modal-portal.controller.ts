@@ -55,7 +55,6 @@ export class ModalPortalController implements ReactiveController {
     this.onClose = onClose
     this.dialog = document.createElement('dialog')
     this.content = document.createElement('div')
-    this.dialog.id = 'alma-widget-modal-main-container'
     // The top of the host's shadow root, so it takes the reset and the custom properties.
     this.dialog.className = 'root modal'
     this.content.className = 'frame'
