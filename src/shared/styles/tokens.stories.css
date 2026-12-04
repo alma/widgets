@@ -54,6 +54,14 @@
   background: var(--alma-icon-default);
 }
 
+.icon-alma {
+  background: var(--alma-icon-alma);
+}
+
+.icon-inverted {
+  background: var(--alma-icon-inverted);
+}
+
 .border-default {
   background: var(--alma-border-default);
 }
