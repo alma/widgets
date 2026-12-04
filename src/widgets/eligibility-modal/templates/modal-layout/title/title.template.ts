@@ -1,9 +1,12 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
+import titleCss from '@/widgets/eligibility-modal/templates/modal-layout/title/title.css?inline'
 import { titleMessages } from '@/widgets/eligibility-modal/templates/modal-layout/title/title.messages'
+
+export const titleStyles: CSSResult = unsafeCSS(titleCss)
 
 export interface TitleParams {
   isSomePlanDeferred: boolean

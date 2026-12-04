@@ -10,9 +10,9 @@ import {
   mockPayLater30DaysEligiblePlanWithFees,
   mockPayLaterOneMonthEligiblePlan,
 } from '@/test/fixtures/plans'
-import { AlmaEligibilityModal } from '@/widgets/eligibility-modal/eligibility-modal.element'
 import {
   type LegalMentionsParams,
+  legalMentionsStyles,
   legalMentionsTemplate,
 } from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.template'
 
@@ -21,7 +21,7 @@ type LegalMentionsArgs = Omit<LegalMentionsParams, 'intl'>
 const meta: Meta<LegalMentionsArgs> = {
   render: (args, { globals }) =>
     legalMentionsTemplate({ ...args, intl: createIntl(globals.locale) }),
-  parameters: { modalContainer: true, shadowStyles: AlmaEligibilityModal.styles },
+  parameters: { modalContainer: true, shadowStyles: legalMentionsStyles },
 }
 
 export default meta

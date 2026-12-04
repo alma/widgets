@@ -1,4 +1,4 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResult, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import type { IntlShape } from '@/shared/i18n/i18n.types'
@@ -7,7 +7,10 @@ import { cbTemplate } from '@/shared/templates/card-logos/cb.template'
 import { mastercardTemplate } from '@/shared/templates/card-logos/mastercard.template'
 import { visaTemplate } from '@/shared/templates/card-logos/visa.template'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
+import cardsCss from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.css?inline'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
+
+export const cardsStyles: CSSResult = unsafeCSS(cardsCss)
 
 export interface CardsParams {
   cards: Card[]

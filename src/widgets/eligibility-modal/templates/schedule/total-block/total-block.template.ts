@@ -1,4 +1,4 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
@@ -11,7 +11,10 @@ import {
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
+import totalBlockCss from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.css?inline'
 import { totalBlockMessages } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.messages'
+
+export const totalBlockStyles: CSSResult = unsafeCSS(totalBlockCss)
 
 export interface TotalBlockParams {
   currentPlan: EligibilityPlanToDisplay
