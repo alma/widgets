@@ -1,14 +1,9 @@
 import type { Decorator } from '@storybook/web-components-vite'
 
-import examplesCss from '../../examples/style.css?inline'
-import merchantCustomizationCss from '../merchant-customization.css?inline'
-import merchantPageRulesCss from '../merchant-page-rules.css?inline'
+import hostilePageCss from '@/test/fixtures/hostile-page.css?raw'
 
-// on, customized and off match master's Storybook, so Chromatic can compare the two builds.
 const MERCHANT_CSS: Record<string, string> = {
-  on: examplesCss,
-  customized: `${examplesCss}\n${merchantCustomizationCss}`,
-  'page-rules': merchantPageRulesCss,
+  hostile: hostilePageCss,
 }
 const STYLE_ID = 'merchant-css'
 

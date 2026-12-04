@@ -26,11 +26,7 @@ import {
   eligibilityPending,
   eligibilityPlans,
 } from '@/test/msw/eligibility-handlers'
-import {
-  MERCHANT_CSS_MODES,
-  MOBILE_MERCHANT_CSS_MODES,
-  MOBILE_MODES,
-} from '@/test/storybook/storybook-modes.const'
+import { MOBILE_MODES } from '@/test/storybook/storybook-modes.const'
 
 // Only the public API, as merchants use it.
 
@@ -145,7 +141,6 @@ export const PayNow: Story = {
 }
 
 export const ThreeTimesWithFees: Story = {
-  parameters: { chromatic: { modes: { ...MERCHANT_CSS_MODES, ...MOBILE_MERCHANT_CSS_MODES } } },
   play: selectPlan('3x'),
 }
 
