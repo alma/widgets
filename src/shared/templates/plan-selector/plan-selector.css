@@ -77,7 +77,9 @@
   border-radius: var(--alma-border-radius-xl);
   background: var(--alma-surface-white);
   box-shadow: var(--alma-shadow-sm);
-  transition: transform 0.3s ease-in-out;
+
+  /* The speed of the Design System's Tab. */
+  transition: transform 0.2s ease-in;
 }
 
 .badge > .indicator {
@@ -141,8 +143,8 @@
 
 /* Fades out where it is, moves once hidden, then fades in. */
 .fade > .indicator {
-  animation: alma-plan-selector-fade 0.6s ease-in-out;
-  transition: transform 0.3s step-end;
+  animation: alma-plan-selector-fade 0.4s ease-in-out;
+  transition: transform 0.2s step-end;
 }
 
 @keyframes alma-plan-selector-fade {
@@ -195,12 +197,12 @@
 @media (hover: hover) {
   .selectable:hover,
   .selectable:focus {
-    background: var(--alma-surface-hover);
+    background: var(--alma-surface-strong);
   }
 }
 
 .selectable:active {
-  background: var(--alma-surface-hover);
+  background: var(--alma-surface-strong);
 }
 
 .plan:focus {

@@ -16,7 +16,7 @@ const USAGE_COLORS = [
   { token: 'surface-white', primitive: 'foundation-white' },
   { token: 'surface-black', primitive: 'foundation-black' },
   { token: 'surface-page-background', primitive: 'gray-page' },
-  { token: 'surface-hover', primitive: 'gray-700' },
+  { token: 'surface-strong', primitive: 'gray-600' },
   { token: 'border-focus', primitive: 'blue-600' },
 ]
 

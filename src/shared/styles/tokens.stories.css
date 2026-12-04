@@ -82,8 +82,8 @@
   background: var(--alma-surface-page-background);
 }
 
-.surface-hover {
-  background: var(--alma-surface-hover);
+.surface-strong {
+  background: var(--alma-surface-strong);
 }
 
 .border-focus {
