@@ -59,7 +59,7 @@ const renderModal = (params: Partial<ModalLayoutParams> = {}) =>
     }),
   )
 
-const leftSide = (root: ParentNode) => root.querySelector('.alma-eligibility-modal-left-side')
+const leftSide = (root: ParentNode) => root.querySelector('.left')
 
 describe('modal layout switch', () => {
   const matchMedia = useFakeMatchMedia()
@@ -68,20 +68,18 @@ describe('modal layout switch', () => {
     matchMedia.setMatches(desktopMediaQuery, true)
     const host = await appendHost()
 
-    expect(shadowScreen(host).getByTestId('modal-container')).toHaveClass(
-      'desktop-layout alma-eligibility-modal-desktop-modal',
-      { exact: true },
-    )
+    expect(shadowScreen(host).getByTestId('modal-container')).toHaveClass('desktop-layout', {
+      exact: true,
+    })
     expect(leftSide(host.shadowRoot!)).toBeInTheDocument()
   })
 
   it('should render the mobile layout when the desktop query does not match', async () => {
     const host = await appendHost()
 
-    expect(shadowScreen(host).getByTestId('modal-container')).toHaveClass(
-      'mobile-layout alma-eligibility-modal-mobile-modal',
-      { exact: true },
-    )
+    expect(shadowScreen(host).getByTestId('modal-container')).toHaveClass('mobile-layout', {
+      exact: true,
+    })
     expect(leftSide(host.shadowRoot!)).not.toBeInTheDocument()
   })
 })

@@ -1,12 +1,10 @@
 import { type CSSResult, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 import { repeat } from 'lit/directives/repeat.js'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isP1X } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
 import planTabsCss from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.css?inline'
 import { planTabsMessages } from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.messages'
 
@@ -82,9 +80,7 @@ export const planTabsTemplate = ({
     const name = getPlanShorthand(plan, intl)
     const ariaLabel = intl.formatMessage(planTabsMessages.planButtonAriaLabel, { planName: name })
     // No class attribute on an inactive button.
-    const classes = isActive
-      ? classMap({ active: true, [STATIC_CUSTOMISATION_CLASSES.activeOption]: true })
-      : nothing
+    const classes = isActive ? 'active' : nothing
     const label = html`<span class="text-button">${name}</span>`
     // No whitespace around the label, which Prettier would add: the textContent is the name.
     // prettier-ignore
@@ -100,19 +96,10 @@ export const planTabsTemplate = ({
     >${label}</button>`
   }
 
-  const groupClasses = classMap({
-    buttons: true,
-    [STATIC_CUSTOMISATION_CLASSES.eligibilityOptions]: true,
-  })
   const title = intl.formatMessage(planTabsMessages.sectionTitle)
   return html`<div>
     <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">${title}</div>
-    <div
-      id=${ifDefined(id)}
-      class=${groupClasses}
-      role="group"
-      aria-labelledby="payment-plans-title"
-    >
+    <div id=${ifDefined(id)} class="buttons" role="group" aria-labelledby="payment-plans-title">
       ${repeat(
         eligibilityPlans,
         (plan) => `p${plan.installments_count}x-d+${plan.deferred_days}-m+${plan.deferred_months}`,

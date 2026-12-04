@@ -157,7 +157,7 @@ describe('AlmaEligibilityModal', () => {
     const PLANS = [mockP2XEligiblePlan, mockP3XEligiblePlanWithFees] as EligibilityPlanToDisplay[]
 
     const activePlan = () =>
-      shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('.alma-eligibility-modal-active-option')
+      shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[aria-pressed="true"]')
 
     it('should show the given plans at once, with no request', async () => {
       const request = vi.fn(() => HttpResponse.json(mockButtonPlans))
@@ -252,16 +252,12 @@ describe('AlmaEligibilityModal', () => {
     it('should follow the 800 px query', async () => {
       appendModal()
       await screen().findByText('M+1')
-      expect(screen().getByTestId('modal-container')).toHaveClass(
-        'alma-eligibility-modal-desktop-modal',
-      )
+      expect(screen().getByTestId('modal-container')).toHaveClass('desktop-layout')
 
       media.setMatches(desktopMediaQuery, false)
 
       await vi.waitFor(() =>
-        expect(screen().getByTestId('modal-container')).toHaveClass(
-          'alma-eligibility-modal-mobile-modal',
-        ),
+        expect(screen().getByTestId('modal-container')).toHaveClass('mobile-layout'),
       )
     })
   })
@@ -284,10 +280,8 @@ describe('AlmaEligibilityModal', () => {
       appendModal({ onClose })
       await screen().findByText('M+1')
 
-      const content = shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector(
-        '#alma-widget-modal-main-container',
-      ) as HTMLElement
-      content.dispatchEvent(
+      const dialog = shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog') as HTMLElement
+      dialog.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }),
       )
 
