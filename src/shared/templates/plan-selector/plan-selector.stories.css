@@ -1,0 +1,12 @@
+/* The widths of the Figma frames. */
+.badge-frame {
+  display: block;
+  width: 272px;
+  padding: 16px;
+}
+
+.modal-frame {
+  display: block;
+  width: 596px;
+  padding: 16px;
+}
