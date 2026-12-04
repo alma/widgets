@@ -1,0 +1,80 @@
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  justify-content: center;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  gap: 8px;
+  border-bottom: 1px solid var(--alma-light-gray);
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .buttons > button {
+    display: initial;
+    height: 50px;
+    min-width: 50px;
+    border: 1px solid var(--alma-dark-gray);
+    border-radius: 16px;
+    font-family: 'Alma Argent', sans-serif;
+    font-size: var(--alma-font-medium);
+    line-height: 120%;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: var(--alma-white);
+    transition: none;
+    color: var(--alma-off-black);
+    padding: initial; /* To avoid CSS surcharge on this. */
+    margin: 0;
+  }
+}
+
+.buttons > button {
+  display: initial;
+  height: 50px;
+  min-width: 50px;
+  border: 1px solid var(--alma-dark-gray);
+  border-radius: 16px;
+  font-family: 'Alma Argent', sans-serif;
+  font-size: var(--alma-font-medium);
+  line-height: 120%;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: var(--alma-white);
+  transition: all 0.1s ease;
+  color: var(--alma-off-black);
+  padding: initial; /* To avoid CSS surcharge on this. */
+  margin: 0;
+}
+
+.buttons > button:hover,
+.buttons > button:focus,
+.buttons > button:focus-visible {
+  outline: 1px solid var(--alma-orange);
+  outline-offset: 2px;
+}
+
+.buttons > button.active {
+  background-color: var(--alma-orange);
+  color: var(--alma-white);
+  border: 0;
+}
+
+/* Limit impact on span custom css from external css file */
+.buttons > button span,
+.text-button {
+  display: inline;
+  border: none;
+  text-decoration: none;
+  margin: 32px;
+  color: var(--alma-off-black);
+}
+
+.buttons > button.active span,
+.text-button {
+  display: inline;
+  border: none;
+  text-decoration: none;
+  margin: 32px;
+  color: var(--alma-white);
+}

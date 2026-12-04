@@ -1,21 +1,36 @@
-import { html, render } from 'lit'
-import { userEvent } from 'vitest/browser'
+import type { MockInstance } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
+import { sharedStyles } from '@/shared/styles/shared-styles.const'
 import { mockButtonPlans } from '@/test/fixtures/plans'
 import { mountWidget } from '@/test/utils/mount-widget'
+import { shadowRootOf } from '@/test/utils/shadow-screen'
 import {
   ModalPortalController,
+  modalPortalStyles,
   type RequestClose,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
-import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
+import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 
-class ModalPortalHost extends LightDomElement {
+// Else Chromium downloads the fonts from the CDN.
+vi.mock('@/shared/fonts/load-fonts', () => ({ loadFonts: vi.fn() }))
+
+// The styles of the modal element that the portal's dialog relies on.
+const portalStyles = [sharedStyles, modalPortalStyles]
+
+class ModalPortalHost extends ShadowDomElement {
+  static override styles = portalStyles
+
   readonly modal = new ModalPortalController(this)
 }
 customElements.define('test-modal-portal-host', ModalPortalHost)
 
-class ModalCloseHost extends LightDomElement {
+class ModalCloseHost extends ShadowDomElement {
+  static override styles = portalStyles
+
   readonly onRequestClose = vi.fn<RequestClose>()
 
   readonly modal = new ModalPortalController(this, this.onRequestClose)
@@ -50,12 +65,12 @@ describe('the modal portal', () => {
     window.scrollTo(0, 0)
   })
 
-  it('should focus the content without scrolling, then lock the scroll one frame later', async () => {
+  it('should focus the dialog without scrolling, then lock the scroll one frame later', async () => {
     const root = document.documentElement
 
     host.modal.open()
 
-    expect(document.activeElement).toBe(host.modal.content)
+    expect(deepActiveElement()).toBe(host.modal.dialog)
     expect(window.scrollY).toBe(SCROLL_Y)
     expect(root.style.position).toBe('')
 
@@ -66,11 +81,60 @@ describe('the modal portal', () => {
     expect(root.style.top).toBe(`-${SCROLL_Y}px`)
   })
 
-  it('should style the portal with the real CSS module', () => {
+  it('should style the dialog with its CSS', () => {
     host.modal.open()
 
-    expect(styles.overlay).not.toBe('overlay')
-    expect(window.getComputedStyle(host.modal.overlay).position).toBe('fixed')
+    expect(window.getComputedStyle(host.modal.dialog).position).toBe('fixed')
+  })
+
+  describe('layout', () => {
+    afterEach(() => page.viewport(414, 896))
+
+    it('should centre an 800 by 550 box on desktop', async () => {
+      await page.viewport(1000, 800)
+
+      host.modal.open()
+
+      const box = host.modal.dialog.getBoundingClientRect()
+      expect([box.width, box.height, box.left, box.top]).toEqual([800, 550, 100, 125])
+    })
+
+    it('should stick a box 83vh high, plus the 48px of the frame, to the bottom on mobile', async () => {
+      await page.viewport(400, 800)
+
+      host.modal.open()
+
+      const box = host.modal.dialog.getBoundingClientRect()
+      expect([box.width, box.height, box.left, box.bottom]).toEqual([400, 0.83 * 800 + 48, 0, 800])
+      expect(window.getComputedStyle(host.modal.content).paddingTop).toBe('48px')
+    })
+  })
+
+  it('should block the page behind the dialog', () => {
+    host.modal.open()
+
+    expect(host.modal.dialog.matches(':modal')).toBe(true)
+    expect(button.matches(':focus')).toBe(false)
+  })
+
+  it('should keep the modal on top when the host moves in the same task', () => {
+    host.modal.open()
+
+    host.remove()
+    document.body.append(host)
+
+    expect(host.modal.dialog.matches(':modal')).toBe(true)
+    expect(deepActiveElement()).toBe(host.modal.dialog)
+  })
+
+  it('should follow the browser when it closes the dialog by itself', async () => {
+    host.modal.open()
+
+    host.modal.dialog.close()
+    await vi.waitFor(() => expect(host.modal.isOpen).toBe(false))
+
+    expect(host.modal.dialog.isConnected).toBe(false)
+    expect(document.activeElement).toBe(button)
   })
 
   it('should restore the scroll position and the focus on close', async () => {
@@ -96,29 +160,78 @@ describe('the modal portal', () => {
     expect(document.documentElement.style.position).toBe('')
     expect(document.activeElement).toBe(button)
   })
+
+  describe('when the container of the host is hidden', () => {
+    let container: HTMLDivElement
+    let warn: MockInstance<typeof console.warn>
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      container = document.createElement('div')
+      container.style.display = 'none'
+      container.append(host)
+      document.body.append(container)
+    })
+
+    it('should not leave the page behind an invisible dialog', () => {
+      host.modal.open()
+
+      expect(host.modal.isOpen).toBe(false)
+      expect(host.modal.dialog.isConnected).toBe(false)
+      expect(host.modal.dialog.matches(':modal')).toBe(false)
+      expect(button.inert).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
+    })
+
+    it('should close the modal when the host moves into a hidden container', () => {
+      container.style.display = ''
+      host.modal.open()
+      const hidden = document.createElement('div')
+      hidden.style.display = 'none'
+      document.body.append(hidden)
+
+      hidden.append(host)
+
+      expect(host.modal.isOpen).toBe(false)
+      expect(host.modal.dialog.isConnected).toBe(false)
+      expect(host.modal.dialog.matches(':modal')).toBe(false)
+      expect(button.inert).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
+    })
+
+    it('should open once the container shows again', () => {
+      host.modal.open()
+
+      container.style.display = ''
+      host.modal.open()
+
+      expect(host.modal.isOpen).toBe(true)
+      expect(host.modal.dialog.matches(':modal')).toBe(true)
+    })
+  })
 })
 
-// Headless Chromium says HeadlessChrome, which react-modal's check takes for desktop Safari.
-const CHROME_USER_AGENT =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
-const SAFARI_USER_AGENT =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15'
-
-describe('the focus trap', () => {
+describe('the keyboard focus', () => {
   let host: ModalPortalHost
+  let outside: HTMLButtonElement[]
+  let inside: HTMLButtonElement[]
 
-  const appendButton = (label: string, attributes: Record<string, string> = {}) => {
+  const appendButton = (parent: Element, label: string) => {
     const button = document.createElement('button')
     button.type = 'button'
     button.textContent = label
-    Object.entries(attributes).forEach(([name, value]) => button.setAttribute(name, value))
-    host.modal.content.append(button)
+    parent.append(button)
     return button
   }
 
   beforeEach(() => {
     host = document.createElement('test-modal-portal-host') as ModalPortalHost
+    outside = [appendButton(document.body, 'Before')]
     document.body.append(host)
+    outside.push(appendButton(document.body, 'After'))
+    inside = ['First', 'Middle', 'Last'].map((label) => appendButton(host.modal.content, label))
     host.modal.open()
   })
 
@@ -126,219 +239,41 @@ describe('the focus trap', () => {
     host.modal.close()
   })
 
-  describe('with buttons that are not tabbable after the last real control', () => {
-    let first: HTMLButtonElement
-    let last: HTMLButtonElement
+  const pressedOn = async (press: () => Promise<void>) => {
+    const reached = new Set<Element | null>()
+    for (let step = 0; step < 8; step += 1) {
+      // eslint-disable-next-line no-await-in-loop -- each press depends on the previous focus.
+      await press()
+      reached.add(deepActiveElement())
+    }
+    return reached
+  }
 
-    beforeEach(() => {
-      first = appendButton('First')
-      appendButton('Middle')
-      last = appendButton('Last')
-      appendButton('Disabled', { disabled: '' })
-      appendButton('Hidden', { style: 'display: none' })
-      appendButton('Not tabbable', { tabindex: '-1' })
-    })
+  it('should keep Tab inside the dialog', async () => {
+    const reached = await pressedOn(() => userEvent.tab())
 
-    it('should wrap from the last real control to the first one on Tab', async () => {
-      last.focus()
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(first)
-    })
-
-    it('should wrap from the first control to the last real one on Shift+Tab', async () => {
-      first.focus()
-
-      await userEvent.tab({ shift: true })
-
-      expect(document.activeElement).toBe(last)
-    })
+    outside.forEach((button) => expect(reached).not.toContain(button))
+    inside.forEach((button) => expect(reached).toContain(button))
   })
 
-  it('should count the controls inside an open shadow root', async () => {
-    const first = appendButton('First')
-    const shadowHost = document.createElement('div')
-    const shadowButton = document.createElement('button')
-    // eslint-disable-next-line no-restricted-syntax -- react-modal's tabbable.js looks inside open shadow roots.
-    shadowHost.attachShadow({ mode: 'open' }).append(shadowButton)
-    host.modal.content.append(shadowHost)
-    first.focus()
+  it('should keep Shift+Tab inside the dialog', async () => {
+    const reached = await pressedOn(() => userEvent.tab({ shift: true }))
 
-    await userEvent.tab()
-
-    expect(shadowHost.shadowRoot?.activeElement).toBe(shadowButton)
-
-    await userEvent.tab()
-
-    expect(document.activeElement).toBe(first)
+    outside.forEach((button) => expect(reached).not.toContain(button))
+    inside.forEach((button) => expect(reached).toContain(button))
   })
 
-  // Each counted element is alone before the elements that react-modal skips,
-  // so Tab wraps to it only when none of them counts.
-  describe('with an element followed by the elements that react-modal skips', () => {
-    /* eslint-disable lit-a11y/anchor-is-valid -- react-modal skips a link with no href. */
-    const SKIPPED = html` <a>No href</a>
-      <div hidden><button type="button">In a hidden element</button></div>
-      <input style="width: 0; height: 0; padding: 0; border: 0" />
-      <div style="width: 0; height: 0; overflow: hidden">
-        <button type="button">Clipped</button>
-      </div>
-      <span tabindex="0" style="display: contents"></span>
-      <svg style="display: none"><g tabindex="0"></g></svg>`
-    /* eslint-enable lit-a11y/anchor-is-valid */
+  it('should not give the focus to the page behind', () => {
+    outside[0].focus()
 
-    // In desktop Safari, a wrong walk would call focus() on a hidden element, which does nothing.
-    beforeEach(() => {
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(CHROME_USER_AGENT)
-    })
-
-    it.each([
-      ['a link', html`<a href="#top">Link</a>`],
-      [
-        'a button in display contents',
-        html`<div style="display: contents"><button type="button">Button</button></div>`,
-      ],
-      [
-        'a button that overflows a zero-size box',
-        html`<div style="width: 0; height: 0"><button type="button">Button</button></div>`,
-      ],
-      ['an element with a tabindex', html`<span tabindex="0">Span</span>`],
-    ])('should keep the focus on %s on Tab', async (_, counted) => {
-      render(html`${counted}${SKIPPED}`, host.modal.content)
-      const element = host.modal.content.querySelector<HTMLElement>('a[href], button, [tabindex]')
-      element?.focus()
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(element)
-    })
-  })
-
-  it('should let the browser move the focus from a container that a skip link focused', async () => {
-    appendButton('First')
-    const container = document.createElement('div')
-    container.tabIndex = -1
-    container.textContent = 'Schedule'
-    host.modal.content.append(container)
-    const next = appendButton('Next')
-    appendButton('Last')
-    container.focus()
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(CHROME_USER_AGENT)
-
-    await userEvent.tab()
-
-    expect(document.activeElement).toBe(next)
-  })
-
-  describe('with a control that the browser focuses but react-modal skips', () => {
-    let middle: HTMLButtonElement
-    let clipped: HTMLButtonElement
-    let last: HTMLButtonElement
-
-    beforeEach(() => {
-      appendButton('First')
-      middle = appendButton('Middle')
-      const clip = document.createElement('div')
-      clip.style.cssText = 'width: 0; height: 0; overflow: hidden'
-      clipped = document.createElement('button')
-      clip.append(clipped)
-      host.modal.content.append(clip)
-      last = appendButton('Last')
-      middle.focus()
-    })
-
-    it.each([
-      ['in Chrome', CHROME_USER_AGENT, () => clipped],
-      ['in desktop Safari', SAFARI_USER_AGENT, () => last],
-      ['in Safari on an iPad', SAFARI_USER_AGENT.replace('Macintosh', 'iPad'), () => clipped],
-    ])('should move the focus as react-modal does %s', async (_, userAgent, expected) => {
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(expected())
-    })
-
-    it('should walk back past it on Shift+Tab in desktop Safari', async () => {
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(SAFARI_USER_AGENT)
-      last.focus()
-
-      await userEvent.tab({ shift: true })
-
-      expect(document.activeElement).toBe(middle)
-    })
-  })
-
-  it.each([
-    ['Tab', false, 'First'],
-    ['Shift+Tab', true, 'Last'],
-  ])(
-    'should send the focus from a container that a skip link focused on %s in desktop Safari',
-    async (_, shift, expected) => {
-      appendButton('First')
-      const container = document.createElement('div')
-      container.tabIndex = -1
-      host.modal.content.append(container)
-      appendButton('Last')
-      container.focus()
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(SAFARI_USER_AGENT)
-
-      await userEvent.tab({ shift })
-
-      expect(document.activeElement?.textContent).toBe(expected)
-    },
-  )
-
-  it('should read the keyCode when the event has no code', () => {
-    const first = appendButton('First')
-    const last = appendButton('Last')
-    last.focus()
-
-    last.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 9, bubbles: true }))
-
-    expect(document.activeElement).toBe(first)
-  })
-
-  it('should focus the content on an overlay click when no callback closes the modal', async () => {
-    appendButton('First').focus()
-
-    await userEvent.click(host.modal.overlay, { position: { x: 5, y: 5 } })
-
-    expect(document.activeElement).toBe(host.modal.content)
-  })
-
-  describe('with the focus on the content', () => {
-    it('should focus the first tabbable element on Tab', async () => {
-      const first = appendButton('First')
-      appendButton('Last')
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(first)
-    })
-
-    it('should focus the last tabbable element on Shift+Tab', async () => {
-      appendButton('First')
-      const last = appendButton('Last')
-
-      await userEvent.tab({ shift: true })
-
-      expect(document.activeElement).toBe(last)
-    })
-
-    it('should keep the focus on the content when nothing is tabbable', async () => {
-      appendButton('Disabled', { disabled: '' })
-
-      await userEvent.tab()
-
-      expect(document.activeElement).toBe(host.modal.content)
-    })
+    expect(deepActiveElement()).not.toBe(outside[0])
   })
 })
 
+// A click above the dialog's top edge, on the backdrop, whatever the viewport.
+const BACKDROP_POSITION = { x: 5, y: -5 }
+
 describe('closing the modal', () => {
-  const OVERLAY_POSITION = { x: 5, y: 5 }
   let host: ModalCloseHost
 
   beforeEach(() => {
@@ -371,8 +306,8 @@ describe('closing the modal', () => {
     expect(host.onRequestClose).toHaveBeenCalledTimes(1)
   })
 
-  it('should request the close on a click on the overlay', async () => {
-    await userEvent.click(host.modal.overlay, { position: OVERLAY_POSITION })
+  it('should request the close on a click on the backdrop', async () => {
+    await userEvent.click(host.modal.dialog, { position: BACKDROP_POSITION })
 
     expect(host.onRequestClose).toHaveBeenCalledTimes(1)
     expect(host.onRequestClose.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
@@ -389,60 +324,45 @@ describe('closing the modal', () => {
     host.modal.close()
     host.modal.open()
 
-    await userEvent.click(host.modal.overlay, { position: OVERLAY_POSITION })
+    await userEvent.click(host.modal.dialog, { position: BACKDROP_POSITION })
 
     expect(host.onRequestClose).toHaveBeenCalledTimes(1)
   })
 
-  describe('when the press and the release are not both on the overlay', () => {
-    // Proves that the browser fired the click on the overlay.
-    let overlayClicks: number
+  describe('when the press and the release are not both on the backdrop', () => {
+    // Proves that the browser fired the click on the dialog.
+    let dialogClicks: number
 
     beforeEach(() => {
-      overlayClicks = 0
-      host.modal.overlay.addEventListener('click', (event) => {
-        if (event.target === host.modal.overlay) overlayClicks += 1
+      dialogClicks = 0
+      host.modal.dialog.addEventListener('click', (event) => {
+        if (event.target === host.modal.dialog) dialogClicks += 1
       })
     })
 
     it('should not request the close for a press in the content', async () => {
-      await userEvent.dragAndDrop(host.modal.content, host.modal.overlay, {
-        targetPosition: OVERLAY_POSITION,
+      await userEvent.dragAndDrop(host.modal.content, host.modal.dialog, {
+        targetPosition: BACKDROP_POSITION,
       })
 
-      expect(overlayClicks).toBe(1)
+      expect(dialogClicks).toBe(1)
       expect(host.onRequestClose).not.toHaveBeenCalled()
     })
 
     it('should not request the close for a release in the content', async () => {
-      await userEvent.dragAndDrop(host.modal.overlay, host.modal.content, {
-        sourcePosition: OVERLAY_POSITION,
+      await userEvent.dragAndDrop(host.modal.dialog, host.modal.content, {
+        sourcePosition: BACKDROP_POSITION,
       })
 
-      expect(overlayClicks).toBe(1)
+      expect(dialogClicks).toBe(1)
       expect(host.onRequestClose).not.toHaveBeenCalled()
-    })
-  })
-
-  it('should send the focus from either sentinel to the content', () => {
-    const outside = document.createElement('button')
-    document.body.insertBefore(outside, host)
-    const sentinels = document.querySelectorAll<HTMLElement>('[data-react-modal-body-trap]')
-
-    expect(sentinels).toHaveLength(2)
-    sentinels.forEach((sentinel) => {
-      outside.focus()
-
-      sentinel.focus()
-
-      expect(document.activeElement).toBe(host.modal.content)
     })
   })
 })
 
 describe('the modal opened from the PaymentPlans widget', () => {
   const knowMore = () =>
-    document.querySelector<HTMLButtonElement>(
+    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>(
       '[aria-label="Ouvrir les options de paiement Alma pour en savoir plus"]',
     )!
 
@@ -452,19 +372,43 @@ describe('the modal opened from the PaymentPlans widget', () => {
     await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
     await vi.waitFor(() => expect(knowMore()).not.toBeNull())
     await userEvent.click(knowMore())
-    await vi.waitFor(() => expect(document.querySelector('.ReactModalPortal')).not.toBeNull())
+    await vi.waitFor(() =>
+      expect(shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog')).not.toBeNull(),
+    )
   })
 
   it.each([
     ['Escape', () => userEvent.keyboard('{Escape}')],
     [
       'the close button',
-      () => userEvent.click(document.querySelector('[data-testid="modal-close-button"]')!),
+      () =>
+        userEvent.click(
+          shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[data-testid="modal-close-button"]')!,
+        ),
     ],
   ])('should give the focus back to the know-more button after %s', async (_name, close) => {
     await close()
 
-    await vi.waitFor(() => expect(document.querySelector('.ReactModalPortal')).toBeNull())
-    expect(document.activeElement).toBe(knowMore())
+    await vi.waitFor(() => expect(document.querySelector(ELIGIBILITY_MODAL_TAG)).toBeNull())
+    expect(deepActiveElement()).toBe(knowMore())
+  })
+})
+
+describe('Tab through the PaymentPlans widget', () => {
+  it('should go from the page into the shadow root: the know-more button, then the first plan', async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    const pageButton = document.createElement('button')
+    pageButton.type = 'button'
+    document.body.append(pageButton)
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('[role="option"]')).not.toBeNull())
+    pageButton.focus()
+
+    await userEvent.tab()
+    expect(deepActiveElement()).toBe(root.querySelector('.know-more'))
+
+    await userEvent.tab()
+    expect(deepActiveElement()).toBe(root.querySelector('[role="option"]'))
   })
 })

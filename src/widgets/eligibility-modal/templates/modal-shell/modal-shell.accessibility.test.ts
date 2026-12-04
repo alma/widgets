@@ -2,7 +2,7 @@ import { screen } from '@testing-library/dom'
 import { html, nothing, render, type TemplateResult } from 'lit'
 import { configureAxe } from 'vitest-axe'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { renderTemplate } from '@/test/utils/render-template'
@@ -15,9 +15,8 @@ import {
   modalShellTemplate,
 } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
-// The portal controller renders the react-modal markup we copy, and the shell template goes in
-// its content div.
-class TestModal extends LightDomElement {
+// The portal controller renders the <dialog>, and the shell template goes in its content div.
+class TestModal extends ShadowDomElement {
   onClose: RequestClose = () => {}
 
   readonly portal = new ModalPortalController(this, (event) => this.onClose(event))
@@ -38,7 +37,7 @@ type ModalProps = {
   page?: TemplateResult
 }
 
-// Copies react-modal, which puts the modal at the end of <body>, after the page.
+// The modal sits in its host's shadow root, after the page.
 const renderModal = ({ isOpen, onClose, children, page }: ModalProps): HTMLElement => {
   const container = renderTemplate(html`${page ?? nothing}`)
   const modal = document.createElement('test-modal-shell') as TestModal
@@ -51,28 +50,17 @@ const renderModal = ({ isOpen, onClose, children, page }: ModalProps): HTMLEleme
   return container
 }
 
-const modalPortal = (): HTMLElement => {
-  const portal = document.querySelector<HTMLElement>('.ReactModalPortal')
-  if (!portal) throw new Error('The modal is not open')
-  return portal
+const modalDialog = (): HTMLElement => {
+  const dialog = document.querySelector('test-modal-shell')?.shadowRoot?.querySelector('dialog')
+  if (!dialog) throw new Error('The modal is not open')
+  return dialog
 }
-
-// The after-open classes, copied from react-modal, arrive one frame after the open.
-const waitForAfterOpen = () =>
-  vi.waitFor(() =>
-    expect(screen.getByRole('dialog', { hidden: true })).toHaveClass(
-      'ReactModal__Content--after-open',
-    ),
-  )
 
 describe('Modal Accessibility Tests', () => {
   it('should not have any accessibility violations when open', async () => {
     renderModal({ isOpen: true, onClose: () => {}, children: html`<div>Modal content</div>` })
 
-    // Wait for modal animations to complete
-    await waitForAfterOpen()
-
-    const results = await axe(modalPortal())
+    const results = await axe(modalDialog())
     expect(results).toHaveNoViolations()
   })
 })

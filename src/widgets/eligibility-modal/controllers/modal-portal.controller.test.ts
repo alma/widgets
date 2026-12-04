@@ -1,25 +1,23 @@
+import { html } from 'lit'
 import noScroll from 'no-scroll'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import {
   closeModalOf,
   ModalPortalController,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
 
-class ModalPortalHost extends LightDomElement {
+class ModalPortalHost extends ShadowDomElement {
   readonly modal = new ModalPortalController(this)
 }
 customElements.define('test-modal-portal-host', ModalPortalHost)
 
-// The react-modal 3.16.3 markup we copy, once the first frame has run.
-const MASTER_PORTAL =
-  '<div class="ReactModalPortal">' +
-  '<div class="ReactModal__Overlay ReactModal__Overlay--after-open overlay">' +
-  '<div id="alma-widget-modal-main-container" class="ReactModal__Content ReactModal__Content--after-open modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-info-element"></div>' +
-  '</div>' +
-  '</div>'
-const MASTER_SENTINEL =
-  '<div data-react-modal-body-trap="" style="position: absolute; opacity: 0;" tabindex="0"></div>'
+const DIALOG =
+  '<dialog class="root modal" tabindex="-1" aria-labelledby="modal-title" aria-describedby="payment-info-description" open="">' +
+  '<div class="frame"></div>' +
+  '</dialog>'
 
 const frames = new Map<number, FrameRequestCallback>()
 let lastFrameId = 0
@@ -43,10 +41,6 @@ const appendButton = (): HTMLButtonElement => {
   return button
 }
 
-const sentinels = (): Element[] => [
-  ...document.body.querySelectorAll(':scope > [data-react-modal-body-trap]'),
-]
-
 describe('ModalPortalController', () => {
   const hosts: ModalPortalHost[] = []
 
@@ -68,42 +62,51 @@ describe('ModalPortalController', () => {
     })
   })
 
-  // The sentinels and the body class are shared by every modal, so no modal stays open.
   afterEach(() => {
     hosts.splice(0).forEach((host) => host.modal.close())
     frames.clear()
   })
 
-  // First in the file: the sentinels are created once, on the first open.
-  it('should set the sentinel styles through the CSSOM', () => {
-    const setAttribute = vi.spyOn(Element.prototype, 'setAttribute')
-    openModal()
-
-    expect(setAttribute).toHaveBeenCalledWith('data-react-modal-body-trap', '')
-    expect(setAttribute).not.toHaveBeenCalledWith('style', expect.anything())
-  })
-
   describe('open', () => {
-    it("should render react-modal's DOM after one animation frame", () => {
+    it('should render the dialog in the shadow root of the host and open it as a modal', () => {
       const button = appendButton()
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
       const host = openModal()
       runFrames()
 
-      const children = [...document.body.children]
-      expect(children).toEqual([sentinels()[0], button, host, sentinels()[1], host.modal.portal])
-      expect(host.modal.portal.outerHTML).toBe(MASTER_PORTAL)
-      sentinels().forEach((sentinel) => expect(sentinel.outerHTML).toBe(MASTER_SENTINEL))
-      expect(document.body.classList.contains('ReactModal__Body--open')).toBe(true)
+      expect([...document.body.children]).toEqual([button, host])
+      expect(host.modal.dialog.parentNode).toBe(host.shadowRoot)
+      expect(host.modal.dialog.outerHTML).toBe(DIALOG)
+      expect(host.modal.content.parentElement).toBe(host.modal.dialog)
+      expect(showModal).toHaveBeenCalledTimes(1)
       expect(noScroll.on).toHaveBeenCalledTimes(1)
     })
 
-    it('should open before the frame, without the after-open classes or the scroll lock', () => {
+    it('should open before the frame, without the scroll lock', () => {
       const host = openModal()
 
       expect(host.modal.isOpen).toBe(true)
-      expect(host.modal.overlay.className).toBe('ReactModal__Overlay overlay')
-      expect(host.modal.content.className).toBe('ReactModal__Content modal')
+      expect(host.modal.dialog.open).toBe(true)
       expect(noScroll.on).not.toHaveBeenCalled()
+    })
+
+    it('should focus the dialog itself, not its first control', () => {
+      const host = appendHost()
+      const control = document.createElement('button')
+      host.modal.content.append(control)
+      vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function showModal(
+        this: HTMLDialogElement,
+      ) {
+        this.setAttribute('open', '')
+        control.focus()
+      })
+      const focus = vi.spyOn(host.modal.dialog, 'focus')
+      hosts.push(host)
+
+      host.modal.open()
+
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+      expect(deepActiveElement()).toBe(host.modal.dialog)
     })
 
     it('should do nothing when the modal is already open', () => {
@@ -116,6 +119,55 @@ describe('ModalPortalController', () => {
       expect(window.requestAnimationFrame).toHaveBeenCalledTimes(1)
     })
 
+    it('should warn and stay closed when the browser has no showModal()', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const host = appendHost()
+      Object.defineProperty(host.modal.dialog, 'showModal', { value: undefined })
+
+      expect(() => host.modal.open()).not.toThrow()
+
+      expect(host.modal.isOpen).toBe(false)
+      expect(host.modal.dialog.isConnected).toBe(false)
+      expect(window.requestAnimationFrame).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('[Alma widgets]'))
+    })
+
+    it('should warn and stay closed when the dialog has no box, as in a hidden container', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const onClose = vi.fn()
+      const button = appendButton()
+      button.focus()
+      const host = appendHost()
+      const modal = new ModalPortalController(host, undefined, onClose)
+      vi.spyOn(modal.dialog, 'getClientRects').mockReturnValue([] as unknown as DOMRectList)
+
+      modal.open()
+      runFrames()
+
+      expect(modal.isOpen).toBe(false)
+      expect(modal.dialog.open).toBe(false)
+      expect(modal.dialog.isConnected).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(window.requestAnimationFrame).not.toHaveBeenCalled()
+      expect(noScroll.on).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
+      expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it('should open once the box is back', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const host = appendHost()
+      hosts.push(host)
+      const getClientRects = vi.spyOn(host.modal.dialog, 'getClientRects')
+      getClientRects.mockReturnValueOnce([] as unknown as DOMRectList)
+      host.modal.open()
+
+      host.modal.open()
+
+      expect(host.modal.isOpen).toBe(true)
+      expect(host.modal.dialog.open).toBe(true)
+    })
+
     it('should do nothing when the host is out of the page', () => {
       const host = document.createElement('test-modal-portal-host') as ModalPortalHost
 
@@ -123,7 +175,7 @@ describe('ModalPortalController', () => {
 
       expect(host.modal.isOpen).toBe(false)
       expect(document.body.children).toHaveLength(0)
-      expect(document.body.classList.contains('ReactModal__Body--open')).toBe(false)
+      expect(host.modal.dialog.isConnected).toBe(false)
       expect(window.requestAnimationFrame).not.toHaveBeenCalled()
     })
   })
@@ -147,26 +199,27 @@ describe('ModalPortalController', () => {
       expect(noScroll.off).toHaveBeenCalledTimes(1)
     })
 
-    it('should never add the after-open classes nor lock the scroll when it runs before the frame', () => {
+    it('should close the dialog and never lock the scroll when it runs before the frame', () => {
       const host = openModal()
 
       host.modal.close()
       runFrames()
 
       expect(window.cancelAnimationFrame).toHaveBeenCalledTimes(1)
-      expect(host.modal.content.className).toBe('ReactModal__Content modal')
+      expect(host.modal.dialog.open).toBe(false)
       expect(noScroll.on).not.toHaveBeenCalled()
     })
 
-    it('should drop the after-open classes, so the next open waits for a frame again', () => {
+    it('should open again after a close, so the next open waits for a frame again', () => {
       const host = openModal()
       runFrames()
       host.modal.close()
 
       host.modal.open()
 
-      expect(host.modal.overlay.className).toBe('ReactModal__Overlay overlay')
-      expect(host.modal.content.className).toBe('ReactModal__Content modal')
+      expect(host.modal.dialog.open).toBe(true)
+      expect(host.modal.dialog.isConnected).toBe(true)
+      expect(noScroll.on).toHaveBeenCalledTimes(1)
     })
 
     it('should do nothing when the modal is closed', () => {
@@ -179,30 +232,34 @@ describe('ModalPortalController', () => {
     })
   })
 
-  describe('with two open modals', () => {
-    it('should keep the sentinels and the body class until the last one closes', () => {
-      const first = openModal()
-      const second = openModal()
-      const [before, after] = sentinels()
-      expect([...document.body.children]).toEqual([
-        before,
-        first,
-        first.modal.portal,
-        second,
-        after,
-        second.modal.portal,
-      ])
+  describe('when the browser closes the dialog', () => {
+    it('should close the modal and run onClose, without asking the host to close', async () => {
+      const host = appendHost()
+      hosts.push(host)
+      const onRequestClose = vi.fn()
+      const onClose = vi.fn()
+      const modal = new ModalPortalController(host, onRequestClose, onClose)
+      modal.open()
 
-      first.modal.close()
+      modal.dialog.close()
+      await Promise.resolve()
 
-      expect(sentinels()).toEqual([before, after])
-      expect(document.body.firstChild).toBe(before)
-      expect(document.body.classList.contains('ReactModal__Body--open')).toBe(true)
+      expect(modal.isOpen).toBe(false)
+      expect(modal.dialog.isConnected).toBe(false)
+      expect(onClose).toHaveBeenCalledTimes(1)
+      expect(onRequestClose).not.toHaveBeenCalled()
+      expect(noScroll.off).toHaveBeenCalledTimes(1)
+    })
 
-      second.modal.close()
+    it('should keep the modal open when a close that it requested arrives after it opened again', async () => {
+      const host = openModal()
 
-      expect(sentinels()).toEqual([])
-      expect(document.body.classList.contains('ReactModal__Body--open')).toBe(false)
+      host.modal.close()
+      host.modal.open()
+      await Promise.resolve()
+
+      expect(host.modal.isOpen).toBe(true)
+      expect(host.modal.dialog.open).toBe(true)
     })
   })
 
@@ -215,8 +272,7 @@ describe('ModalPortalController', () => {
 
       await Promise.resolve()
       expect(host.modal.isOpen).toBe(false)
-      expect(host.modal.portal.isConnected).toBe(false)
-      expect(sentinels()).toEqual([])
+      expect(host.modal.dialog.isConnected).toBe(false)
     })
 
     it('should close the modal at once through closeModalOf()', () => {
@@ -226,7 +282,30 @@ describe('ModalPortalController', () => {
       closeModalOf(host)
 
       expect(host.modal.isOpen).toBe(false)
-      expect(host.modal.portal.isConnected).toBe(false)
+      expect(host.modal.dialog.isConnected).toBe(false)
+    })
+
+    it('should close at once through closeModalOf() the modal of a modal element in its shadow root', () => {
+      // Under the real tag, which closeModalOf() looks for.
+      class ChildModalHost extends ModalPortalHost {}
+      customElements.define(ELIGIBILITY_MODAL_TAG, ChildModalHost)
+      class ParentHost extends ShadowDomElement {
+        protected override render() {
+          return html`<alma-eligibility-modal></alma-eligibility-modal>`
+        }
+      }
+      customElements.define('test-modal-parent-host', ParentHost)
+      const parent = document.createElement('test-modal-parent-host')
+      document.body.append(parent)
+      const child = parent.shadowRoot!.querySelector(
+        ELIGIBILITY_MODAL_TAG,
+      ) as unknown as ChildModalHost
+      child.modal.open()
+
+      parent.remove()
+      closeModalOf(parent)
+
+      expect(child.modal.isOpen).toBe(false)
     })
 
     it('should keep the modal open when the host comes back in the same task', async () => {
@@ -237,7 +316,42 @@ describe('ModalPortalController', () => {
       await Promise.resolve()
 
       expect(host.modal.isOpen).toBe(true)
-      expect(document.body.lastElementChild).toBe(host.modal.portal)
+      expect(host.modal.dialog.parentNode).toBe(host.shadowRoot)
+    })
+
+    it('should open the dialog as a modal again, because moving the host closes it', async () => {
+      const host = openModal()
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
+
+      host.remove()
+      document.body.prepend(host)
+      await Promise.resolve()
+
+      expect(showModal).toHaveBeenCalledTimes(1)
+      expect(host.modal.dialog.open).toBe(true)
+    })
+
+    it('should close the modal when the host moves where the dialog has no box', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const onClose = vi.fn()
+      const button = appendButton()
+      button.focus()
+      const host = appendHost()
+      const modal = new ModalPortalController(host, undefined, onClose)
+      modal.open()
+      runFrames()
+      vi.spyOn(modal.dialog, 'getClientRects').mockReturnValue([] as unknown as DOMRectList)
+
+      host.remove()
+      document.body.prepend(host)
+
+      expect(modal.isOpen).toBe(false)
+      expect(modal.dialog.open).toBe(false)
+      expect(modal.dialog.isConnected).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(noScroll.off).toHaveBeenCalledTimes(1)
+      expect(onClose).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its container is hidden'))
     })
 
     it('should open again once the host is back', async () => {
@@ -251,7 +365,7 @@ describe('ModalPortalController', () => {
       host.modal.open()
 
       expect(host.modal.isOpen).toBe(true)
-      expect(document.body.lastElementChild).toBe(host.modal.portal)
+      expect(host.modal.dialog.parentNode).toBe(host.shadowRoot)
     })
   })
 })

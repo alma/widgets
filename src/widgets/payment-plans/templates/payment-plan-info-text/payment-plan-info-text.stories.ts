@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite'
+import { html } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
@@ -12,13 +13,20 @@ import {
   mockPayLater30DaysEligiblePlan,
   mockPayLater30DaysEligiblePlanWithFees,
 } from '@/test/fixtures/plans'
-import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
+import {
+  paymentPlanInfoTextStyles,
+  paymentPlanInfoTextTemplate,
+} from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
 
 type InfoTextArgs = { plan: EligibilityPlanToDisplay }
 
 const meta: Meta<InfoTextArgs> = {
-  render: ({ plan }, { globals }) =>
-    paymentPlanInfoTextTemplate({ plan, intl: createIntl(globals.locale) }),
+  parameters: { shadowStyles: paymentPlanInfoTextStyles },
+  // The root class gives it the reset and the custom properties.
+  render: ({ plan }, { globals }) => {
+    const infoText = paymentPlanInfoTextTemplate({ plan, intl: createIntl(globals.locale) })
+    return html`<div class="root">${infoText}</div>`
+  },
 }
 
 export default meta

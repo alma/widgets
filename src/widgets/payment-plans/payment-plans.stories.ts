@@ -17,7 +17,7 @@ import {
   eligibilityPending,
   eligibilityPlans,
 } from '@/test/msw/eligibility-handlers'
-import { MERCHANT_CSS_MODES, MOBILE_MODES } from '@/test/storybook/storybook-modes.const'
+import { MOBILE_MODES } from '@/test/storybook/storybook-modes.const'
 
 // The stories only use the public API, so they render the same way after the Lit migration
 
@@ -49,7 +49,6 @@ const waitForEligibility = ({ canvasElement }: StoryContext) =>
   })
 
 const meta = {
-  title: 'Widgets/PaymentPlans',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,
@@ -107,7 +106,6 @@ export const IneligiblePlanGrayedOut: Story = {
   args: { plans: configPlans },
   parameters: {
     msw: { handlers: [eligibilityPlans(mockEligibilityWithGrayedOutPlan)] },
-    chromatic: { modes: MERCHANT_CSS_MODES },
   },
 }
 

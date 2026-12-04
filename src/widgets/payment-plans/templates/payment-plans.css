@@ -1,0 +1,121 @@
+.widget-container {
+  width: 368px;
+  max-width: 100%;
+  background-color: var(--alma-white);
+  border: 1px solid var(--alma-light-gray);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px;
+  gap: 8px;
+}
+
+.primary-container {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.payment-plans {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 310px;
+  flex-wrap: wrap;
+}
+
+.hide-border {
+  border: none;
+}
+
+.info-container {
+  width: 100%;
+  flex-direction: column;
+  display: flex;
+  align-items: center;
+}
+
+.info {
+  font-family: 'Venn', sans-serif;
+  font-size: var(--alma-font-x-small);
+  line-height: 16px;
+  color: var(--alma-dark-gray);
+  text-align: center;
+}
+
+.info p {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--alma-off-black);
+}
+
+@media screen and (min-width: 800px) {
+  .info-container {
+    align-items: start;
+  }
+
+  .info {
+    text-align: start;
+  }
+}
+
+/* Live region for screen reader announcements */
+.announce-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pending {
+  align-items: center;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.know-more {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background-color: transparent;
+  border: none;
+  margin: 0 12px 0 0;
+  padding: 3px;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  box-shadow: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.know-more:hover {
+  background-color: transparent;
+  border: none;
+  text-decoration: none;
+  transform: scale(1.05);
+  box-shadow: none;
+}
+
+.know-more:focus,
+.know-more:focus-visible {
+  background-color: transparent;
+  border-radius: 4px;
+  outline: 1px solid var(--alma-orange);
+}
+
+.know-more.monochrome:focus,
+.know-more.monochrome:focus-visible {
+  background-color: transparent;
+  outline: 1px solid black;
+}

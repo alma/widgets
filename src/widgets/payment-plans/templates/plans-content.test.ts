@@ -60,7 +60,6 @@ describe('plansContentTemplate', () => {
 
       const widgetContainer = screen.getByTestId('widget-container')
       expect(widgetContainer.tagName).toBe('DIV')
-      expect(widgetContainer).toHaveAttribute('id', 'alma-widget-payment-plans-main-container')
 
       for (const id of ['payment-plans-title', 'payment-info-title']) {
         const title = document.getElementById(id)
@@ -80,13 +79,13 @@ describe('plansContentTemplate', () => {
     it('should hide the border with hideBorder: true', () => {
       renderContent({ hideBorder: true })
 
-      expect(screen.getByTestId('widget-container')).toHaveClass('hideBorder')
+      expect(screen.getByTestId('widget-container')).toHaveClass('hide-border')
     })
 
     it('should keep the border with hideBorder: false', () => {
       renderContent({ hideBorder: false })
 
-      expect(screen.getByTestId('widget-container')).not.toHaveClass('hideBorder')
+      expect(screen.getByTestId('widget-container')).not.toHaveClass('hide-border')
     })
 
     it('should put no monochrome class anywhere, and paint the logo orange, with monochrome: false', () => {
@@ -103,7 +102,7 @@ describe('plansContentTemplate', () => {
       renderContent()
 
       const alertRegion = screen.getByRole('alert')
-      expect(alertRegion).toHaveClass('announceText')
+      expect(alertRegion).toHaveClass('announce-text')
     })
   })
 
@@ -137,7 +136,7 @@ describe('plansContentTemplate', () => {
   })
 
   describe('info line of a plan that is not eligible', () => {
-    it('should give it the not-eligible class and open nothing on a click', () => {
+    it('should open nothing on a click', () => {
       const onOpenModal = vi.fn()
       // The element makes the info line clickable only when the current plan is eligible.
       renderTemplate(
@@ -147,7 +146,6 @@ describe('plansContentTemplate', () => {
         ),
       )
 
-      expect(infoLine()).toHaveClass('alma-payment-plans-not-eligible-option')
       fireEvent.click(infoLine())
       expect(onOpenModal).not.toHaveBeenCalled()
     })

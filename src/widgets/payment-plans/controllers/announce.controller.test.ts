@@ -1,9 +1,9 @@
 import { html } from 'lit'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { AnnounceController } from '@/widgets/payment-plans/controllers/announce.controller'
 
-class AnnounceHost extends LightDomElement {
+class AnnounceHost extends ShadowDomElement {
   readonly announcer = new AnnounceController(this)
 
   protected override render() {
@@ -51,7 +51,7 @@ describe('AnnounceController', () => {
       await host.updateComplete
 
       expect(host.announcer.text).toBe(testMessage)
-      expect(host).toHaveTextContent(testMessage)
+      expect(host.shadowRoot?.textContent).toContain(testMessage)
     })
 
     it('should clear announcement text after default delay (1000ms)', async () => {
@@ -69,7 +69,7 @@ describe('AnnounceController', () => {
       await host.updateComplete
 
       expect(host.announcer.text).toBe('')
-      expect(host).toHaveTextContent('')
+      expect(host.shadowRoot?.textContent?.trim()).toBe('')
     })
 
     it('should clear announcement text after custom delay', () => {
@@ -209,13 +209,13 @@ describe('AnnounceController', () => {
       const host = appendHost()
       host.announcer.announce('Test announcement message')
       await host.updateComplete
-      expect(host).toHaveTextContent('Test announcement message')
+      expect(host.shadowRoot?.textContent).toContain('Test announcement message')
 
       host.remove()
       document.body.append(host)
       await host.updateComplete
 
-      expect(host).toHaveTextContent('')
+      expect(host.shadowRoot?.textContent?.trim()).toBe('')
     })
   })
 })

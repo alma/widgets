@@ -39,7 +39,6 @@
     true,
   )
 
-  document.write('<link rel="stylesheet" href="' + base + 'widgets.css" />')
   document.write('<script src="' + base + 'widgets.umd.js"><\/script>')
 
   // Keeps the build when the menu links to another page.

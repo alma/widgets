@@ -2,9 +2,9 @@ name: Chromatic
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, feature/rebranding ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, feature/rebranding ]
 
 jobs:
   chromatic:

@@ -1,0 +1,9 @@
+.mobile-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-logo {
+  margin: 0 auto;
+  overflow: visible;
+}

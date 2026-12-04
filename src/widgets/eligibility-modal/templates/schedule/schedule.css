@@ -1,0 +1,36 @@
+.schedule-container {
+  padding: 6px;
+  color: var(--alma-off-black);
+}
+
+.schedule-container:focus,
+.schedule-container:focus-visible {
+  outline: 1px auto var(--alma-orange);
+}
+
+.schedule {
+  padding: 0 24px;
+  margin: 6px 0;
+  font-family: 'Venn', sans-serif;
+  color: var(--alma-off-black);
+}
+
+.schedule-item {
+  list-style-type: none;
+  color: var(--alma-off-black);
+}
+
+.warning-container {
+  margin: 12px 0;
+}
+
+.legal-mentions-container {
+  margin-top: 12px;
+}
+
+@media (min-width: 800px) {
+  .schedule {
+    overflow-y: auto;
+    margin: 0;
+  }
+}

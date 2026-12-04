@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/dom'
+import { fireEvent, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
@@ -22,12 +22,37 @@ import {
 } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
 import { mountWidget } from '@/test/utils/mount-widget'
+import {
+  allShadowScreens,
+  renderedChildren,
+  shadowRootOf,
+  shadowScreen,
+} from '@/test/utils/shadow-screen'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
 import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
 import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-description'
 
+// The first widget of the page.
+const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
+
+// The modal of the first widget, in the widget's shadow root.
+const modal = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
+
+const modalHosts = () =>
+  [...document.querySelectorAll(PAYMENT_PLANS_TAG)].flatMap((widgetHost) => [
+    ...(widgetHost.shadowRoot?.querySelectorAll(ELIGIBILITY_MODAL_TAG) ?? []),
+  ])
+
+const portals = () =>
+  modalHosts().flatMap((host) => [...(host.shadowRoot?.querySelectorAll('dialog') ?? [])])
+
+const widgetContainers = () =>
+  allShadowScreens(PAYMENT_PLANS_TAG).flatMap((root) => root.queryAllByTestId('widget-container'))
+
 const FROZEN =
-  'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never add, remove, rename or retype one.'
+  'Frozen: another bundle of the widget on the same page may have defined the element, and this bundle sets these properties on it. Never remove, rename or retype one. A new one needs a default, so the element still works when a bundle that does not know it sets the others.'
 
 // Internal @state() fields are in elementProperties too.
 const publicProperties = () =>
@@ -67,6 +92,14 @@ describe('AlmaPaymentPlans', () => {
     ).toBe(true)
   })
 
+  it('should render in an open shadow root', async () => {
+    server.use(eligibilityPlans(mockButtonPlans))
+
+    const { host } = await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+
+    expect(host?.shadowRoot?.mode).toBe('open')
+  })
+
   it('should keep the defaults', () => {
     const element = new AlmaPaymentPlans()
 
@@ -96,7 +129,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       transitionDelay: -1,
       ...options,
     })
-    await screen.findByTestId('widget-container')
+    await widget().findByTestId('widget-container')
     return mounted
   }
 
@@ -114,7 +147,7 @@ describe('AlmaPaymentPlans behaviour', () => {
         await vi.waitFor(() => expect(sessionStorage.length).toBe(1))
         await (host as AlmaPaymentPlans).updateComplete
 
-        expect(host?.children).toHaveLength(0)
+        expect(renderedChildren(host!)).toHaveLength(0)
         expect(warn).toHaveBeenCalledOnce()
         expect(warn.mock.calls[0][0]).toMatch(/^\[Alma widgets\] /)
       },
@@ -127,7 +160,9 @@ describe('AlmaPaymentPlans behaviour', () => {
         { ...mockP3XEligiblePlanWithFees, payment_plan: undefined } as unknown as EligibilityPlan,
       ])
 
-      expect(document.getElementById('payment-info-text')).toHaveTextContent('')
+      expect(shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text')).toHaveTextContent(
+        '',
+      )
       expect(warn).toHaveBeenCalledOnce()
       expect(warn.mock.calls[0][0]).toMatch(/^\[Alma widgets\] /)
     })
@@ -137,31 +172,31 @@ describe('AlmaPaymentPlans behaviour', () => {
     it('should render in the locale it is given', async () => {
       await mount(mockButtonPlans, { locale: Locale.de })
 
-      expect(screen.getByText('M+1')).toBeInTheDocument()
-      expect(screen.getByText(/zu zahlen am/)).toBeInTheDocument()
-      expect(screen.getByText(/\(0% Finanzierung\)/)).toBeInTheDocument()
+      expect(widget().getByText('M+1')).toBeInTheDocument()
+      expect(widget().getByText(/zu zahlen am/)).toBeInTheDocument()
+      expect(widget().getByText(/\(0% Finanzierung\)/)).toBeInTheDocument()
     })
 
     it('should render the current plan in monochrome with monochrome: true', async () => {
       await mount(undefined, { monochrome: true })
 
-      expect(screen.getAllByRole('option')[0]).toHaveClass('monochrome')
+      expect(widget().getAllByRole('option')[0]).toHaveClass('monochrome')
     })
 
     it('should render without border with hideBorder: true', async () => {
       await mount(mockButtonPlans, { hideBorder: true })
 
-      expect(screen.getByTestId('widget-container')).toHaveClass('hideBorder')
+      expect(widget().getByTestId('widget-container')).toHaveClass('hide-border')
     })
 
     it('should show only the know-more line when a credit plan is hovered', async () => {
       await mount(mockButtonPlans, { purchaseAmount: 40000 })
 
-      await userEvent.hover(screen.getByText('10x'))
+      await userEvent.hover(widget().getByText('10x'))
 
-      expect(document.getElementById('payment-info-text')?.textContent?.trim()).toBe(
-        'Cliquez pour en savoir plus',
-      )
+      expect(
+        shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text')?.textContent?.trim(),
+      ).toBe('Cliquez pour en savoir plus')
     })
 
     it('should render the plans with hideIfNotEligible when a plan is eligible', async () => {
@@ -169,7 +204,7 @@ describe('AlmaPaymentPlans behaviour', () => {
         hideIfNotEligible: true,
       })
 
-      expect(screen.getAllByRole('option')).toHaveLength(3)
+      expect(widget().getAllByRole('option')).toHaveLength(3)
     })
 
     it.each([false, null])(
@@ -179,7 +214,7 @@ describe('AlmaPaymentPlans behaviour', () => {
           hideIfNotEligible: hideIfNotEligible as boolean,
         })
 
-        expect(screen.getAllByRole('option')).toHaveLength(2)
+        expect(widget().getAllByRole('option')).toHaveLength(2)
       },
     )
   })
@@ -187,8 +222,8 @@ describe('AlmaPaymentPlans behaviour', () => {
   describe('hidden states', () => {
     // The loader must show first, so an empty widget means the request finished and not that it has not rendered yet.
     const waitForLoaderToFinish = async (host: HTMLElement | null | undefined) => {
-      await screen.findByTestId('loader')
-      await vi.waitFor(() => expect(screen.queryByTestId('loader')).toBeNull())
+      await widget().findByTestId('loader')
+      await vi.waitFor(() => expect(widget().queryByTestId('loader')).toBeNull())
       await (host as AlmaPaymentPlans).updateComplete
     }
 
@@ -198,7 +233,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       const { host } = await mountWidget('PaymentPlans', { purchaseAmount: 45000 })
       await waitForLoaderToFinish(host)
 
-      expect(host?.children).toHaveLength(0)
+      expect(renderedChildren(host!)).toHaveLength(0)
     })
 
     it('should render nothing, cache the response and warn nothing for an empty response', async () => {
@@ -209,7 +244,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       await vi.waitFor(() => expect(sessionStorage.length).toBe(1))
       await (host as AlmaPaymentPlans).updateComplete
 
-      expect(host?.children).toHaveLength(0)
+      expect(renderedChildren(host!)).toHaveLength(0)
       expect(warn).not.toHaveBeenCalled()
     })
 
@@ -222,7 +257,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       })
       await waitForLoaderToFinish(host)
 
-      expect(host?.children).toHaveLength(0)
+      expect(renderedChildren(host!)).toHaveLength(0)
     })
 
     it('should render nothing when no plan is left to show', async () => {
@@ -231,7 +266,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       const { host } = await mountWidget('PaymentPlans', { purchaseAmount: 40000, plans: [] })
       await waitForLoaderToFinish(host)
 
-      expect(host?.children).toHaveLength(0)
+      expect(renderedChildren(host!)).toHaveLength(0)
     })
   })
 
@@ -258,15 +293,15 @@ describe('AlmaPaymentPlans behaviour', () => {
     const renderWidget = async (plans: EligibilityPlan[]) => {
       server.use(eligibilityPlans(plans))
       await mountWidget('PaymentPlans', { purchaseAmount: 45000, plans: configPlans })
-      await screen.findByTestId('widget-container')
+      await widget().findByTestId('widget-container')
     }
 
     it('hides the plan ineligible due to installments_count reason', async () => {
       await renderWidget(mockEligibilityWithHiddenPlan)
 
-      expect(screen.getByText('J+30')).toBeInTheDocument()
-      expect(screen.getByText('2x')).toBeInTheDocument()
-      expect(screen.queryByText('4x')).not.toBeInTheDocument()
+      expect(widget().getByText('J+30')).toBeInTheDocument()
+      expect(widget().getByText('2x')).toBeInTheDocument()
+      expect(widget().queryByText('4x')).not.toBeInTheDocument()
     })
   })
 
@@ -275,25 +310,26 @@ describe('AlmaPaymentPlans behaviour', () => {
       await mount()
       const onPageClick = vi.fn()
       document.body.addEventListener('click', onPageClick)
-      const third = screen.getAllByRole('option')[2]
+      const third = widget().getAllByRole('option')[2]
 
       await userEvent.click(third)
 
       expect(third).toHaveAttribute('aria-selected', 'true')
-      expect(await screen.findByTestId('modal-container')).toBeInTheDocument()
+      await vi.waitFor(() => expect(modal().getByTestId('modal-container')).toBeInTheDocument())
       expect(onPageClick).not.toHaveBeenCalled()
       document.body.removeEventListener('click', onPageClick)
     })
 
     it('should neither select a clicked plan that is not eligible nor open the modal', async () => {
+      // Hovering a plan selects it, so the click skips the hover.
+      const user = userEvent.setup({ skipHover: true })
       const { host } = await mount()
 
-      // userEvent.click hovers first, and hovering a plan selects it. This click has no hover.
-      fireEvent.click(screen.getAllByRole('option')[3])
+      await user.click(widget().getAllByRole('option')[3])
       await (host as AlmaPaymentPlans).updateComplete
 
-      expect(screen.getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'false')
-      expect(screen.queryByTestId('modal-container')).not.toBeInTheDocument()
+      expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'false')
+      expect(portals()).toHaveLength(0)
     })
   })
 
@@ -306,14 +342,31 @@ describe('AlmaPaymentPlans behaviour', () => {
     }
 
     it('should announce the first plan, then the suggested one', async () => {
+      // Held until the observer watches the shadow root, which exists once add() returns.
+      let respond = () => {}
+      const responded = new Promise<void>((resolve) => {
+        respond = resolve
+      })
+      server.use(
+        http.post(ELIGIBILITY_ENDPOINT, async () => {
+          await responded
+          return HttpResponse.json(plansWithIneligibleLast)
+        }),
+      )
+      const { host } = await mountWidget('PaymentPlans', {
+        purchaseAmount: 45000,
+        transitionDelay: -1,
+        suggestedPaymentPlan: 4,
+      })
+      const root = shadowRootOf(host!)
       const texts: string[] = []
       const observer = new MutationObserver(() => {
-        const text = document.querySelector('[role="alert"]')?.textContent ?? ''
+        const text = root.querySelector('[role="alert"]')?.textContent ?? ''
         if (text && texts.at(-1) !== text) texts.push(text)
       })
-      observer.observe(document.body, { subtree: true, childList: true, characterData: true })
+      observer.observe(root, { subtree: true, childList: true, characterData: true })
 
-      await mount(undefined, { suggestedPaymentPlan: 4 })
+      respond()
       await vi.waitFor(() => expect(texts).toHaveLength(2))
       observer.disconnect()
 
@@ -321,7 +374,7 @@ describe('AlmaPaymentPlans behaviour', () => {
         announcement(mockP2XEligiblePlan),
         announcement(mockP4XEligiblePlanWithFees),
       ])
-      expect(screen.getAllByRole('option')[2]).toHaveAttribute('aria-selected', 'true')
+      expect(widget().getAllByRole('option')[2]).toHaveAttribute('aria-selected', 'true')
     })
   })
 
@@ -331,7 +384,7 @@ describe('AlmaPaymentPlans behaviour', () => {
     const renderWidget = async (options: Omit<PaymentPlanWidgetOptions, 'container'>) => {
       const mounted = await mountWidget('PaymentPlans', options)
       host = mounted.host!
-      await vi.waitFor(() => screen.getByTestId('widget-container'))
+      await vi.waitFor(() => widget().getByTestId('widget-container'))
     }
 
     const advance = async (ms: number) => {
@@ -340,7 +393,7 @@ describe('AlmaPaymentPlans behaviour', () => {
     }
 
     const activePlan = () =>
-      document.querySelector('.alma-payment-plans-active-option')?.textContent ?? null
+      shadowRootOf(PAYMENT_PLANS_TAG).querySelector('[aria-selected="true"]')?.textContent ?? null
 
     // Checks every second, since a full cycle ends on the plan it started from.
     const expectNoCycling = async (plan: string | null) => {
@@ -378,10 +431,10 @@ describe('AlmaPaymentPlans behaviour', () => {
           suggestedPaymentPlan: [2],
         })
 
-        expect(screen.getByText(/2 x 225,00 €/)).toBeInTheDocument()
-        expect(screen.getByText('2x').className).toContain('active')
+        expect(widget().getByText(/2 x 225,00 €/)).toBeInTheDocument()
+        expect(widget().getByText('2x').className).toContain('active')
         await advance(1000)
-        expect(screen.getByText('3x').className).toContain('active')
+        expect(widget().getByText('3x').className).toContain('active')
       })
 
       it.each([0, null])(
@@ -407,7 +460,7 @@ describe('AlmaPaymentPlans behaviour', () => {
           suggestedPaymentPlan: null as unknown as number,
         })
         await host.updateComplete
-        const firstPlan = screen.getAllByRole('option')[0].textContent
+        const firstPlan = widget().getAllByRole('option')[0].textContent
 
         expect(activePlan()).toBe(firstPlan)
         await expectNoCycling(firstPlan)
@@ -433,7 +486,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       vi.advanceTimersByTime(1000)
       await (host as AlmaPaymentPlans).updateComplete
 
-      expect(screen.getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true')
+      expect(widget().getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true')
     })
 
     it('should announce nothing while removed, and announce once put back', async () => {
@@ -462,7 +515,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       container.append(element)
 
       await vi.waitFor(() =>
-        expect(screen.getByRole('alert')).toHaveTextContent('Plan sélectionné'),
+        expect(widget().getByRole('alert')).toHaveTextContent('Plan sélectionné'),
       )
     })
 
@@ -478,7 +531,7 @@ describe('AlmaPaymentPlans behaviour', () => {
           transitionDelay: transitionDelay as unknown as number,
         })
         const selectedIndex = () =>
-          screen
+          widget()
             .getAllByRole('option')
             .findIndex((plan) => plan.getAttribute('aria-selected') === 'true')
         const moves: number[] = []
@@ -500,16 +553,15 @@ describe('AlmaPaymentPlans behaviour', () => {
   })
 
   describe('modal', () => {
-    const portals = () => document.querySelectorAll('.ReactModalPortal')
     const modalPlan = () =>
-      document.querySelector('.alma-eligibility-modal-active-option')?.textContent
+      shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[aria-pressed="true"]')?.textContent
     const knowMore = () =>
-      screen.getByRole('button', {
+      widget().getByRole('button', {
         name: 'Ouvrir les options de paiement Alma pour en savoir plus',
       })
     const openModal = async () => {
       knowMore().click()
-      await screen.findByTestId('modal-close-button')
+      await vi.waitFor(() => modal().getByTestId('modal-close-button'))
     }
 
     it('should open with the plans of the widget, and send no request', async () => {
@@ -521,7 +573,7 @@ describe('AlmaPaymentPlans behaviour', () => {
         }),
       )
       await mountWidget('PaymentPlans', { purchaseAmount: 45000, transitionDelay: -1 })
-      await screen.findByTestId('widget-container')
+      await widget().findByTestId('widget-container')
 
       await openModal()
 
@@ -529,18 +581,50 @@ describe('AlmaPaymentPlans behaviour', () => {
       expect(modalPlan()).toBe('2x')
     })
 
+    it('should render one modal element in the shadow root of the widget, outside the root', async () => {
+      const { host } = await mount()
+
+      await openModal()
+
+      const [modalHost] = modalHosts()
+      expect(modalHosts()).toHaveLength(1)
+      expect(modalHost.parentNode).toBe(shadowRootOf(PAYMENT_PLANS_TAG))
+      expect(host?.children).toHaveLength(0)
+    })
+
+    it('should pass a new locale and new cards to the open modal', async () => {
+      const { host } = await mount()
+      await openModal()
+
+      Object.assign(host as AlmaPaymentPlans, { locale: 'en', cards: ['visa'] })
+      await (host as AlmaPaymentPlans).updateComplete
+
+      expect(modalHosts()[0]).toMatchObject({ locale: 'en', cards: ['visa'] })
+    })
+
     it('should open on the plan the shopper hovered', async () => {
       await mount()
-      await userEvent.hover(screen.getAllByRole('option')[1])
+      await userEvent.hover(widget().getAllByRole('option')[1])
 
       await openModal()
 
       expect(modalPlan()).toBe('3x')
     })
 
+    it('should open on the plan the shopper clicked', async () => {
+      // Hovering a plan selects it, so the click skips the hover.
+      const user = userEvent.setup({ skipHover: true })
+      const { host } = await mount()
+
+      await user.click(widget().getAllByRole('option')[1])
+      await (host as AlmaPaymentPlans).updateComplete
+
+      expect(modalPlan()).toBe('3x')
+    })
+
     it('should open on the first eligible plan when the current plan is not eligible', async () => {
       await mount()
-      fireEvent.mouseEnter(screen.getAllByRole('option')[3])
+      fireEvent.mouseEnter(widget().getAllByRole('option')[3])
 
       await openModal()
 
@@ -559,29 +643,27 @@ describe('AlmaPaymentPlans behaviour', () => {
     })
 
     it.each([
-      ['the close button', 'click', () => screen.getByTestId('modal-close-button').click()],
+      ['the close button', 'click', () => modal().getByTestId('modal-close-button').click()],
       [
         'Escape',
         'keydown',
         () =>
-          document
-            .querySelector('#alma-widget-modal-main-container')
-            ?.dispatchEvent(
-              new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
-            ),
+          portals()[0].dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
+          ),
       ],
       [
-        'an overlay click',
+        'a backdrop click',
         'click',
         () => {
-          const overlay = document.querySelector('.ReactModal__Overlay') as Element
+          const [dialog] = portals()
           ;['mousedown', 'mouseup', 'click'].forEach((type) =>
-            overlay.dispatchEvent(new MouseEvent(type, { bubbles: true })),
+            dialog.dispatchEvent(new MouseEvent(type, { bubbles: true })),
           )
         },
       ],
     ])(
-      'should call onModalClose once for %s, with the modal still open and the added event members',
+      'should call onModalClose once for %s, with the modal still open and the closing event',
       async (_name, type, close) => {
         let portalsDuringCallback: number | undefined
         const onModalClose = vi.fn(() => {
@@ -596,9 +678,8 @@ describe('AlmaPaymentPlans behaviour', () => {
         expect(onModalClose).toHaveBeenCalledOnce()
         expect(portalsDuringCallback).toBe(1)
         expect(portals()).toHaveLength(0)
-        const event = (onModalClose.mock.calls[0] as unknown[])[0] as Record<string, unknown>
+        const event = (onModalClose.mock.calls[0] as unknown[])[0] as Event
         expect(event.type).toBe(type)
-        expect(event.persist).toBeInstanceOf(Function)
       },
     )
 
@@ -617,7 +698,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       })
       await openModal()
 
-      screen.getByTestId('modal-close-button').click()
+      modal().getByTestId('modal-close-button').click()
       await (host as AlmaPaymentPlans).updateComplete
       window.removeEventListener('error', onPageError)
 
@@ -633,7 +714,6 @@ describe('AlmaPaymentPlans behaviour', () => {
       const replaced = mountWidget('PaymentPlans', { purchaseAmount: 45000 })
 
       expect(portals()).toHaveLength(0)
-      expect(document.body).not.toHaveClass('ReactModal__Body--open')
       expect(onModalClose).not.toHaveBeenCalled()
       await replaced
     })
@@ -648,6 +728,23 @@ describe('AlmaPaymentPlans behaviour', () => {
 
       expect(portals()).toHaveLength(0)
       expect(onModalClose).not.toHaveBeenCalled()
+    })
+
+    it('should not open by itself on a later update after the portal refused to open', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      vi.spyOn(HTMLDialogElement.prototype, 'getClientRects').mockReturnValueOnce(
+        [] as unknown as DOMRectList,
+      )
+      const { host } = await mount()
+
+      knowMore().click()
+      await (host as AlmaPaymentPlans).updateComplete
+      expect(portals()).toHaveLength(0)
+
+      ;(host as AlmaPaymentPlans).requestUpdate()
+      await (host as AlmaPaymentPlans).updateComplete
+
+      expect(portals()).toHaveLength(0)
     })
 
     it('should stay closed when the host comes back in a later task', async () => {
@@ -677,7 +774,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       server.use(eligibilityPlans(mockButtonPlans))
     })
 
-    it('should render both widgets, with the same main container ID', async () => {
+    it('should render both widgets', async () => {
       await mountWidget('PaymentPlans', {
         purchaseAmount: 40000,
         container: addContainer('alma-widget-first'),
@@ -688,14 +785,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       })
 
       // findAll resolves on the first widget, before the second one's response
-      await waitFor(() => expect(screen.getAllByTestId('widget-container')).toHaveLength(2))
-      const containers = screen.getAllByTestId('widget-container')
-
-      // Known bug: both widgets get the same ID. Merchant CSS and scripts select it,
-      // so only a release that may break them can fix it.
-      const widgetIds = containers.map((container) => container.id)
-      expect(widgetIds[0]).toBe('alma-widget-payment-plans-main-container')
-      expect(widgetIds[1]).toBe('alma-widget-payment-plans-main-container')
+      await waitFor(() => expect(widgetContainers()).toHaveLength(2))
     })
 
     describe('once the merchant empties one container', () => {
@@ -709,11 +799,11 @@ describe('AlmaPaymentPlans behaviour', () => {
         const other = addContainer('alma-widget-other')
         await mountWidget('PaymentPlans', { purchaseAmount: 45000, container: emptied })
         await mountWidget('PaymentPlans', { purchaseAmount: 45000, container: other })
-        await vi.waitFor(() => expect(screen.getAllByTestId('widget-container')).toHaveLength(2))
+        await vi.waitFor(() => expect(widgetContainers()).toHaveLength(2))
         const selectedIndex = () =>
-          Array.from(document.querySelectorAll(`${other} [role="option"]`)).findIndex(
-            (plan) => plan.getAttribute('aria-selected') === 'true',
-          )
+          Array.from(
+            shadowRootOf(`${other} ${PAYMENT_PLANS_TAG}`).querySelectorAll('[role="option"]'),
+          ).findIndex((plan) => plan.getAttribute('aria-selected') === 'true')
         expect(selectedIndex()).toBe(0)
 
         document.querySelector(emptied)?.replaceChildren()

@@ -11,8 +11,6 @@ const FILES = [
   'widgets.js',
   'widgets.umd.js',
   'widgets-wc.umd.js',
-  'widgets.css',
-  'widgets.min.css',
   'widgets.js.map',
   'widgets.umd.js.map',
 ]

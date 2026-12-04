@@ -1,4 +1,4 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 import { repeat } from 'lit/directives/repeat.js'
@@ -6,21 +6,30 @@ import { repeat } from 'lit/directives/repeat.js'
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.template'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/payment-plans/payment-plans.const'
-import { loaderTemplate } from '@/widgets/payment-plans/templates/loader/loader.template'
-import styles from '@/widgets/payment-plans/templates/payment-plans.module.css'
-import { planButtonTemplate } from '@/widgets/payment-plans/templates/plan-button/plan-button.template'
+import {
+  loaderStyles,
+  loaderTemplate,
+} from '@/widgets/payment-plans/templates/loader/loader.template'
+import paymentPlansCss from '@/widgets/payment-plans/templates/payment-plans.css?inline'
+import {
+  planButtonStyles,
+  planButtonTemplate,
+} from '@/widgets/payment-plans/templates/plan-button/plan-button.template'
 import { plansContentMessages } from '@/widgets/payment-plans/templates/plans-content.messages'
+
+export const plansContentStyles: CSSResultGroup = [
+  planButtonStyles,
+  loaderStyles,
+  unsafeCSS(paymentPlansCss),
+]
 
 type OpenEvent = MouseEvent | KeyboardEvent
 
 const isEnterOrSpace = (event: KeyboardEvent) => event.key === 'Enter' || event.key === ' '
 
 // No ID, no alma-* class, no hideBorder and no alert region.
-export const plansLoadingTemplate = (): TemplateResult => {
-  const classes = classMap({ [styles.widgetContainer]: true, [styles.pending]: true })
-  return html`<div class=${classes}>${loaderTemplate()}</div>`
-}
+export const plansLoadingTemplate = (): TemplateResult =>
+  html`<div class="root widget-container pending">${loaderTemplate()}</div>`
 
 export interface PlansContentParams {
   plans: EligibilityPlanToDisplay[]
@@ -44,10 +53,9 @@ const knowMoreTemplate = (
   intl: IntlShape,
 ): TemplateResult => {
   const classes = classMap({
-    [styles.knowMore]: true,
-    [styles.clickable]: true,
-    [styles.monochrome]: !!monochrome,
-    [STATIC_CUSTOMISATION_CLASSES.knowMoreAction]: true,
+    'know-more': true,
+    clickable: true,
+    monochrome: !!monochrome,
   })
   const onKeyDown = (event: KeyboardEvent) => {
     if (isEnterOrSpace(event)) {
@@ -66,8 +74,7 @@ const knowMoreTemplate = (
   >
     ${almaLogoTemplate({
       testId: 'Alma-Logo',
-      className: styles.logo,
-      color: monochrome ? 'var(--off-black)' : undefined,
+      color: monochrome ? 'var(--alma-off-black)' : undefined,
     })}
   </button>`
 }
@@ -75,13 +82,9 @@ const knowMoreTemplate = (
 const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateResult => {
   const { plans, current, monochrome, onPlanHover, onPlanLeave, onPlanKeyDown, onPlanClick } =
     params
-  const classes = classMap({
-    [styles.paymentPlans]: true,
-    [STATIC_CUSTOMISATION_CLASSES.eligibilityOptions]: true,
-  })
   // Keyed, so a button follows its plan when the list changes.
   return html`<div
-    class=${classes}
+    class="payment-plans"
     role="listbox"
     aria-label=${intl.formatMessage(plansContentMessages.listboxAriaLabel)}
   >
@@ -105,17 +108,15 @@ const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateRes
   </div>`
 }
 
+type InfoTemplateParams = Pick<PlansContentParams, 'isInfoClickable' | 'info' | 'onOpenModal'>
+
 const infoTemplate = (
-  { plans, current, isInfoClickable, info, onOpenModal }: PlansContentParams,
+  { isInfoClickable, info, onOpenModal }: InfoTemplateParams,
   intl: IntlShape,
 ): TemplateResult => {
-  const notEligible = !plans[current]?.eligible
   const classes = classMap({
-    [styles.info]: true,
-    [styles.notEligible]: notEligible,
-    [STATIC_CUSTOMISATION_CLASSES.notEligibleOption]: notEligible,
-    [styles.clickable]: isInfoClickable,
-    [STATIC_CUSTOMISATION_CLASSES.paymentInfo]: true,
+    info: true,
+    clickable: isInfoClickable,
   })
   const onKeyDown = (event: KeyboardEvent) => {
     if (isEnterOrSpace(event)) {
@@ -134,7 +135,7 @@ const infoTemplate = (
     @click=${isInfoClickable ? onOpenModal : nothing}
     @keydown=${isInfoClickable ? onKeyDown : nothing}
   >${info}</div>`
-  return html`<div role="region" aria-labelledby="payment-info-title" class=${styles.infoContainer}>
+  return html`<div role="region" aria-labelledby="payment-info-title" class="info-container">
     <div id="payment-info-title" class="sr-only" role="heading" aria-level="2">${title}</div>
     ${infoLine}
   </div>`
@@ -142,7 +143,7 @@ const infoTemplate = (
 
 // On one line, so the region holds no whitespace between announcements.
 const announcementTemplate = (text: string) =>
-  html`<div role="alert" aria-live="assertive" class=${styles.announceText}>${text}</div>`
+  html`<div role="alert" aria-live="assertive" class="root announce-text">${text}</div>`
 
 export const plansContentTemplate = (
   params: PlansContentParams,
@@ -150,22 +151,14 @@ export const plansContentTemplate = (
 ): TemplateResult => {
   const { monochrome, hideBorder, announceText } = params
   const rootClasses = classMap({
-    [styles.widgetContainer]: true,
-    [styles.hideBorder]: !!hideBorder,
-    [styles.monochrome]: !!monochrome,
-    [STATIC_CUSTOMISATION_CLASSES.container]: true,
-  })
-  const lineClasses = classMap({
-    [styles.primaryContainer]: true,
-    [STATIC_CUSTOMISATION_CLASSES.eligibilityLine]: true,
+    root: true,
+    'widget-container': true,
+    'hide-border': !!hideBorder,
+    monochrome: !!monochrome,
   })
   const title = intl.formatMessage(plansContentMessages.sectionTitle)
-  const widget = html`<div
-    id="alma-widget-payment-plans-main-container"
-    class=${rootClasses}
-    data-testid="widget-container"
-  >
-    <div role="region" aria-labelledby="payment-plans-title" class=${lineClasses}>
+  const widget = html`<div class=${rootClasses} data-testid="widget-container">
+    <div role="region" aria-labelledby="payment-plans-title" class="primary-container">
       <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">${title}</div>
       ${knowMoreTemplate(params, intl)}${plansTemplate(params, intl)}
     </div>
