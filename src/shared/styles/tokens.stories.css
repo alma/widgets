@@ -1,7 +1,7 @@
 .tokens {
   display: grid;
-  gap: 24px;
-  padding: 16px;
+  gap: var(--alma-spacing-lg);
+  padding: var(--alma-spacing-md);
   background: var(--alma-surface-white);
   color: var(--alma-text-default);
   font-family: var(--alma-font-family-inter);
@@ -13,7 +13,7 @@
 .colors {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  gap: var(--alma-spacing-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -21,7 +21,7 @@
 
 .color {
   display: flex;
-  gap: 12px;
+  gap: var(--alma-spacing-sm);
   align-items: center;
 }
 
@@ -105,7 +105,7 @@
 .spacings,
 .shadows {
   display: grid;
-  gap: 12px;
+  gap: var(--alma-spacing-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -113,7 +113,7 @@
 
 .spacing {
   display: flex;
-  gap: 12px;
+  gap: var(--alma-spacing-sm);
   align-items: center;
 }
 
@@ -128,7 +128,7 @@
 }
 
 .shadow {
-  padding: 16px;
+  padding: var(--alma-spacing-md);
   border-radius: var(--alma-border-radius-xs);
 }
 
