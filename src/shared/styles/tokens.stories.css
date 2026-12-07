@@ -1,7 +1,7 @@
 .tokens {
   display: grid;
-  gap: 24px;
-  padding: 16px;
+  gap: var(--alma-spacing-lg);
+  padding: var(--alma-spacing-md);
   background: var(--alma-surface-white);
   color: var(--alma-text-default);
   font-family: var(--alma-font-family-inter);
@@ -13,7 +13,7 @@
 .colors {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  gap: var(--alma-spacing-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -21,7 +21,7 @@
 
 .color {
   display: flex;
-  gap: 12px;
+  gap: var(--alma-spacing-sm);
   align-items: center;
 }
 
@@ -100,4 +100,62 @@
 
 .inter-semi-bold {
   font-weight: var(--alma-font-weight-semi-bold);
+}
+
+.spacings,
+.shadows {
+  display: grid;
+  gap: var(--alma-spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spacing {
+  display: flex;
+  gap: var(--alma-spacing-sm);
+  align-items: center;
+}
+
+.spacing-bar {
+  flex: none;
+  height: 20px;
+  background: var(--alma-icon-alma);
+}
+
+.shadows {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.shadow {
+  padding: var(--alma-spacing-md);
+  border-radius: var(--alma-border-radius-xs);
+}
+
+.shadow-sm {
+  box-shadow: var(--alma-shadow-sm);
+}
+
+.shadow-md {
+  box-shadow: var(--alma-shadow-md);
+}
+
+.spacing-2xs {
+  width: var(--alma-spacing-2xs);
+}
+
+.spacing-xs {
+  width: var(--alma-spacing-xs);
+}
+
+.spacing-sm {
+  width: var(--alma-spacing-sm);
+}
+
+.spacing-md {
+  width: var(--alma-spacing-md);
+}
+
+.spacing-lg {
+  width: var(--alma-spacing-lg);
 }
