@@ -94,7 +94,7 @@
 /* The small shadow at 75 %. */
 .badge > .indicator,
 .badge.many-plans > .selected {
-  box-shadow: 0 1.5px 2.25px 0 rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1.5px 2.25px #00000014;
 }
 
 .at-1 > .indicator {
