@@ -68,16 +68,24 @@ const renderAsHost = (args: HostArgs, intl: IntlShape): HTMLElement => {
             params.onClick(event, index)
             if (params.plans[index]?.eligible) select(index)
           },
-          // As in 4.x, hovering a plan of the badge selects it, and it stays when the pointer leaves.
+          // Hover only greys a plan, but stops the round where it is.
           onHover: (index) => {
             params.onHover?.(index)
-            if (params.variant === 'badge') select(index)
+            clearTimeout(timer)
           },
         },
         intl,
       ),
       frame,
     )
+  }
+
+  // In the badge, selection follows the focus. onHover can't tell a focus from a hover.
+  if (params.variant === 'badge') {
+    frame.addEventListener('focusin', (event) => {
+      const index = [...frame.querySelectorAll('button')].indexOf(event.target as HTMLButtonElement)
+      if (params.plans[index]?.eligible) select(index)
+    })
   }
 
   // One round over the eligible plans, back to the start plan with a fade, as PlanCyclingController.
@@ -112,12 +120,11 @@ const renderAsHost = (args: HostArgs, intl: IntlShape): HTMLElement => {
  *
  * **Try it**
  *
- * - **Badge**: hover a plan, click it or use the arrows. It turns white.
- * - **Modal**: hover greys a plan. Click it or use the arrows to turn it white.
+ * - **Mouse**: hover greys a plan. Click it to turn it white.
  * - **Keyboard**: click next to the plans, then press Tab. A blue ring shows the focus. The arrows,
- *   Home and End move it.
- * - **Rotation**: the badge goes through every plan, then fades back to the first one. Change the
- *   delay in Controls.
+ *   Home and End move it and turn the plan white. In the badge, Tab does too.
+ * - **Rotation**: the badge goes through every plan, then fades back to the first one. A hover, a
+ *   click or a key stops it. Change the delay in Controls.
  */
 const meta: Meta<PlanSelectorParams> = {
   tags: ['autodocs'],
@@ -169,7 +176,7 @@ export default meta
 
 type Story = StoryObj<PlanSelectorParams>
 
-/** Hover, click or use the arrows. */
+/** Hover greys a plan. A click, Tab or the arrows select it. */
 export const Badge: Story = {}
 
 /** Hover greys a plan, a click selects it. */
