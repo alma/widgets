@@ -16,6 +16,15 @@ export type PlanSelectorVariant = 'badge' | 'modal'
 
 export type PlanSelectorTransition = 'slide' | 'fade'
 
+export interface PlanSelectorChange {
+  // The plan under the white pill.
+  selected: number
+  // The plan whose text shows: the hovered one, else the selected one.
+  shown: number
+  // A click, Enter or Space on an eligible plan. The badge opens the modal.
+  clicked: boolean
+}
+
 export interface PlanSelectorParams {
   plans: EligibilityPlanToDisplay[]
   current: number
@@ -27,16 +36,9 @@ export interface PlanSelectorParams {
   describedBy?: string
   // The modal's skip link targets it.
   id?: string
-  // Arrows, Home and End. An async host returns `updateComplete`, so focus moves after the render.
-  // Must not reject.
-  onSelect: (index: number) => void | Promise<unknown>
-  // Every click, ineligible plans included: the badge stops them.
-  onClick: (event: MouseEvent, index: number) => void
-  // Mouse enter and touch start of every plan, ineligible ones included.
-  // Focus of eligible plans only, so a disabled plan never reacts to the keyboard.
-  onHover?: (index: number) => void
-  // Mouse leave, blur and touch end.
-  onLeave?: () => void
+  // Badge: a mouse hover only changes `shown`, focus and click select. Modal: click and arrows select.
+  // An async host returns `updateComplete`, so the modal's focus moves after the render. Must not reject.
+  onChange: (change: PlanSelectorChange) => void | Promise<unknown>
   // The end of the badge's round fades. Keep it until `current` changes again, or the fade stops.
   transition?: PlanSelectorTransition
 }
@@ -65,22 +67,20 @@ const getPlanShortName = (plan: EligibilityPlanToDisplay, intl: IntlShape): stri
   return `${plan.installments_count}x`
 }
 
-// No wrap: undefined past either end. Ineligible plans are skipped.
-const getKeyTarget = (
-  key: string,
-  index: number,
-  plans: EligibilityPlanToDisplay[],
-): number | undefined => {
-  const eligible = plans.flatMap((plan, planIndex) => (plan.eligible ? [planIndex] : []))
-  const position = eligible.indexOf(index)
-  const targets: Record<string, number | undefined> = {
-    ArrowLeft: eligible[position - 1],
-    ArrowRight: eligible[position + 1],
-    Home: eligible[0],
-    End: eligible[eligible.length - 1],
+// No wrap: undefined past either end. Ineligible plans count, so the keyboard reaches their limits.
+const getKeyTarget = (key: string, index: number, count: number): number | undefined => {
+  const targets: Record<string, number> = {
+    ArrowLeft: index - 1,
+    ArrowRight: index + 1,
+    Home: 0,
+    End: count - 1,
   }
-  return targets[key]
+  const target = targets[key]
+  return target >= 0 && target < count ? target : undefined
 }
+
+// Touch has no hover, and iOS takes a first tap that changes the page for a hover.
+const isMouse = (event: PointerEvent) => event.pointerType === 'mouse'
 
 const planKey = (plan: EligibilityPlanToDisplay) =>
   `p${plan.installments_count}x-d+${plan.deferred_days}-m+${plan.deferred_months}`
@@ -90,24 +90,35 @@ export const planSelectorTemplate = (
   intl: IntlShape,
 ): TemplateResult => {
   const { plans, current, variant, label, getAriaLabel, describedBy, id } = params
-  const { onSelect, onClick, onHover, onLeave, transition = 'slide' } = params
+  const { onChange, transition = 'slide' } = params
   const isBadge = variant === 'badge'
   const slides = plans.length <= MAX_SLIDING_PLANS
 
+  const select = (index: number, clicked = false) =>
+    onChange({ selected: index, shown: index, clicked })
+  const show = (index: number) => onChange({ selected: current, shown: index, clicked: false })
+  const badgeOnly = <T>(handler: T) => (isBadge ? handler : nothing)
+
   const handleKeyDown = async (event: KeyboardEvent, index: number) => {
-    if (!NAVIGATION_KEYS.includes(event.key) || !plans[index]?.eligible) {
+    if (!NAVIGATION_KEYS.includes(event.key)) {
       return
     }
     event.preventDefault()
-    const target = getKeyTarget(event.key, index, plans)
+    const target = getKeyTarget(event.key, index, plans.length)
     if (target === undefined) {
       return
     }
     const track = (event.currentTarget as HTMLElement).parentElement
-    await onSelect(target)
+    const focusTarget = () => track?.querySelectorAll('button')[target]?.focus()
+    // In the badge, the focus selects.
+    if (isBadge) {
+      focusTarget()
+      return
+    }
+    await select(target)
     // The modal keeps the focus when the plan doesn't change, as it always has.
-    if (isBadge || target !== current) {
-      track?.querySelectorAll('button')[target]?.focus()
+    if (target !== current) {
+      focusTarget()
     }
   }
 
@@ -123,9 +134,6 @@ export const planSelectorTemplate = (
     })
     // The badge marks every option. The modal only marks what differs from a plain button.
     const ariaDisabled = isBadge || !eligible ? String(!eligible) : undefined
-    const eligibleTabIndex = isBadge ? '0' : undefined
-    const hover = onHover ? () => onHover(index) : nothing
-    const leave = onLeave ?? nothing
     // No whitespace around the name, which Prettier would add: the button's textContent is the name.
     // prettier-ignore
     return html`<button
@@ -136,17 +144,14 @@ export const planSelectorTemplate = (
       aria-pressed=${ifDefined(isBadge ? undefined : String(isSelected))}
       aria-current=${ifDefined(!isBadge && isSelected ? 'true' : undefined)}
       aria-disabled=${ifDefined(ariaDisabled)}
-      tabindex=${ifDefined(eligible ? eligibleTabIndex : '-1')}
+      tabindex=${ifDefined(isBadge ? '0' : undefined)}
       aria-label=${getAriaLabel(plan, shortName)}
       aria-describedby=${ifDefined(describedBy)}
-      @mouseenter=${hover}
-      @touchstart=${hover}
-      @focus=${eligible ? hover : nothing}
-      @mouseleave=${leave}
-      @blur=${leave}
-      @touchend=${leave}
+      @pointerenter=${badgeOnly((event: PointerEvent) => isMouse(event) && show(index))}
+      @pointerleave=${badgeOnly((event: PointerEvent) => isMouse(event) && show(current))}
+      @focus=${badgeOnly(() => select(index))}
       @keydown=${(event: KeyboardEvent) => handleKeyDown(event, index)}
-      @click=${(event: MouseEvent) => onClick(event, index)}
+      @click=${() => select(index, eligible)}
     >${shortName}</button>`
   }
 

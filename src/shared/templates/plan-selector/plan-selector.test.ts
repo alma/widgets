@@ -47,8 +47,7 @@ const renderSelector = (overrides: Partial<PlanSelectorParams> = {}, locale: str
         label: 'Options de paiement disponibles',
         getAriaLabel: (_plan, shortName) => shortName,
         describedBy: 'payment-info',
-        onSelect: vi.fn(),
-        onClick: vi.fn(),
+        onChange: vi.fn(),
         ...overrides,
       },
       createIntl(locale),
@@ -181,43 +180,71 @@ describe('planSelectorTemplate', () => {
   })
 
   describe('events', () => {
-    it('should pass every click to the host, an ineligible plan included', () => {
-      const onClick = vi.fn()
-      renderSelector({ plans: mockDisplayPlansOneEligible, variant: 'badge', onClick })
+    // Only an eligible plan opens the modal.
+    it.each([
+      ['an eligible plan', 0, true],
+      ['an ineligible plan', 2, false],
+    ])('should select %s on a click', (_kind, index, clicked) => {
+      const onChange = vi.fn()
+      renderSelector({ plans: mockDisplayPlansOneEligible, variant: 'badge', onChange })
 
-      fireEvent.click(screen.getAllByRole('option')[2])
+      fireEvent.click(screen.getAllByRole('option')[index])
 
-      expect(onClick).toHaveBeenCalledExactlyOnceWith(expect.any(MouseEvent), 2)
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({ selected: index, shown: index, clicked })
     })
 
-    it.each(['mouseEnter', 'touchStart'] as const)('should call onHover on %s', (eventName) => {
-      const onHover = vi.fn()
-      renderSelector({ variant: 'badge', onHover })
+    it('should select a plan on a click in the modal', () => {
+      const onChange = vi.fn()
+      renderSelector({ onChange })
 
-      fireEvent[eventName](screen.getAllByRole('option')[3])
+      fireEvent.click(planButtons()[3])
 
-      expect(onHover).toHaveBeenCalledExactlyOnceWith(3)
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({ selected: 3, shown: 3, clicked: true })
     })
 
-    it.each(['mouseEnter', 'touchStart'] as const)(
-      'should call onHover on %s of an ineligible plan',
-      (eventName) => {
-        const onHover = vi.fn()
-        renderSelector({ variant: 'badge', plans: mockDisplayPlansOneEligible, onHover })
+    it.each([
+      ['an eligible plan', 0],
+      ['an ineligible plan', 1],
+    ])('should show %s that the mouse enters, but keep the selected one', (_kind, index) => {
+      const onChange = vi.fn()
+      renderSelector({ plans: mockDisplayPlansOneEligible, variant: 'badge', current: 2, onChange })
 
-        fireEvent[eventName](screen.getAllByRole('option')[1])
+      fireEvent.pointerEnter(screen.getAllByRole('option')[index], { pointerType: 'mouse' })
 
-        expect(onHover).toHaveBeenCalledExactlyOnceWith(1)
-      },
-    )
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({
+        selected: 2,
+        shown: index,
+        clicked: false,
+      })
+    })
 
-    it.each(['mouseLeave', 'touchEnd'] as const)('should call onLeave on %s', (eventName) => {
-      const onLeave = vi.fn()
-      renderSelector({ variant: 'badge', onLeave })
+    it('should show the selected plan again when the mouse leaves', () => {
+      const onChange = vi.fn()
+      renderSelector({ variant: 'badge', current: 2, onChange })
 
-      fireEvent[eventName](screen.getAllByRole('option')[3])
+      fireEvent.pointerLeave(screen.getAllByRole('option')[3], { pointerType: 'mouse' })
 
-      expect(onLeave).toHaveBeenCalledOnce()
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({ selected: 2, shown: 2, clicked: false })
+    })
+
+    // A tap selects through the click.
+    it.each(['pointerEnter', 'pointerLeave'] as const)('should ignore a touch %s', (eventName) => {
+      const onChange = vi.fn()
+      renderSelector({ variant: 'badge', onChange })
+
+      fireEvent[eventName](screen.getAllByRole('option')[3], { pointerType: 'touch' })
+
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it('should ignore the mouse over the modal', () => {
+      const onChange = vi.fn()
+      renderSelector({ onChange })
+
+      fireEvent.pointerEnter(planButtons()[3], { pointerType: 'mouse' })
+      fireEvent.pointerLeave(planButtons()[3], { pointerType: 'mouse' })
+
+      expect(onChange).not.toHaveBeenCalled()
     })
   })
 })

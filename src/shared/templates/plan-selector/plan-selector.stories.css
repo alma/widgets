@@ -10,3 +10,16 @@
   width: 596px;
   padding: 16px;
 }
+
+/* The widget's text, under the badge. The widget will give it its own look. */
+.badge-frame > .info {
+  margin-top: 8px;
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-sm-font-size);
+  line-height: var(--alma-paragraph-sm-line-height);
+}
+
+.badge-frame > .info p {
+  margin: 0;
+}

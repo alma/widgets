@@ -6,6 +6,7 @@ import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import {
+  type PlanSelectorChange,
   type PlanSelectorParams,
   planSelectorTemplate,
 } from '@/shared/templates/plan-selector/plan-selector.template'
@@ -17,23 +18,25 @@ const LABEL = 'Options de paiement disponibles'
 
 const SHORT_NAMES = ['P1X', 'M+1', '2x', '3x', '4x', '10x']
 
-// 3x is out of reach, so the arrows skip it.
+// 3x is out of reach. The keys stop on it all the same.
 const plansWithOneIneligible: EligibilityPlanToDisplay[] = mockDisplayPlansAllEligible.map(
   (plan, index) => (index === 3 ? { ...plan, eligible: false } : plan),
 )
 
-type Overrides = Partial<Omit<PlanSelectorParams, 'onSelect'>>
+type Overrides = Partial<Omit<PlanSelectorParams, 'onChange'>>
 
-// Plays the host: each selection renders the template again, synchronously by default.
+// Plays the host: each change renders the template again, synchronously by default.
 const renderSelector = (
   overrides: Overrides = {},
   rerender: (doRender: () => void) => void | Promise<unknown> = (doRender) => doRender(),
 ) => {
   const container = document.createElement('div')
   document.body.append(container)
-  const onSelect = vi.fn()
+  const onChange = vi.fn()
   const renderAt = (current: number): void => {
-    onSelect.mockImplementation((index: number) => rerender(() => renderAt(index)))
+    onChange.mockImplementation(({ selected }: PlanSelectorChange) =>
+      rerender(() => renderAt(selected)),
+    )
     render(
       planSelectorTemplate(
         {
@@ -42,10 +45,9 @@ const renderSelector = (
           label: LABEL,
           getAriaLabel: (_plan, shortName) => `Plan ${shortName}`,
           describedBy: 'payment-info',
-          onClick: vi.fn(),
           ...overrides,
           current,
-          onSelect,
+          onChange,
         },
         intl,
       ),
@@ -53,11 +55,13 @@ const renderSelector = (
     )
   }
   renderAt(overrides.current ?? 0)
-  return { container, onSelect }
+  return { container, onChange }
 }
 
 // The buttons of either variant.
 const plans = () => Array.from(document.querySelectorAll<HTMLButtonElement>('button.plan'))
+
+const selection = (index: number) => ({ selected: index, shown: index, clicked: false })
 
 describe('planSelectorTemplate', () => {
   it.each([
@@ -82,31 +86,23 @@ describe('planSelectorTemplate', () => {
   })
 
   describe('focus', () => {
-    it('should call onHover when an eligible plan takes the focus', () => {
-      const onHover = vi.fn()
-      renderSelector({ variant: 'badge', onHover })
+    it.each([
+      ['an eligible plan', 0],
+      ['an ineligible plan', 1],
+    ])('should select %s that takes the focus in the badge', (_kind, index) => {
+      const { onChange } = renderSelector({ variant: 'badge', plans: mockDisplayPlansOneEligible })
+
+      fireEvent.focus(plans()[index])
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(selection(index))
+    })
+
+    it('should not select a plan that takes the focus in the modal', () => {
+      const { onChange } = renderSelector()
 
       fireEvent.focus(plans()[3])
 
-      expect(onHover).toHaveBeenCalledExactlyOnceWith(3)
-    })
-
-    it('should not call onHover when an ineligible plan takes the focus', () => {
-      const onHover = vi.fn()
-      renderSelector({ variant: 'badge', plans: mockDisplayPlansOneEligible, onHover })
-
-      fireEvent.focus(plans()[1])
-
-      expect(onHover).not.toHaveBeenCalled()
-    })
-
-    it('should call onLeave when a plan loses the focus', () => {
-      const onLeave = vi.fn()
-      renderSelector({ variant: 'badge', onLeave })
-
-      fireEvent.blur(plans()[3])
-
-      expect(onLeave).toHaveBeenCalledOnce()
+      expect(onChange).not.toHaveBeenCalled()
     })
   })
 
@@ -123,27 +119,21 @@ describe('planSelectorTemplate', () => {
       expect(screen.queryByRole('heading')).not.toBeInTheDocument()
     })
 
+    // An ineligible plan stays in the Tab order, so the keyboard reaches its limits.
     it.each([
-      ['an eligible plan', 0, 'false', '0'],
-      ['an ineligible plan', 1, 'true', '-1'],
-    ])('should set aria-disabled and tabindex for %s', (_kind, index, ariaDisabled, tabindex) => {
-      // When no plan is eligible, the current plan is an ineligible one.
-      renderSelector({ variant: 'badge', plans: mockDisplayPlansOneEligible, current: 1 })
+      ['an eligible plan', 0, 'false', 'false'],
+      ['an ineligible plan', 1, 'true', 'true'],
+    ])(
+      'should mark %s as disabled or not, and keep it in the Tab order',
+      (_kind, index, ariaDisabled, ariaSelected) => {
+        renderSelector({ variant: 'badge', plans: mockDisplayPlansOneEligible, current: 1 })
 
-      const option = screen.getAllByRole('option')[index]
-      expect(option).toHaveAttribute('aria-disabled', ariaDisabled)
-      expect(option).toHaveAttribute('tabindex', tabindex)
-    })
-
-    // A hovered plan becomes current while the focus stays on another one.
-    it('should focus the target even when it is already the current plan', async () => {
-      renderSelector({ variant: 'badge', current: 3 })
-      plans()[2].focus()
-
-      fireEvent.keyDown(plans()[2], { key: 'ArrowRight' })
-
-      await vi.waitFor(() => expect(plans()[3]).toHaveFocus())
-    })
+        const option = screen.getAllByRole('option')[index]
+        expect(option).toHaveAttribute('aria-disabled', ariaDisabled)
+        expect(option).toHaveAttribute('aria-selected', ariaSelected)
+        expect(option).toHaveAttribute('tabindex', '0')
+      },
+    )
   })
 
   describe('modal', () => {
@@ -181,15 +171,14 @@ describe('planSelectorTemplate', () => {
       })
     })
 
-    it('should disable an ineligible plan', () => {
+    it('should mark an ineligible plan as disabled', () => {
       renderSelector({ plans: plansWithOneIneligible })
 
       expect(plans()[3]).toHaveAttribute('aria-disabled', 'true')
-      expect(plans()[3]).toHaveAttribute('tabindex', '-1')
     })
 
     it('should not move focus when the key targets the plan already selected', async () => {
-      const { onSelect } = renderSelector({ current: 0 })
+      const { onChange } = renderSelector({ current: 0 })
       plans()[2].focus()
 
       fireEvent.keyDown(plans()[2], { key: 'Home' })
@@ -197,7 +186,7 @@ describe('planSelectorTemplate', () => {
         setTimeout(resolve, 0)
       })
 
-      expect(onSelect).toHaveBeenCalledWith(0)
+      expect(onChange).toHaveBeenCalledWith(selection(0))
       expect(plans()[2]).toHaveFocus()
     })
 
@@ -224,24 +213,26 @@ describe('planSelectorTemplate', () => {
 
   describe.each(['badge', 'modal'] as const)('keyboard in the %s', (variant) => {
     it.each([
-      ['ArrowRight', 2, 4],
-      ['ArrowLeft', 4, 2],
+      ['ArrowRight', 2, 3],
+      ['ArrowRight', 3, 4],
+      ['ArrowLeft', 4, 3],
       ['Home', 4, 0],
       ['End', 2, 5],
     ])(
-      'should select and focus the plan that %s targets, past ineligible plans',
+      'should select and focus the plan that %s targets from %i, ineligible plans included',
       async (key, from, to) => {
-        const { onSelect } = renderSelector({
+        const { onChange } = renderSelector({
           variant,
           plans: plansWithOneIneligible,
           current: from,
         })
         plans()[from].focus()
+        onChange.mockClear()
 
         const notPrevented = fireEvent.keyDown(plans()[from], { key })
 
         expect(notPrevented).toBe(false)
-        expect(onSelect).toHaveBeenCalledExactlyOnceWith(to)
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(selection(to))
         await vi.waitFor(() => expect(plans()[to]).toHaveFocus())
       },
     )
@@ -250,30 +241,21 @@ describe('planSelectorTemplate', () => {
       ['ArrowLeft', 0],
       ['ArrowRight', 5],
     ])('should not wrap on %s at the edge', (key, edge) => {
-      const { onSelect } = renderSelector({ variant, current: edge })
+      const { onChange } = renderSelector({ variant, current: edge })
 
       const notPrevented = fireEvent.keyDown(plans()[edge], { key })
 
       expect(notPrevented).toBe(false)
-      expect(onSelect).not.toHaveBeenCalled()
+      expect(onChange).not.toHaveBeenCalled()
     })
 
     it('should keep the default action of other keys', () => {
-      const { onSelect } = renderSelector({ variant })
+      const { onChange } = renderSelector({ variant })
 
       const notPrevented = fireEvent.keyDown(plans()[0], { key: 'Enter' })
 
       expect(notPrevented).toBe(true)
-      expect(onSelect).not.toHaveBeenCalled()
-    })
-
-    it('should ignore the keys of an ineligible plan', () => {
-      const { onSelect } = renderSelector({ variant, plans: plansWithOneIneligible })
-
-      const notPrevented = fireEvent.keyDown(plans()[3], { key: 'ArrowRight' })
-
-      expect(notPrevented).toBe(true)
-      expect(onSelect).not.toHaveBeenCalled()
+      expect(onChange).not.toHaveBeenCalled()
     })
   })
 })
