@@ -32,7 +32,8 @@ export interface PlanSelectorParams {
   onSelect: (index: number) => void | Promise<unknown>
   // Every click, ineligible plans included: the badge stops them.
   onClick: (event: MouseEvent, index: number) => void
-  // Mouse enter, touch start, and focus of an eligible plan.
+  // Mouse enter and touch start of every plan, ineligible ones included.
+  // Focus of eligible plans only, so a disabled plan never reacts to the keyboard.
   onHover?: (index: number) => void
   // Mouse leave, blur and touch end.
   onLeave?: () => void

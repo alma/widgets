@@ -199,6 +199,18 @@ describe('planSelectorTemplate', () => {
       expect(onHover).toHaveBeenCalledExactlyOnceWith(3)
     })
 
+    it.each(['mouseEnter', 'touchStart'] as const)(
+      'should call onHover on %s of an ineligible plan',
+      (eventName) => {
+        const onHover = vi.fn()
+        renderSelector({ variant: 'badge', plans: mockDisplayPlansOneEligible, onHover })
+
+        fireEvent[eventName](screen.getAllByRole('option')[1])
+
+        expect(onHover).toHaveBeenCalledExactlyOnceWith(1)
+      },
+    )
+
     it.each(['mouseLeave', 'touchEnd'] as const)('should call onLeave on %s', (eventName) => {
       const onLeave = vi.fn()
       renderSelector({ variant: 'badge', onLeave })
