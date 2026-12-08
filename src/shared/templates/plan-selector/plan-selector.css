@@ -9,13 +9,6 @@
   background: var(--alma-surface-default);
 }
 
-/* The badge is the modal at 75 %. */
-.badge {
-  height: 30px;
-  padding: calc(var(--alma-spacing-2xs) * 0.75);
-  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
-}
-
 /* An absolutely positioned item can only sit in a cell of the explicit grid. Up to 12 plans. */
 .count-1 {
   grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -82,19 +75,9 @@
   transition: transform 0.2s ease-in;
 }
 
-.badge > .indicator {
-  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
-}
-
 .many-plans > .selected {
   background: var(--alma-surface-white);
   box-shadow: var(--alma-shadow-sm);
-}
-
-/* The small shadow at 75 %. */
-.badge > .indicator,
-.badge.many-plans > .selected {
-  box-shadow: 0 1.5px 2.25px #00000014;
 }
 
 .at-1 > .indicator {
@@ -183,14 +166,6 @@
   letter-spacing: var(--alma-paragraph-sm-letter-spacing);
   white-space: nowrap;
   cursor: pointer;
-}
-
-.badge > .plan {
-  padding: 0 calc(var(--alma-spacing-xs) * 0.75);
-  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
-  font-size: calc(var(--alma-paragraph-sm-font-size) * 0.75);
-  line-height: calc(var(--alma-paragraph-sm-line-height) * 0.75);
-  letter-spacing: calc(var(--alma-paragraph-sm-letter-spacing) * 0.75);
 }
 
 /* A sticky hover after a tap would look like a second selected plan. */

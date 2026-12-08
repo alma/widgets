@@ -43,11 +43,11 @@ const renderSelector = (overrides: Partial<PlanSelectorParams> = {}, locale: str
       {
         plans: mockDisplayPlansAllEligible,
         current: 0,
-        variant: 'modal',
         label: 'Options de paiement disponibles',
         getAriaLabel: (_plan, shortName) => shortName,
         describedBy: 'payment-info',
-        onChange: vi.fn(),
+        onSelect: vi.fn(),
+        onClick: vi.fn(),
         ...overrides,
       },
       createIntl(locale),
@@ -57,7 +57,9 @@ const renderSelector = (overrides: Partial<PlanSelectorParams> = {}, locale: str
 const renderPlan = (plan: EligibilityPlanToDisplay, locale: string = Locale.fr) =>
   renderSelector({ plans: [plan] }, locale)
 
-const planButtons = () => screen.getAllByRole('button')
+const options = () => screen.getAllByRole('option')
+
+const track = () => screen.getByRole('listbox')
 
 // 2x, 3x and so on.
 const plansOf = (count: number): EligibilityPlanToDisplay[] =>
@@ -71,7 +73,7 @@ describe('planSelectorTemplate', () => {
     it('should name each plan', () => {
       renderSelector()
 
-      expect(planButtons().map((button) => button.textContent)).toEqual([
+      expect(options().map((option) => option.textContent)).toEqual([
         'P1X',
         'M+1',
         '2x',
@@ -85,7 +87,7 @@ describe('planSelectorTemplate', () => {
     it('should name a plan with deferred days and months after its days', () => {
       renderPlan({ ...mockP1XEligiblePlan, deferred_days: 30, deferred_months: 1 })
 
-      expect(screen.getByRole('button').textContent).toBe('J+30')
+      expect(screen.getByRole('option').textContent).toBe('J+30')
     })
 
     it('should pass the short name to getAriaLabel', () => {
@@ -112,35 +114,34 @@ describe('planSelectorTemplate', () => {
       ])('should name a %s plan as the message fixture does', (_kind, plan, id, values) => {
         renderPlan(plan, locale)
 
-        expect(screen.getByRole('button').textContent).toBe(fixtureText(locale, id, values))
+        expect(screen.getByRole('option').textContent).toBe(fixtureText(locale, id, values))
       })
     })
   })
 
   describe('classes', () => {
-    it.each([
-      ['badge', 'listbox'],
-      ['modal', 'group'],
-    ] as const)('should give the %s track its variant and position', (variant, role) => {
-      renderSelector({ variant, current: 2 })
+    it('should give the track its position', () => {
+      renderSelector({ current: 2 })
 
-      expect(screen.getByRole(role)).toHaveClass('plan-selector', variant, 'count-6', 'at-2', {
-        exact: true,
-      })
+      expect(track()).toHaveClass('plan-selector', 'count-6', 'at-2', { exact: true })
+    })
+
+    it("should add the parent's class to the track", () => {
+      renderSelector({ className: 'badge' })
+
+      expect(track()).toHaveClass('plan-selector', 'badge', 'count-6', 'at-0', { exact: true })
     })
 
     it('should add the fade class for a fade', () => {
       renderSelector({ transition: 'fade' })
 
-      expect(screen.getByRole('group')).toHaveClass('fade')
+      expect(track()).toHaveClass('fade')
     })
 
     it('should place the indicator for 12 plans', () => {
       const container = renderSelector({ plans: plansOf(12), current: 11 })
 
-      expect(screen.getByRole('group')).toHaveClass('plan-selector', 'modal', 'count-12', 'at-11', {
-        exact: true,
-      })
+      expect(track()).toHaveClass('plan-selector', 'count-12', 'at-11', { exact: true })
       expect(container.querySelectorAll('.indicator')).toHaveLength(1)
     })
 
@@ -148,16 +149,14 @@ describe('planSelectorTemplate', () => {
     it('should render no indicator past 12 plans', () => {
       const container = renderSelector({ plans: plansOf(13), current: 12, transition: 'fade' })
 
-      expect(screen.getByRole('group')).toHaveClass('plan-selector', 'modal', 'many-plans', {
-        exact: true,
-      })
+      expect(track()).toHaveClass('plan-selector', 'many-plans', { exact: true })
       expect(container.querySelector('.indicator')).not.toBeInTheDocument()
     })
 
     it('should give each plan the classes of its state', () => {
-      renderSelector({ plans: mockDisplayPlansOneEligible, variant: 'badge', current: 1 })
+      renderSelector({ plans: mockDisplayPlansOneEligible, current: 1 })
 
-      const [eligible, ineligibleSelected, ineligible] = screen.getAllByRole('option')
+      const [eligible, ineligibleSelected, ineligible] = options()
       expect(eligible).toHaveClass('plan selectable', { exact: true })
       expect(ineligibleSelected).toHaveClass('plan selected not-eligible', { exact: true })
       expect(ineligible).toHaveClass('plan not-eligible', { exact: true })
@@ -169,82 +168,63 @@ describe('planSelectorTemplate', () => {
 
     const indicators = container.querySelectorAll('.indicator')
     expect(indicators).toHaveLength(1)
-    expect(indicators[0].nextElementSibling).toBe(planButtons()[0])
-    planButtons().forEach((button) => expect(button).toHaveAttribute('type', 'button'))
+    expect(indicators[0].nextElementSibling).toBe(options()[0])
+    options().forEach((option) => expect(option).toHaveAttribute('type', 'button'))
   })
 
-  it.each(['badge', 'modal'] as const)('should give the %s track its ID', (variant) => {
-    const container = renderSelector({ variant, id: 'payment-plans' })
+  it('should give the track its ID', () => {
+    renderSelector({ id: 'payment-plans' })
 
-    expect(container.querySelector('.plan-selector')).toHaveAttribute('id', 'payment-plans')
+    expect(track()).toHaveAttribute('id', 'payment-plans')
   })
 
   describe('events', () => {
-    // Only an eligible plan opens the modal.
     it.each([
-      ['an eligible plan', 0, true],
-      ['an ineligible plan', 2, false],
-    ])('should select %s on a click', (_kind, index, clicked) => {
-      const onChange = vi.fn()
-      renderSelector({ plans: mockDisplayPlansOneEligible, variant: 'badge', onChange })
+      ['an eligible plan', 0],
+      ['an ineligible plan', 2],
+    ])('should pass a click on %s to onClick', (_kind, index) => {
+      const onClick = vi.fn()
+      const onSelect = vi.fn()
+      renderSelector({ plans: mockDisplayPlansOneEligible, onClick, onSelect })
 
-      fireEvent.click(screen.getAllByRole('option')[index])
+      fireEvent.click(options()[index])
 
-      expect(onChange).toHaveBeenCalledExactlyOnceWith({ selected: index, shown: index, clicked })
-    })
-
-    it('should select a plan on a click in the modal', () => {
-      const onChange = vi.fn()
-      renderSelector({ onChange })
-
-      fireEvent.click(planButtons()[3])
-
-      expect(onChange).toHaveBeenCalledExactlyOnceWith({ selected: 3, shown: 3, clicked: true })
+      expect(onClick).toHaveBeenCalledExactlyOnceWith(index)
+      expect(onSelect).not.toHaveBeenCalled()
     })
 
     it.each([
       ['an eligible plan', 0],
       ['an ineligible plan', 1],
-    ])('should show %s that the mouse enters, but keep the selected one', (_kind, index) => {
-      const onChange = vi.fn()
-      renderSelector({ plans: mockDisplayPlansOneEligible, variant: 'badge', current: 2, onChange })
+    ])('should select %s that the mouse enters', (_kind, index) => {
+      const onSelect = vi.fn()
+      renderSelector({ plans: mockDisplayPlansOneEligible, current: 2, onSelect })
 
-      fireEvent.pointerEnter(screen.getAllByRole('option')[index], { pointerType: 'mouse' })
+      fireEvent.pointerEnter(options()[index], { pointerType: 'mouse' })
 
-      expect(onChange).toHaveBeenCalledExactlyOnceWith({
-        selected: 2,
-        shown: index,
-        clicked: false,
-      })
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith(index)
     })
 
-    it('should show the selected plan again when the mouse leaves', () => {
-      const onChange = vi.fn()
-      renderSelector({ variant: 'badge', current: 2, onChange })
+    // As in the modal, where only a click or Enter selects.
+    it('should ignore hover and focus without onSelect', () => {
+      const onClick = vi.fn()
+      renderSelector({ onSelect: undefined, onClick })
 
-      fireEvent.pointerLeave(screen.getAllByRole('option')[3], { pointerType: 'mouse' })
+      fireEvent.pointerEnter(options()[3], { pointerType: 'mouse' })
+      fireEvent.focus(options()[3])
 
-      expect(onChange).toHaveBeenCalledExactlyOnceWith({ selected: 2, shown: 2, clicked: false })
+      expect(onClick).not.toHaveBeenCalled()
+      expect(options()[0]).toHaveAttribute('aria-selected', 'true')
     })
 
     // A tap selects through the click.
-    it.each(['pointerEnter', 'pointerLeave'] as const)('should ignore a touch %s', (eventName) => {
-      const onChange = vi.fn()
-      renderSelector({ variant: 'badge', onChange })
+    it('should ignore a touch entering a plan', () => {
+      const onSelect = vi.fn()
+      renderSelector({ onSelect })
 
-      fireEvent[eventName](screen.getAllByRole('option')[3], { pointerType: 'touch' })
+      fireEvent.pointerEnter(options()[3], { pointerType: 'touch' })
 
-      expect(onChange).not.toHaveBeenCalled()
-    })
-
-    it('should ignore the mouse over the modal', () => {
-      const onChange = vi.fn()
-      renderSelector({ onChange })
-
-      fireEvent.pointerEnter(planButtons()[3], { pointerType: 'mouse' })
-      fireEvent.pointerLeave(planButtons()[3], { pointerType: 'mouse' })
-
-      expect(onChange).not.toHaveBeenCalled()
+      expect(onSelect).not.toHaveBeenCalled()
     })
   })
 })

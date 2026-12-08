@@ -11,34 +11,26 @@ import { planSelectorMessages } from '@/shared/templates/plan-selector/plan-sele
 
 export const planSelectorStyles: CSSResult = unsafeCSS(planSelectorCss)
 
-// The badge is a listbox at 75 % of the modal's size. The modal is a group of toggle buttons.
-export type PlanSelectorVariant = 'badge' | 'modal'
-
 export type PlanSelectorTransition = 'slide' | 'fade'
 
-export interface PlanSelectorChange {
-  // The plan under the white pill.
-  selected: number
-  // The plan whose text shows: the hovered one, else the selected one.
-  shown: number
-  // A click, Enter or Space on an eligible plan. The badge opens the modal.
-  clicked: boolean
-}
-
+// The selector only says what the shopper did. The parent decides what each move does.
 export interface PlanSelectorParams {
   plans: EligibilityPlanToDisplay[]
   current: number
-  variant: PlanSelectorVariant
-  // Names the badge's listbox, or the hidden heading above the modal's group.
+  // Names the listbox.
   label: string
   // What a screen reader reads for a plan. Each widget words it.
   getAriaLabel: (plan: EligibilityPlanToDisplay, shortName: string) => string
   describedBy?: string
   // The modal's skip link targets it.
   id?: string
-  // Badge: a mouse hover only changes `shown`, focus and click select. Modal: click and arrows select.
-  // An async host returns `updateComplete`, so the modal's focus moves after the render. Must not reject.
-  onChange: (change: PlanSelectorChange) => void | Promise<unknown>
+  // One class, which the parent's CSS styles, such as the badge at 75 %.
+  className?: string
+  // Mouse hover and focus, so the arrows, Home and End too, ineligible plans included.
+  // Without it, as in the modal, the keys only move the focus and a click selects.
+  onSelect?: (index: number) => void
+  // Click, Enter, Space and tap, ineligible plans included.
+  onClick: (index: number) => void
   // The end of the badge's round fades. Keep it until `current` changes again, or the fade stops.
   transition?: PlanSelectorTransition
 }
@@ -67,7 +59,7 @@ const getPlanShortName = (plan: EligibilityPlanToDisplay, intl: IntlShape): stri
   return `${plan.installments_count}x`
 }
 
-// No wrap: undefined past either end. Ineligible plans count, so the keyboard reaches their limits.
+// No wrap: undefined past either end.
 const getKeyTarget = (key: string, index: number, count: number): number | undefined => {
   const targets: Record<string, number> = {
     ArrowLeft: index - 1,
@@ -89,36 +81,24 @@ export const planSelectorTemplate = (
   params: PlanSelectorParams,
   intl: IntlShape,
 ): TemplateResult => {
-  const { plans, current, variant, label, getAriaLabel, describedBy, id } = params
-  const { onChange, transition = 'slide' } = params
-  const isBadge = variant === 'badge'
+  const { plans, current, label, getAriaLabel, describedBy, id, className } = params
+  const { onSelect, onClick, transition = 'slide' } = params
   const slides = plans.length <= MAX_SLIDING_PLANS
 
-  const select = (index: number, clicked = false) =>
-    onChange({ selected: index, shown: index, clicked })
-  const show = (index: number) => onChange({ selected: current, shown: index, clicked: false })
-  const badgeOnly = <T>(handler: T) => (isBadge ? handler : nothing)
+  const hoverListener = (index: number) =>
+    onSelect ? (event: PointerEvent) => isMouse(event) && onSelect(index) : nothing
+  const focusListener = (index: number) => (onSelect ? () => onSelect(index) : nothing)
 
-  const handleKeyDown = async (event: KeyboardEvent, index: number) => {
+  // The keys only move the focus, which selects with onSelect.
+  const handleKeyDown = (event: KeyboardEvent, index: number) => {
     if (!NAVIGATION_KEYS.includes(event.key)) {
       return
     }
     event.preventDefault()
     const target = getKeyTarget(event.key, index, plans.length)
-    if (target === undefined) {
-      return
-    }
-    const track = (event.currentTarget as HTMLElement).parentElement
-    const focusTarget = () => track?.querySelectorAll('button')[target]?.focus()
-    // In the badge, the focus selects.
-    if (isBadge) {
-      focusTarget()
-      return
-    }
-    await select(target)
-    // The modal keeps the focus when the plan doesn't change, as it always has.
-    if (target !== current) {
-      focusTarget()
+    if (target !== undefined) {
+      const track = (event.currentTarget as HTMLElement).parentElement
+      track?.querySelectorAll('button')[target]?.focus()
     }
   }
 
@@ -132,32 +112,27 @@ export const planSelectorTemplate = (
       selectable: eligible && !isSelected,
       'not-eligible': !eligible,
     })
-    // The badge marks every option. The modal only marks what differs from a plain button.
-    const ariaDisabled = isBadge || !eligible ? String(!eligible) : undefined
     // No whitespace around the name, which Prettier would add: the button's textContent is the name.
     // prettier-ignore
     return html`<button
       type="button"
       class=${classes}
-      role=${ifDefined(isBadge ? 'option' : undefined)}
-      aria-selected=${ifDefined(isBadge ? String(isSelected) : undefined)}
-      aria-pressed=${ifDefined(isBadge ? undefined : String(isSelected))}
-      aria-current=${ifDefined(!isBadge && isSelected ? 'true' : undefined)}
-      aria-disabled=${ifDefined(ariaDisabled)}
-      tabindex=${ifDefined(isBadge ? '0' : undefined)}
+      role="option"
+      aria-selected=${String(isSelected)}
+      aria-disabled=${String(!eligible)}
+      tabindex="0"
       aria-label=${getAriaLabel(plan, shortName)}
       aria-describedby=${ifDefined(describedBy)}
-      @pointerenter=${badgeOnly((event: PointerEvent) => isMouse(event) && show(index))}
-      @pointerleave=${badgeOnly((event: PointerEvent) => isMouse(event) && show(current))}
-      @focus=${badgeOnly(() => select(index))}
+      @pointerenter=${hoverListener(index)}
+      @focus=${focusListener(index)}
       @keydown=${(event: KeyboardEvent) => handleKeyDown(event, index)}
-      @click=${() => select(index, eligible)}
+      @click=${() => onClick(index)}
     >${shortName}</button>`
   }
 
   const trackClasses = classMap({
     'plan-selector': true,
-    [variant]: true,
+    ...(className ? { [className]: true } : {}),
     [`count-${plans.length}`]: slides,
     [`at-${current}`]: slides,
     fade: slides && transition === 'fade',
@@ -166,22 +141,7 @@ export const planSelectorTemplate = (
   // The white pill under the selected plan, which slides from one plan to the next.
   // Past 12 plans, the selected plan takes its look instead.
   const indicator = slides ? html`<span class="indicator" aria-hidden="true"></span>` : nothing
-  const content = html`${indicator}${repeat(plans, planKey, planTemplate)}`
-
-  if (isBadge) {
-    return html`<div id=${ifDefined(id)} class=${trackClasses} role="listbox" aria-label=${label}>
-      ${content}
-    </div>`
-  }
-  return html`<div>
-    <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">${label}</div>
-    <div
-      id=${ifDefined(id)}
-      class=${trackClasses}
-      role="group"
-      aria-labelledby="payment-plans-title"
-    >
-      ${content}
-    </div>
+  return html`<div id=${ifDefined(id)} class=${trackClasses} role="listbox" aria-label=${label}>
+    ${indicator}${repeat(plans, planKey, planTemplate)}
   </div>`
 }
