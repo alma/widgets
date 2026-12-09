@@ -43,7 +43,6 @@ export interface PlansContentParams {
   // The know-more button, and the info line when clickable.
   onOpenModal: (event: OpenEvent) => void
   onPlanHover: (index: number) => void
-  onPlanLeave: () => void
   onPlanKeyDown: (event: KeyboardEvent, index: number) => void
   onPlanClick: (event: MouseEvent, index: number) => void
 }
@@ -80,8 +79,7 @@ const knowMoreTemplate = (
 }
 
 const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateResult => {
-  const { plans, current, monochrome, onPlanHover, onPlanLeave, onPlanKeyDown, onPlanClick } =
-    params
+  const { plans, current, monochrome, onPlanHover, onPlanKeyDown, onPlanClick } = params
   // Keyed, so a button follows its plan when the list changes.
   return html`<div
     class="payment-plans"
@@ -98,7 +96,6 @@ const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateRes
             isCurrent: index === current,
             monochrome,
             onHover: () => onPlanHover(index),
-            onLeave: onPlanLeave,
             onKeyDown: (event) => onPlanKeyDown(event, index),
             onClick: (event) => onPlanClick(event, index),
           },

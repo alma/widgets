@@ -13,7 +13,7 @@ export type PlanCyclingInputs = {
 const prefersReducedMotion = (): boolean =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
 
-// Highlights each value in turn, for one full cycle.
+// Highlights each value in turn, for one full round. The host says what each move means.
 export class PlanCyclingController implements ReactiveController {
   private readonly host: PlanCyclingHost
 
@@ -25,10 +25,12 @@ export class PlanCyclingController implements ReactiveController {
 
   private value = 0
 
-  // False while a plan is hovered and once the cycle has ended.
-  private update = true
+  // False once the shopper has chosen and once the round has ended.
+  private running = true
 
-  // Never reset, so a hover doesn't make the cycle longer.
+  private chosen = false
+
+  // Never reset, so a new start doesn't make the round longer.
   private iterationCount = 1
 
   constructor(host: PlanCyclingHost, getInputs: () => PlanCyclingInputs) {
@@ -41,17 +43,26 @@ export class PlanCyclingController implements ReactiveController {
     return this.value
   }
 
-  readonly onHover = (current: number): void => {
-    this.update = false
-    this.stop()
-    this.setValue(current)
+  // Stays true when a new suggested plan starts the round again.
+  get hasChosen(): boolean {
+    return this.chosen
   }
 
-  readonly onLeave = (): void => {
-    if (this.update) {
-      return
+  // The shopper's choice, which stops the round.
+  choose(value: number): void {
+    this.running = false
+    this.stop()
+    if (!this.chosen) {
+      this.chosen = true
+      this.host.requestUpdate()
     }
-    this.update = true
+    this.setValue(value)
+  }
+
+  // Shows the merchant's suggested plan, then goes on with the round.
+  startAt(value: number): void {
+    this.setValue(value)
+    this.running = true
     this.sync()
   }
 
@@ -77,13 +88,13 @@ export class PlanCyclingController implements ReactiveController {
     if (transitionDelay < 0 || prefersReducedMotion() || iterateValues.length === 0) {
       return
     }
-    if (!iterateValues.includes(this.value) && this.update) {
+    if (!iterateValues.includes(this.value) && this.running) {
       this.setValue(iterateValues[0])
     }
     if (this.iterationCount === iterateValues.length + 1) {
-      this.update = false
+      this.running = false
     }
-    if (this.update && this.connected) {
+    if (this.running && this.connected) {
       // The floor is one second.
       this.timer = setTimeout(this.tick, Math.max(transitionDelay, 1000))
     }
@@ -101,7 +112,7 @@ export class PlanCyclingController implements ReactiveController {
     // A value that isn't in the list gives -1, so the next one is the first.
     const next = iterateValues[(iterateValues.indexOf(this.value) + 1) % iterateValues.length]
     if (next === this.value) {
-      // With one plan, no update comes to end the cycle.
+      // With one plan, no update comes to end the round.
       this.sync()
       return
     }

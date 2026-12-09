@@ -26,7 +26,6 @@ const meta: Meta<PlanButtonParams> = {
     isCurrent: false,
     monochrome: true,
     onHover: fn(),
-    onLeave: fn(),
     onKeyDown: fn(),
     onClick: fn(),
   },

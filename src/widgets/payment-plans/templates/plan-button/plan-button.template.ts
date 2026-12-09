@@ -16,8 +16,6 @@ export interface PlanButtonParams {
   monochrome?: boolean
   // Mouse enter, touch start, and focus of an eligible plan.
   onHover: () => void
-  // Mouse leave, blur and touch end.
-  onLeave: () => void
   onKeyDown: (event: KeyboardEvent) => void
   onClick: (event: MouseEvent) => void
 }
@@ -47,7 +45,7 @@ const getPlanShorthand = (plan: EligibilityPlanToDisplay, intl: IntlShape): stri
 }
 
 export const planButtonTemplate = (
-  { plan, isCurrent, monochrome, onHover, onLeave, onKeyDown, onClick }: PlanButtonParams,
+  { plan, isCurrent, monochrome, onHover, onKeyDown, onClick }: PlanButtonParams,
   intl: IntlShape,
 ): TemplateResult => {
   const isEligible = plan.eligible
@@ -74,9 +72,6 @@ export const planButtonTemplate = (
     tabindex=${isEligible ? '0' : '-1'}
     @mouseenter=${onHover}
     @touchstart=${onHover}
-    @mouseleave=${onLeave}
-    @blur=${onLeave}
-    @touchend=${onLeave}
     @focus=${isEligible ? onHover : nothing}
     @keydown=${onKeyDown}
     @click=${onClick}

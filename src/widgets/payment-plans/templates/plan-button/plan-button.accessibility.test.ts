@@ -20,7 +20,6 @@ const renderPlan = (
         plan,
         isCurrent: false,
         onHover: vi.fn(),
-        onLeave: vi.fn(),
         onKeyDown: vi.fn(),
         onClick: vi.fn(),
         ...overrides,

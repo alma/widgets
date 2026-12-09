@@ -31,7 +31,6 @@ const params = (
   announceText: '',
   onOpenModal: () => {},
   onPlanHover: () => {},
-  onPlanLeave: () => {},
   onPlanKeyDown: () => {},
   onPlanClick: () => {},
   ...overrides,

@@ -47,7 +47,6 @@ const meta: Meta<Args> = {
     announceText: '',
     onOpenModal: fn(),
     onPlanHover: fn(),
-    onPlanLeave: fn(),
     onPlanKeyDown: fn(),
     onPlanClick: fn(),
   },

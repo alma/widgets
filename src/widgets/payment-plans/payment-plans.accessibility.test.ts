@@ -182,7 +182,7 @@ describe('PaymentPlan Accessibility Tests', () => {
           await (host as AlmaPaymentPlans).updateComplete
           expect(eligiblePlans[1]).toHaveAttribute('aria-selected', 'true')
 
-          // Blur resumes a cycle that only a hover stopped.
+          // Nothing starts the round again, a blur included.
           eligiblePlans[1].blur()
           vi.advanceTimersByTime(5000)
           await (host as AlmaPaymentPlans).updateComplete

@@ -96,9 +96,6 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   @property({ attribute: false }) locale: string = Locale.en
 
-  // Stops the cycle for good, unlike a hover that the cycle resumes after.
-  @state() private hasUserInteracted = false
-
   @state() private isOpen = false
 
   private readonly eligibility = new EligibilityController(this)
@@ -112,7 +109,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   private readonly animationInstructions = new AnimationInstructionsController(this, () => ({
     status: this.eligibility.status,
-    hasUserInteracted: this.hasUserInteracted,
+    hasUserInteracted: this.cycling.hasChosen,
     eligiblePlansCount: this.eligiblePlans.length,
     transitionDelay: this.transitionDelay,
     intl: this.intl,
@@ -217,13 +214,12 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     if (status === this.previousStatus) return
     this.previousStatus = status
     if (status !== StatusResponse.SUCCESS || this.suggestedPaymentPlan === undefined) return
-    this.cycling.onHover(
+    this.cycling.startAt(
       getIndexOfActivePlan({
         eligibilityPlans: this.plansToDisplay,
         suggestedPaymentPlan: this.suggestedPaymentPlan ?? 0,
       }),
     )
-    this.cycling.onLeave()
   }
 
   protected override render(): TemplateResult | typeof nothing {
@@ -258,8 +254,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
         info: this.renderInfo(currentPlan, intl),
         announceText: this.announcer.text,
         onOpenModal: this.handleOpenModal,
-        onPlanHover: this.handleUserHover,
-        onPlanLeave: this.handleUserLeave,
+        onPlanHover: this.handlePlanHover,
         onPlanKeyDown: this.handlePlanKeyDown,
         onPlanClick: this.handlePlanClick,
       },
@@ -322,21 +317,14 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     }
   }
 
-  private readonly handleUserHover = (index: number): void => {
-    this.hasUserInteracted = true
-    this.cycling.onHover(index)
-  }
-
-  private readonly handleUserLeave = (): void => {
-    if (!this.hasUserInteracted) {
-      this.cycling.onLeave()
-    }
+  private readonly handlePlanHover = (index: number): void => {
+    this.cycling.choose(index)
   }
 
   private readonly handlePlanClick = (event: MouseEvent, index: number): void => {
     event.stopPropagation()
     if (!this.plansToDisplay[index]?.eligible) return
-    this.cycling.onHover(index)
+    this.cycling.choose(index)
     if (this.eligiblePlans.length > 0) {
       this.openModal()
     }
@@ -357,8 +345,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     event.preventDefault()
     const target = targets[event.key]
     if (target === undefined) return
-    this.hasUserInteracted = true
-    this.cycling.onHover(target)
+    this.cycling.choose(target)
     this.renderRoot.querySelectorAll<HTMLButtonElement>('[role="option"]')[target]?.focus()
   }
 }
