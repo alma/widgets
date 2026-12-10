@@ -4,6 +4,7 @@ import { createIntl } from '@/shared/i18n/create-intl'
 import { mockP1XEligiblePlan, mockP2XEligiblePlan } from '@/test/fixtures/plans'
 import {
   type ScheduleParams,
+  scheduleStyles,
   scheduleTemplate,
 } from '@/widgets/eligibility-modal/templates/schedule/schedule.template'
 
@@ -12,7 +13,7 @@ type ScheduleArgs = Omit<ScheduleParams, 'intl'>
 const meta: Meta<ScheduleArgs> = {
   render: (args, { globals }) => scheduleTemplate({ ...args, intl: createIntl(globals.locale) }),
   args: { id: 'payment-schedule' },
-  parameters: { modalContainer: true },
+  parameters: { modalContainer: true, shadowStyles: scheduleStyles },
 }
 
 export default meta

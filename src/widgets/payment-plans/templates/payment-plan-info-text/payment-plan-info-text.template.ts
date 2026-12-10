@@ -1,4 +1,4 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResult, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isCredit, isP1X, requiresLegalDisclosure } from '@/domain/utils/plan-kind'
@@ -7,8 +7,10 @@ import { secondsToMilliseconds } from '@/lib/date'
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
+import paymentPlanInfoTextCss from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.css?inline'
 import { paymentPlanInfoTextMessages } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.messages'
-import styles from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.module.css'
+
+export const paymentPlanInfoTextStyles: CSSResult = unsafeCSS(paymentPlanInfoTextCss)
 
 // Euros whatever the locale. A template, so the amount gets its own text node.
 const eurosTemplate = (intl: IntlShape, cents: number) =>
@@ -35,7 +37,7 @@ const knowMoreTemplate = (plan: EligibilityPlanToDisplay, intl: IntlShape) => {
   if (!requiresLegalDisclosure(plan)) return nothing
 
   const text = intl.formatMessage(paymentPlanInfoTextMessages.credit)
-  return html`<p class=${styles.openModalInfo}>${text}</p>`
+  return html`<p class="open-modal-info">${text}</p>`
 }
 
 // Not one literal with both <p>: Prettier would put a newline between them, which adds a text node.

@@ -26,10 +26,7 @@ type MessageFixture = {
 }
 
 const { locales }: MessageFixture = JSON.parse(
-  readFileSync(
-    resolve(__dirname, '../../../../../tests/integration/contract/fixtures/messages.output.json'),
-    'utf8',
-  ),
+  readFileSync(resolve(__dirname, '../../../../test/fixtures/messages.output.json'), 'utf8'),
 )
 
 // The fixture's text for a message, with each [placeholder] replaced by its value.
@@ -89,9 +86,7 @@ describe('planTabsTemplate', () => {
     expect(title).toHaveClass('sr-only', { exact: true })
     const group = screen.getByRole('group', { name: 'Options de paiement disponibles' })
     expect(group).toHaveAttribute('id', 'payment-plans')
-    expect(group).toHaveClass('buttons alma-eligibility-modal-eligibility-options', {
-      exact: true,
-    })
+    expect(group).toHaveClass('buttons', { exact: true })
   })
 
   it('should render no id on the group when none is given', () => {
@@ -107,7 +102,7 @@ describe('planTabsTemplate', () => {
     LABELS.forEach((_label, index) => {
       const button = planButtons()[index]
       expect(button).toHaveAttribute('type', 'button')
-      expect(button.querySelector('span')).toHaveClass('textButton', { exact: true })
+      expect(button.querySelector('span')).toHaveClass('text-button', { exact: true })
     })
   })
 
@@ -116,7 +111,7 @@ describe('planTabsTemplate', () => {
 
     planButtons().forEach((button, index) => {
       if (index === 2) {
-        expect(button).toHaveClass('active alma-eligibility-modal-active-option', { exact: true })
+        expect(button).toHaveClass('active', { exact: true })
         return
       }
       expect(button).not.toHaveAttribute('class')
@@ -129,9 +124,7 @@ describe('planTabsTemplate', () => {
     fireEvent.click(planButtons()[1])
 
     expect(planButtons()[0]).not.toHaveAttribute('class')
-    expect(planButtons()[1]).toHaveClass('active alma-eligibility-modal-active-option', {
-      exact: true,
-    })
+    expect(planButtons()[1]).toHaveClass('active', { exact: true })
   })
 
   it('should select a plan on a click', () => {

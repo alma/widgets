@@ -1,10 +1,20 @@
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
-import { ModalPortalController } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
+import { html } from 'lit'
 
-class ModalPortalHost extends LightDomElement {
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
+import { ModalPortalController } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
+import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-element'
+
+class ModalPortalHost extends ShadowDomElement {
   readonly modal = new ModalPortalController(this)
 }
 customElements.define('test-modal-portal-host', ModalPortalHost)
+
+class ShadowButtonHost extends ShadowDomElement {
+  protected override render() {
+    return html`<button type="button">Know more</button>`
+  }
+}
+customElements.define('test-shadow-button-host', ShadowButtonHost)
 
 const frames = new Map<number, FrameRequestCallback>()
 let lastFrameId = 0
@@ -28,10 +38,6 @@ const appendButton = (): HTMLButtonElement => {
   return button
 }
 
-const sentinels = (): Element[] => [
-  ...document.body.querySelectorAll(':scope > [data-react-modal-body-trap]'),
-]
-
 describe('ModalPortalController', () => {
   const hosts: ModalPortalHost[] = []
 
@@ -53,35 +59,40 @@ describe('ModalPortalController', () => {
     })
   })
 
-  // The sentinels and the body class are shared by every modal, so no modal stays open.
   afterEach(() => {
     hosts.splice(0).forEach((host) => host.modal.close())
     frames.clear()
   })
 
   describe('open', () => {
-    it('should focus the content before the frame', () => {
+    it('should focus the dialog before the frame', () => {
       const host = openModal()
 
-      expect(document.activeElement).toBe(host.modal.content)
+      expect(deepActiveElement()).toBe(host.modal.dialog)
     })
 
-    it('should focus the content without scrolling the page', () => {
+    it('should focus the dialog without scrolling the page', () => {
       const focus = vi.spyOn(HTMLElement.prototype, 'focus')
       const host = openModal()
 
       expect(focus).toHaveBeenCalledTimes(1)
-      expect(focus.mock.contexts[0]).toBe(host.modal.content)
+      expect(focus.mock.contexts[0]).toBe(host.modal.dialog)
       expect(focus).toHaveBeenCalledWith({ preventScroll: true })
     })
 
-    it('should hide nothing outside the portal', () => {
+    it('should name the dialog from the modal title', () => {
+      const host = openModal()
+
+      expect(host.modal.dialog).toHaveAttribute('aria-labelledby', 'modal-title')
+    })
+
+    it('should hide nothing outside the dialog', () => {
       appendButton()
       const host = openModal()
       runFrames()
 
       const hidden = [...document.querySelectorAll('[inert], [aria-hidden]')].filter(
-        (element) => !host.modal.portal.contains(element),
+        (element) => !host.modal.dialog.contains(element),
       )
       expect(hidden).toEqual([])
     })
@@ -99,18 +110,20 @@ describe('ModalPortalController', () => {
 
       expect(document.activeElement).toBe(button)
     })
-  })
 
-  describe('with two open modals', () => {
-    it('should send the focus from a sentinel to the last opened content', () => {
-      openModal()
-      const second = openModal()
-      const button = appendButton()
+    it('should give the focus back to an element inside a shadow root', () => {
+      const shadowHost = document.createElement('test-shadow-button-host')
+      document.body.append(shadowHost)
+      const shadowRoot = shadowHost.shadowRoot!
+      const button = shadowRoot.querySelector('button')!
+      const host = appendHost()
       button.focus()
 
-      ;(sentinels()[0] as HTMLElement).focus()
+      host.modal.open()
+      runFrames()
+      host.modal.close()
 
-      expect(document.activeElement).toBe(second.modal.content)
+      expect(shadowRoot.activeElement).toBe(button)
     })
   })
 })

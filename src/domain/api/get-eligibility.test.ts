@@ -64,34 +64,28 @@ describe('getEligibility', () => {
   })
 
   describe('cache age', () => {
-    it('uses an entry without timestamp, which never expires', async () => {
-      seed({ value: mockPlansAllEligible })
+    it('sends one request and rewrites the entry when it expired', async () => {
+      seed({ value: [mockPlansAllEligible[0]], timestamp: Date.now() - HOUR })
+      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
 
-      expect((await getEligibility(input())).status).toBe(StatusResponse.SUCCESS)
-      expect(fetchFromApi).not.toHaveBeenCalled()
+      expect(await getEligibility(input())).toEqual({
+        status: StatusResponse.SUCCESS,
+        plans: mockPlansAllEligible,
+      })
+      expect(fetchFromApi).toHaveBeenCalledTimes(1)
+      expect(JSON.parse(sessionStorage.getItem(createKey(input()))!)).toEqual({
+        value: mockPlansAllEligible,
+        timestamp: Date.now(),
+      })
     })
 
-    it('sends no request and stays pending for an expired entry', async () => {
-      seed({ value: mockPlansAllEligible, timestamp: Date.now() - HOUR })
-
-      expect(await getEligibility(input())).toEqual({ status: StatusResponse.PENDING, plans: [] })
-      expect(fetchFromApi).not.toHaveBeenCalled()
-    })
-
-    it('sends the request when the expired entry has no value', async () => {
-      seed({ timestamp: Date.now() - HOUR })
+    it('sends one request for a corrupt entry', async () => {
+      sessionStorage.setItem(createKey(input()), '{not json')
       vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
 
       expect((await getEligibility(input())).status).toBe(StatusResponse.SUCCESS)
       expect(fetchFromApi).toHaveBeenCalledTimes(1)
-    })
-
-    it('sends the request for an entry with an empty value', async () => {
-      seed(null)
-      vi.mocked(fetchFromApi).mockResolvedValue([])
-
-      expect(await getEligibility(input())).toEqual({ status: StatusResponse.SUCCESS, plans: [] })
-      expect(fetchFromApi).toHaveBeenCalledTimes(1)
+      expect(warn).not.toHaveBeenCalled()
     })
   })
 
@@ -145,40 +139,67 @@ describe('getEligibility', () => {
       throw securityError
     }
 
-    it('fails with one warning and sends no request when the read throws', async () => {
+    it('warns once and sends the request when the read throws', async () => {
       vi.spyOn(Storage.prototype, 'getItem').mockImplementation(throwing)
+      const setItem = vi.spyOn(Storage.prototype, 'setItem')
+      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
 
-      expect(await getEligibility(input())).toEqual(FAILED)
-      expect(fetchFromApi).not.toHaveBeenCalled()
+      expect(await getEligibility(input())).toEqual({
+        status: StatusResponse.SUCCESS,
+        plans: mockPlansAllEligible,
+      })
+      expect(fetchFromApi).toHaveBeenCalledTimes(1)
       expect(warn).toHaveBeenCalledTimes(1)
-      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^\[Alma widgets\] /), securityError)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('could not be read'), securityError)
+      // The write is still tried, and works.
+      expect(setItem).toHaveBeenCalledTimes(1)
+      expect(sessionStorage.length).toBe(1)
     })
 
-    it('fails with one warning when the write throws, after one request', async () => {
+    it('warns about the read and about the write when the whole storage is blocked', async () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(throwing)
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(throwing)
+      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
+
+      expect((await getEligibility(input())).status).toBe(StatusResponse.SUCCESS)
+      expect(warn).toHaveBeenCalledTimes(2)
+      expect(warn).toHaveBeenNthCalledWith(
+        1,
+        expect.stringContaining('could not be read'),
+        securityError,
+      )
+      expect(warn).toHaveBeenNthCalledWith(
+        2,
+        expect.stringContaining('could not be cached'),
+        securityError,
+      )
+    })
+
+    it('warns once and returns the plans when the write throws', async () => {
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
       })
       vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
 
-      expect(await getEligibility(input())).toEqual(FAILED)
+      expect(await getEligibility(input())).toEqual({
+        status: StatusResponse.SUCCESS,
+        plans: mockPlansAllEligible,
+      })
       expect(fetchFromApi).toHaveBeenCalledTimes(1)
       expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('could not be cached'),
+        expect.any(DOMException),
+      )
     })
 
-    it('fails with one warning when the clear of an expired entry throws', async () => {
+    it('warns once and sends the request when the delete of an expired entry throws', async () => {
       seed({ value: mockPlansAllEligible, timestamp: Date.now() - HOUR })
-      vi.spyOn(Storage.prototype, 'clear').mockImplementation(throwing)
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(throwing)
+      vi.mocked(fetchFromApi).mockResolvedValue(mockPlansAllEligible)
 
-      expect(await getEligibility(input())).toEqual(FAILED)
-      expect(fetchFromApi).not.toHaveBeenCalled()
-      expect(warn).toHaveBeenCalledTimes(1)
-    })
-
-    it('fails with one warning and sends no request for a value that is not an array', async () => {
-      seed({ value: { installments_count: 3 }, timestamp: Date.now() })
-
-      expect(await getEligibility(input())).toEqual(FAILED)
-      expect(fetchFromApi).not.toHaveBeenCalled()
+      expect((await getEligibility(input())).status).toBe(StatusResponse.SUCCESS)
+      expect(fetchFromApi).toHaveBeenCalledTimes(1)
       expect(warn).toHaveBeenCalledTimes(1)
     })
   })

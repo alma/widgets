@@ -1,18 +1,23 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResultGroup, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
+import {
+  skeletonLineStyles,
+  skeletonLineTemplate,
+} from '@/shared/templates/skeleton-line/skeleton-line.template'
 import { withClassName } from '@/shared/utils/class-name'
-import styles from '@/widgets/payment-plans/templates/loader/loader.module.css'
+import loaderCss from '@/widgets/payment-plans/templates/loader/loader.css?inline'
+
+export const loaderStyles: CSSResultGroup = [skeletonLineStyles, unsafeCSS(loaderCss)]
 
 export interface LoaderParams {
   className?: string
+  // One line instead of two, as in the inline badge.
+  inline?: boolean
 }
 
-export const loaderTemplate = ({ className }: LoaderParams = {}): TemplateResult =>
-  html`<div
-    class=${classMap(withClassName(styles.loadingIndicator, className))}
-    data-testid="loader"
-  >
-    <div class=${styles.line1}></div>
-    <div class=${styles.line2}></div>
+export const loaderTemplate = ({ className, inline = false }: LoaderParams = {}): TemplateResult =>
+  html`<div class=${classMap(withClassName('loading-indicator', className))} data-testid="loader">
+    ${skeletonLineTemplate()}
+    ${inline ? null : skeletonLineTemplate({ height: 'sm', width: 'short' })}
   </div>`

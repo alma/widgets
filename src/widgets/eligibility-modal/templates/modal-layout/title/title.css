@@ -1,0 +1,19 @@
+h2.title,
+.title {
+  font-family: 'Alma Argent', sans-serif;
+  font-weight: 600;
+  font-size: var(--alma-font-medium);
+  line-height: 130%;
+  text-align: center;
+  margin: 0 0 24px 0;
+  text-decoration: none;
+  color: var(--alma-off-black);
+  padding: 0;
+}
+
+@media (min-width: 800px) {
+  h2.title,
+  .title {
+    font-size: var(--alma-font-large);
+  }
+}

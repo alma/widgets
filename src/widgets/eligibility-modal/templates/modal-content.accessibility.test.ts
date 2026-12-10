@@ -53,4 +53,21 @@ describe('modalContentTemplate', () => {
       expect(button).toHaveAccessibleDescription(/Choisissez Alma/)
     })
   })
+
+  it('should name the schedule region once', () => {
+    renderTemplate(
+      modalContentTemplate({
+        eligiblePlans: [mockP2XEligiblePlan as EligibilityPlanToDisplay],
+        isSomePlanDeferred: false,
+        status: StatusResponse.SUCCESS,
+        currentPlanIndex: 0,
+        setCurrentPlanIndex: vi.fn(),
+        isBigScreen: false,
+        onClose: vi.fn(),
+        intl: createIntl(Locale.fr),
+      }),
+    )
+
+    expect(screen.getAllByRole('region', { name: 'Calendrier de paiement' })).toHaveLength(1)
+  })
 })

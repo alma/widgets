@@ -35,23 +35,21 @@ const mockPayLaterOneMonthEligiblePlanWithFees = eligiblePlanBuilder()
   .withDeferredMonths(1)
   .withFees(135)
 
-// The modal opens in a portal at the end of the body
+const queryModal = (selector: string) =>
+  document.querySelector('alma-eligibility-modal')?.shadowRoot?.querySelector(selector)
+
 const waitForModal = async () => {
   await waitFor(() => {
-    if (
-      !document.querySelector('[data-testid="modal-close-button"]') ||
-      document.querySelector('[data-testid="loader"]')
-    ) {
+    if (!queryModal('[data-testid="modal-close-button"]') || queryModal('[data-testid="loader"]')) {
       throw new Error('Still loading')
     }
   })
   // The desktop modal is 550px high, so the legal mentions sit below the fold of the schedule's
   // scroll area
-  document.querySelector('[data-testid="legal-mentions"]')?.scrollIntoView({ block: 'end' })
+  queryModal('[data-testid="legal-mentions"]')?.scrollIntoView({ block: 'end' })
 }
 
 const meta = {
-  title: 'Widgets/EligibilityModal-DCC2',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,
@@ -63,7 +61,7 @@ const meta = {
       options: Object.values(Locale),
     },
   },
-  parameters: { controls: { include: ['locale'] } },
+  parameters: { controls: { include: ['locale'] }, fullViewport: true },
   render: (options) => {
     const openButton = document.createElement('button')
     openButton.id = OPEN_BUTTON_ID

@@ -1,9 +1,10 @@
 import { playwright } from '@vitest/browser-playwright'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { icuCatalogues } from './scripts/vite-plugin-icu'
-import { alias, define } from './vite.config'
+import { alias, define } from './scripts/vite-config-utils'
 
-// jsdom has no layout and no real Tab navigation, so only the modal's focus tests need a browser.
+// jsdom has no layout, no real Tab navigation and no computed styles: the modal's focus tests and
+// the merchant CSS test need a browser.
 const BROWSER_TESTS = ['src/**/*.browser.test.ts']
 
 export default defineConfig({
@@ -42,8 +43,6 @@ export default defineConfig({
           exclude: [...configDefaults.exclude, ...BROWSER_TESTS],
           server: { deps: { inline: ['intl-messageformat'] } },
           setupFiles: ['src/test/setup.ts', 'src/test/setup-jsdom.ts'],
-          // Like identity-obj-proxy on master: styles.planButton is 'planButton'.
-          css: { modules: { classNameStrategy: 'non-scoped' } },
         },
       },
       {
@@ -61,7 +60,7 @@ export default defineConfig({
         },
       },
       {
-        // Black-box tests on the built bundle in dist/.
+        // Black-box smoke tests on the built bundle in dist/.
         // They skip src/test/setup.ts, because they never load code from src/.
         extends: true,
         test: {

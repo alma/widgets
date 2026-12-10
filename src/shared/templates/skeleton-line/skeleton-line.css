@@ -1,0 +1,17 @@
+.skeleton-line {
+  width: 100%;
+  background-color: var(--alma-surface-default);
+  border-radius: var(--alma-border-radius-sm);
+}
+
+.skeleton-line-height-md {
+  height: 20px;
+}
+
+.skeleton-line-height-sm {
+  height: 15px;
+}
+
+.skeleton-line-width-short {
+  width: 60%;
+}

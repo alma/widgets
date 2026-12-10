@@ -1,0 +1,39 @@
+.no-eligibility {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  font-size: var(--alma-font-medium);
+}
+
+.loader {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.schedule-area {
+  position: relative;
+}
+
+.vertical-line {
+  position: absolute;
+  top: 15px;
+  left: 5px;
+  width: 2px;
+
+  /* 120px is a magic number, to avoid seeing the line under the TotalBlock */
+  height: calc(100% - 120px);
+  background-color: var(--alma-off-white);
+}
+
+@media screen and (min-width: 800px) {
+  .schedule-area {
+    overflow: auto;
+  }
+
+  .vertical-line { /* stylelint-disable-line a11y/no-display-none */
+    display: none;
+  }
+}

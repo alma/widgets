@@ -2,13 +2,15 @@ import type { Preview } from '@storybook/web-components-vite'
 import { setupWorker } from 'msw/browser'
 import { mswLoader } from 'msw-storybook-addon/csf3'
 
-import '@/main.css'
+import { loadFonts } from '@/shared/fonts/load-fonts'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { TODAY } from '@/test/fixtures/plan-builders'
 import { blockAlmaApi } from '@/test/msw/block-alma-api'
 
+import { withFullViewport } from './decorators/full-viewport'
 import { withMerchantCss } from './decorators/merchant-css'
 import { withModalContainer } from './decorators/modal-container'
+import { withShadowRoot } from './decorators/shadow-root'
 
 // Stories mock requests with parameters.msw.handlers. Storybook's and Vite's requests go through.
 const startMsw = async () => {
@@ -42,26 +44,23 @@ const keepBodyClean = () => {
   }
 }
 
+// Template stories render without an element, so no connectedCallback loads the fonts.
+loadFonts()
+
 const preview: Preview = {
   loaders: [mswLoader(startMsw)],
-  decorators: [withModalContainer, withMerchantCss],
+  // The first decorator is the innermost: withShadowRoot wraps withModalContainer,
+  // so the modal renders in the shadow root.
+  decorators: [withModalContainer, withShadowRoot, withFullViewport, withMerchantCss],
   globalTypes: {
     merchantCss: {
-      description: 'Load merchant CSS after main.css',
+      description: 'Load merchant CSS on the page',
       toolbar: {
         title: 'Merchant CSS',
         icon: 'paintbrush',
         items: [
           { value: 'off', title: 'Without merchant CSS' },
-          { value: 'on', title: 'Merchant page CSS (should not affect the widget)' },
-          {
-            value: 'customized',
-            title: 'Merchant page CSS + widget customization (should restyle it)',
-          },
-          {
-            value: 'fixtures',
-            title: 'Merchant page CSS + the merchant CSS of the contract tests',
-          },
+          { value: 'hostile', title: 'With hostile merchant CSS (should not change the widget)' },
         ],
         dynamicTitle: true,
       },

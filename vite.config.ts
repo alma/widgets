@@ -1,37 +1,11 @@
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { copyFileSync } from 'node:fs'
+import { dirname, relative, resolve } from 'node:path'
 
-import CleanCSS from 'clean-css'
 import { defineConfig, type Plugin } from 'vite'
+import dts from 'vite-plugin-dts'
 
-import { icuCatalogues, icuParserAlias } from './scripts/vite-plugin-icu'
-
-const src = (path = '') => resolve(__dirname, 'src', path)
-
-// alias and define are shared with vitest.config.ts.
-export const alias = [{ find: '@', replacement: src() }, icuParserAlias]
-
-export const define = {
-  'import.meta.env.BUILD_VERSION': JSON.stringify(process.env.BUILD_VERSION ?? 'dev'),
-}
-
-// Runs once per build, like master. Skips when widgets.css is missing (failed watch rebuild, Storybook).
-const minCss = (): Plugin => {
-  let outDir = ''
-  return {
-    name: 'alma-min-css',
-    apply: 'build',
-    configResolved(config) {
-      outDir = resolve(config.root, config.build.outDir)
-    },
-    closeBundle() {
-      const cssPath = resolve(outDir, 'widgets.css')
-      if (!existsSync(cssPath)) return
-      const css = readFileSync(cssPath, 'utf8')
-      writeFileSync(resolve(outDir, 'widgets.min.css'), new CleanCSS().minify(css).styles)
-    },
-  }
-}
+import { alias, define, src } from './scripts/vite-config-utils'
+import { icuCatalogues } from './scripts/vite-plugin-icu'
 
 // A file in the folder writeBundle wrote to.
 const outFile = (dir: string | undefined, file: string) => {
@@ -51,6 +25,32 @@ const wooCommerceCopy = (): Plugin => ({
   },
 })
 
+const typesDir = resolve(__dirname, 'dist/types')
+
+// Rolls every declaration into the one file that package.json names.
+// Only a one-off library build needs it: not watch mode, and not Storybook, which turns lib off.
+const declarations = (): Plugin => ({
+  ...dts({
+    tsconfigPath: 'tsconfig.app.json',
+    entryRoot: 'src',
+    outDir: typesDir,
+    rollupTypes: true,
+    // vite-plugin-dts resolves @/ in named imports only, not in `import * as` or `import()` types.
+    beforeWriteFile: (filePath, content) => ({
+      filePath,
+      content: content.replace(
+        /(\bfrom\s*|\bimport\s*\(?\s*)(['"])@\/([^'"]+)\2/g,
+        (_, keyword: string, quote: string, path: string) => {
+          const target = relative(dirname(filePath), resolve(typesDir, path))
+          return `${keyword}${quote}${target.startsWith('.') ? target : `./${target}`}${quote}`
+        },
+      ),
+    }),
+  }),
+  apply: (config, { command }) =>
+    command === 'build' && !config.build?.watch && !!config.build?.lib,
+})
+
 export default defineConfig({
   // dist/ lands next to this file, whatever the current directory.
   root: __dirname,
@@ -66,7 +66,6 @@ export default defineConfig({
       name: 'Alma',
       formats: ['umd', 'es'],
       fileName: (format) => (format === 'es' ? 'widgets.js' : `widgets.${format}.js`),
-      cssFileName: 'widgets',
     },
     rollupOptions: {
       output: {
@@ -75,5 +74,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [icuCatalogues(), minCss(), wooCommerceCopy()],
+  plugins: [icuCatalogues(), wooCommerceCopy(), declarations()],
 })

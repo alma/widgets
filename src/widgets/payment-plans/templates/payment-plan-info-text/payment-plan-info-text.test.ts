@@ -23,10 +23,7 @@ type MessageFixture = {
 }
 
 const { locales }: MessageFixture = JSON.parse(
-  readFileSync(
-    resolve(__dirname, '../../../../../tests/integration/contract/fixtures/messages.output.json'),
-    'utf8',
-  ),
+  readFileSync(resolve(__dirname, '../../../../test/fixtures/messages.output.json'), 'utf8'),
 )
 
 // fr_FR holds only a RangeError.
@@ -214,10 +211,10 @@ describe('paymentPlanInfoTextTemplate', () => {
     )
   })
 
-  it('should give the know-more line the openModalInfo class', () => {
+  it('should give the know-more line the open-modal-info class', () => {
     const [, knowMore] = renderInfoText(sameAmounts).querySelectorAll('p')
 
-    expect(knowMore.className).toBe('openModalInfo')
+    expect(knowMore.className).toBe('open-modal-info')
   })
 
   it('should not show the know-more line for a P1X plan', () => {

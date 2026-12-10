@@ -17,7 +17,7 @@ import { legalMentionsTemplate } from '@/widgets/eligibility-modal/templates/sch
 const renderLegalMentions = (currentPlan: EligibilityPlanToDisplay, locale: Locale = Locale.fr) =>
   renderTemplate(legalMentionsTemplate({ currentPlan, intl: createIntl(locale) }))
 
-// The whole text, with U+202F and U+00A0 as plain spaces, as the golden text files keep it.
+// The whole text, with U+202F and U+00A0 as plain spaces, so the expected strings stay readable.
 const legalMentionsText = () =>
   (screen.getByTestId('legal-mentions').textContent ?? '').replace(/\s+/g, ' ').trim()
 
@@ -274,10 +274,10 @@ describe('disclaimer links', () => {
     expect(website).toHaveAttribute('href', 'https://almapay.com')
     expect(website).toHaveAttribute('target', '_blank')
     expect(website).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(website).toHaveClass('disclaimerLink', { exact: true })
+    expect(website).toHaveClass('disclaimer-link', { exact: true })
     const mail = within(legalMentions).getByRole('link', { name: 'support@almapay.com' })
     expect(mail).toHaveAttribute('href', 'mailto:support@almapay.com')
     expect(mail).not.toHaveAttribute('target')
-    expect(mail).toHaveClass('disclaimerLink', { exact: true })
+    expect(mail).toHaveClass('disclaimer-link', { exact: true })
   })
 })

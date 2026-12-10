@@ -1,0 +1,89 @@
+/* Declared inside the shadow root, so the page can't change them. */
+.root {
+  --alma-weight-normal: 400;
+  --alma-weight-medium: 500;
+  --alma-weight-semi-bold: 600;
+  --alma-weight-bold: 700;
+
+  /** Colors **/
+  --alma-orange: #fa5022;
+  --alma-soft-orange: #ffeadb;
+  --alma-blue: #60d2df;
+  --alma-soft-blue: #e7f8fa;
+  --alma-yellow: #ffcf00;
+  --alma-soft-yellow: #fff5cc;
+  --alma-green: #4bb543;
+  --alma-soft-green: #e2f3e1;
+  --alma-red: #cf2020;
+  --alma-soft-red: #ffecec;
+  --alma-off-white: #f9f9f9;
+  --alma-light-gray: #dcdcdc; /* Color recommended for better contrast based on accessibility requirements */
+  --alma-dark-gray: #4a4a4a; /* Color recommended for better contrast based on accessibility requirements */
+  --alma-off-black: #1a1a1a;
+  --alma-white: #fff;
+  --alma-black: #000;
+
+  /** Font **/
+  --alma-font-tiny: 10px;
+  --alma-font-x-small: 12px;
+  --alma-font-small: 14px;
+  --alma-font-base: 16px;
+  --alma-font-medium: 20px;
+  --alma-font-large: 24px;
+  --alma-font-x-large: 32px;
+
+  /* V5, from the Figma Design System. Templates read the usage tokens, never the primitives. */
+  --alma-gray-900: #130a07;
+  --alma-gray-800: #6c6c6c;
+  --alma-gray-600: #ececec;
+  --alma-gray-default: #f7f7f7;
+  --alma-gray-page: #fefefe;
+  --alma-orange-alma: #fa5022;
+  --alma-foundation-white: #fff;
+  --alma-foundation-black: #000;
+  --alma-text-default: var(--alma-gray-900);
+  --alma-text-secondary: var(--alma-gray-800);
+  --alma-text-alma: var(--alma-orange-alma);
+  --alma-icon-default: var(--alma-gray-900);
+  --alma-icon-alma: var(--alma-orange-alma);
+  --alma-icon-inverted: var(--alma-foundation-white);
+  --alma-border-default: var(--alma-gray-600);
+  --alma-surface-default: var(--alma-gray-default);
+  --alma-surface-white: var(--alma-foundation-white);
+  --alma-surface-black: var(--alma-foundation-black);
+  --alma-surface-page-background: var(--alma-gray-page);
+  --alma-border-radius-xl: 100px;
+  --alma-border-radius-md: 20px;
+  --alma-border-radius-sm: 16px;
+  --alma-border-radius-xs: 12px;
+  --alma-border-radius-2xs: 8px;
+  --alma-spacing-2xs: 4px;
+  --alma-spacing-xs: 8px;
+  --alma-spacing-sm: 12px;
+  --alma-spacing-md: 16px;
+  --alma-spacing-lg: 20px;
+  --alma-shadow-sm: 0 2px 3px #00000014;
+  --alma-shadow-md: 0 5px 16px #00000014, 0 0 4px #00000014;
+  --alma-font-family-argent: 'Alma Argent', serif;
+  --alma-font-family-inter: 'Alma Inter', sans-serif;
+  --alma-font-weight-regular: 400;
+  --alma-font-weight-demi-bold: 600;
+  --alma-font-weight-semi-bold: 600;
+
+  /* As in the mockups. The Design System file now says 18px, but that change isn't published. */
+  --alma-h2-font-size: 32px;
+  --alma-h2-line-height: 38px;
+  --alma-h2-letter-spacing: -1.2px;
+  --alma-paragraph-md-font-size: 16px;
+  --alma-paragraph-md-line-height: 22px;
+  --alma-paragraph-md-letter-spacing: -0.6px;
+  --alma-paragraph-sm-font-size: 14px;
+  --alma-paragraph-sm-line-height: 19px;
+  --alma-paragraph-sm-letter-spacing: -0.6px;
+  --alma-paragraph-xs-font-size: 12px;
+  --alma-paragraph-xs-line-height: 16px;
+  --alma-paragraph-xs-letter-spacing: -0.5px;
+  --alma-paragraph-2xs-font-size: 10px;
+  --alma-paragraph-2xs-line-height: 13px;
+  --alma-paragraph-2xs-letter-spacing: -0.4px;
+}

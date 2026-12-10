@@ -1,0 +1,43 @@
+.total-block {
+  font-family: 'Alma Argent', sans-serif;
+  background-color: var(--alma-off-white);
+  border-radius: 20px;
+  padding: 16px;
+  z-index: 2;
+  position: relative;
+}
+
+.total-block p,
+.total-block span {
+  /* Limit impact on p custom css from external css file */
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--alma-off-black);
+  text-decoration: none;
+}
+
+.total-block h3 {
+  margin: 4px 0;
+}
+
+.total {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  font-size: var(--alma-font-medium);
+}
+
+.fees {
+  display: flex;
+  font-family: 'Venn', sans-serif;
+  flex-direction: row;
+  justify-content: space-between;
+  font-weight: var(--alma-weight-bold);
+  font-size: var(--alma-font-small);
+  line-height: 135%;
+}
+
+.credit-cost {
+  text-align: right;
+}
