@@ -57,6 +57,32 @@ const getPlanShortName = (plan: EligibilityPlanToDisplay, intl: IntlShape): stri
   return `${plan.installments_count}x`
 }
 
+// Days before months, as the short name.
+const getDeferredTime = (plan: EligibilityPlanToDisplay, intl: IntlShape): string | undefined => {
+  if (isPayLaterInDays(plan)) {
+    return intl.formatMessage(planSelectorMessages.deferredDays, { days: plan.deferred_days })
+  }
+  if (isPayLaterInMonths(plan)) {
+    return intl.formatMessage(planSelectorMessages.deferredMonths, { months: plan.deferred_months })
+  }
+  return undefined
+}
+
+// Starts with the visible name, for voice control.
+const getAriaLabel = (
+  plan: EligibilityPlanToDisplay,
+  shortName: string,
+  intl: IntlShape,
+): string => {
+  const deferredTime = getDeferredTime(plan, intl)
+  return deferredTime
+    ? intl.formatMessage(planSelectorMessages.deferredOptionAriaLabel, {
+        planName: shortName,
+        deferredTime,
+      })
+    : intl.formatMessage(planSelectorMessages.optionAriaLabel, { planDescription: shortName })
+}
+
 // No wrap: undefined past either end.
 const getKeyTarget = (key: string, index: number, count: number): number | undefined => {
   const targets: Record<string, number> = {
@@ -124,10 +150,6 @@ export const planSelectorTemplate = (
       selectable: eligible && !isSelected,
       'not-eligible': !eligible,
     })
-    // The visible name stays in the accessible name, for voice control.
-    const ariaLabel = intl.formatMessage(planSelectorMessages.optionAriaLabel, {
-      planDescription: shortName,
-    })
     // One Tab stop in a listbox, so tabbing past the badge doesn't select every plan.
     // No whitespace around the name, which Prettier would add: the button's textContent is the name.
     // prettier-ignore
@@ -138,7 +160,7 @@ export const planSelectorTemplate = (
       aria-selected=${ifDefined(selectionFollowsFocus ? String(isSelected) : undefined)}
       aria-pressed=${ifDefined(selectionFollowsFocus ? undefined : String(isSelected))}
       tabindex=${ifDefined(selectionFollowsFocus ? (isSelected ? '0' : '-1') : undefined)}
-      aria-label=${ariaLabel}
+      aria-label=${getAriaLabel(plan, shortName, intl)}
       aria-describedby=${ifDefined(describedBy)}
       @pointerenter=${hoverListener(index)}
       @focus=${focusListener(index)}

@@ -17,7 +17,14 @@ import {
 
 const LABEL = 'Options de paiement disponibles'
 
-const SHORT_NAMES = ['P1X', 'M+1', '2x', '3x', '4x', '10x']
+const NAMES = [
+  'Option de paiement P1X',
+  'Option de paiement M+1, payer en différé : 1 mois',
+  'Option de paiement 2x',
+  'Option de paiement 3x',
+  'Option de paiement 4x',
+  'Option de paiement 10x',
+]
 
 // 3x is out of reach. The keys stop on it all the same.
 const plansWithOneIneligible: EligibilityPlanToDisplay[] = mockDisplayPlansAllEligible.map(
@@ -127,12 +134,13 @@ describe('planSelectorTemplate', () => {
   })
 
   describe('names', () => {
-    it('should name each plan after its short name', () => {
-      renderSelector()
+    it('should name each plan after its short name, with the delay of a deferred plan', () => {
+      renderSelector({ plans: [...mockDisplayPlansAllEligible, mockPayLater30DaysEligiblePlan] })
 
-      expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual(
-        SHORT_NAMES.map((name) => `Option de paiement ${name}`),
-      )
+      expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual([
+        ...NAMES,
+        'Option de paiement J+30, payer en différé : 30 jours',
+      ])
     })
 
     // Voice control users say what they see.
@@ -155,7 +163,7 @@ describe('planSelectorTemplate', () => {
       const listbox = screen.getByRole('listbox', { name: LABEL })
       expect(listbox).toHaveAttribute('aria-orientation', 'horizontal')
       options().forEach((option, index) => {
-        expect(option).toHaveAccessibleName(`Option de paiement ${SHORT_NAMES[index]}`)
+        expect(option).toHaveAccessibleName(NAMES[index])
         expect(option).toHaveAttribute('aria-selected', String(index === 2))
         expect(option).not.toHaveAttribute('aria-pressed')
         expect(option).toHaveAttribute('aria-describedby', 'payment-info')
@@ -219,7 +227,7 @@ describe('planSelectorTemplate', () => {
       expect(group).not.toHaveAttribute('aria-orientation')
       expect(screen.queryByRole('option')).not.toBeInTheDocument()
       buttons().forEach((button, index) => {
-        expect(button).toHaveAccessibleName(`Option de paiement ${SHORT_NAMES[index]}`)
+        expect(button).toHaveAccessibleName(NAMES[index])
         expect(button).toHaveAttribute('aria-pressed', String(index === 2))
         expect(button).not.toHaveAttribute('aria-selected')
         expect(button).toHaveAttribute('aria-describedby', 'payment-info')
