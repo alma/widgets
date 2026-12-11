@@ -50,7 +50,7 @@
   "payment-plan-strings.multiple-installments": "{numberOfRemainingInstallments, plural, one {{firstInstallmentAmount} depois {numberOfRemainingInstallments} x {othersInstallmentAmount}} other {{firstInstallmentAmount} depois {numberOfRemainingInstallments} x {othersInstallmentAmount}}}",
   "payment-plan-strings.multiple-installments-same-amount": "{installmentsCount} x {totalAmount}",
   "payment-plan-strings.no-fee": "(sem encargos)",
-  "payment-plan-strings.pay-amount-now": "Pagar agora em {totalAmount}",
+  "payment-plan-strings.pay-amount-now": "Pagar {totalAmount} agora",
   "payment-plan-strings.pay-now": "Pagar agora {totalAmount}",
   "payment-plan-strings.pay.deferred.button": "Pagamento diferido: {deferredTime}",
   "payment-plan-strings.pay.now.button": "Pagar agora",
