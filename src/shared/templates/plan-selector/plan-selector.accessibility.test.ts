@@ -9,9 +9,11 @@ import {
   type PlanSelectorParams,
   planSelectorTemplate,
 } from '@/shared/templates/plan-selector/plan-selector.template'
-import { mockDisplayPlansAllEligible, mockDisplayPlansOneEligible } from '@/test/fixtures/plans'
-
-const intl = createIntl(Locale.fr)
+import {
+  mockDisplayPlansAllEligible,
+  mockDisplayPlansOneEligible,
+  mockPayLater30DaysEligiblePlan,
+} from '@/test/fixtures/plans'
 
 const LABEL = 'Options de paiement disponibles'
 
@@ -22,64 +24,100 @@ const plansWithOneIneligible: EligibilityPlanToDisplay[] = mockDisplayPlansAllEl
   (plan, index) => (index === 3 ? { ...plan, eligible: false } : plan),
 )
 
-type Overrides = Partial<Omit<PlanSelectorParams, 'onSelect'>>
+type Overrides = Partial<Omit<PlanSelectorParams, 'onChange'>>
 
-// Plays the parent: each selection renders the template again. Without onSelect, as the modal.
-const renderSelector = (overrides: Overrides = {}, { withOnSelect = true } = {}) => {
+// Plays the parent, which selects the plan of each change and renders the template again.
+const renderSelector = (overrides: Overrides = {}, locale: string = Locale.fr) => {
   const container = document.createElement('div')
   document.body.append(container)
-  const onSelect = vi.fn()
+  const onChange = vi.fn()
   const renderAt = (current: number): void => {
-    onSelect.mockImplementation(renderAt)
+    onChange.mockImplementation(renderAt)
     render(
       planSelectorTemplate(
         {
           plans: mockDisplayPlansAllEligible,
           label: LABEL,
-          getAriaLabel: (_plan, shortName) => `Plan ${shortName}`,
           describedBy: 'payment-info',
-          onClick: vi.fn(),
           ...overrides,
           current,
-          onSelect: withOnSelect ? onSelect : undefined,
+          onChange,
         },
-        intl,
+        createIntl(locale),
       ),
       container,
     )
   }
   renderAt(overrides.current ?? 0)
-  return { container, onSelect }
+  return { container, onChange }
 }
+
+const renderListbox = (overrides: Overrides = {}) =>
+  renderSelector({ ...overrides, selectionFollowsFocus: true })
 
 const options = () => screen.getAllByRole('option')
 
+const buttons = () => screen.getAllByRole('button')
+
 describe('planSelectorTemplate', () => {
-  it.each([
-    ['some ineligible plans', mockDisplayPlansOneEligible],
-    ['only eligible plans', mockDisplayPlansAllEligible],
-  ])('should have no accessibility violations with %s', async (_kind, plans) => {
-    const { container } = renderSelector({ plans })
+  describe.each([
+    ['a listbox', true],
+    ['toggle buttons', false],
+  ])('as %s', (_kind, selectionFollowsFocus) => {
+    it.each([
+      ['some ineligible plans', mockDisplayPlansOneEligible],
+      ['only eligible plans', mockDisplayPlansAllEligible],
+    ])('should have no accessibility violations with %s', async (_plans, plans) => {
+      const { container } = renderSelector({ plans, selectionFollowsFocus })
 
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
-  it('should render a named listbox of options described by the info line', () => {
-    renderSelector({ current: 2 })
-
-    expect(screen.getByRole('listbox', { name: LABEL })).toBeInTheDocument()
-    options().forEach((option, index) => {
-      expect(option).toHaveAccessibleName(`Plan ${SHORT_NAMES[index]}`)
-      expect(option).toHaveAttribute('aria-selected', String(index === 2))
-      expect(option).toHaveAttribute('aria-describedby', 'payment-info')
+      expect(await axe(container)).toHaveNoViolations()
     })
-    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
-  })
 
-  it('should leave out aria-describedby without describedBy', () => {
-    renderSelector({ describedBy: undefined })
+    it('should leave out aria-describedby without describedBy', () => {
+      const { container } = renderSelector({ describedBy: undefined, selectionFollowsFocus })
 
-    options().forEach((option) => expect(option).not.toHaveAttribute('aria-describedby'))
+      container
+        .querySelectorAll('button')
+        .forEach((button) => expect(button).not.toHaveAttribute('aria-describedby'))
+    })
+
+    // An unavailable plan keeps its look, and the info line says why.
+    it('should not mark an ineligible plan as disabled', () => {
+      const { container } = renderSelector({
+        plans: mockDisplayPlansOneEligible,
+        selectionFollowsFocus,
+      })
+
+      container
+        .querySelectorAll('button')
+        .forEach((button) => expect(button).not.toHaveAttribute('aria-disabled'))
+    })
+
+    it.each([
+      ['ArrowLeft', 0],
+      ['ArrowRight', 5],
+    ])('should not wrap on %s at the edge', (key, edge) => {
+      const { container, onChange } = renderSelector({ current: edge, selectionFollowsFocus })
+      const plan = container.querySelectorAll('button')[edge]
+      plan.focus()
+
+      const notPrevented = fireEvent.keyDown(plan, { key })
+
+      expect(notPrevented).toBe(false)
+      expect(plan).toHaveFocus()
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it('should keep the default action of other keys', () => {
+      const { container, onChange } = renderSelector({ selectionFollowsFocus })
+
+      const notPrevented = fireEvent.keyDown(container.querySelectorAll('button')[0], {
+        key: 'Enter',
+      })
+
+      expect(notPrevented).toBe(true)
+      expect(onChange).not.toHaveBeenCalled()
+    })
   })
 
   it('should hide the indicator from screen readers', () => {
@@ -88,34 +126,68 @@ describe('planSelectorTemplate', () => {
     expect(container.querySelector('.indicator')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  // An ineligible plan stays in the Tab order, so the keyboard reaches its limits.
-  it.each([
-    ['an eligible plan', 0, 'false', 'false'],
-    ['an ineligible plan', 1, 'true', 'true'],
-  ])(
-    'should mark %s as disabled or not, and keep it in the Tab order',
-    (_kind, index, ariaDisabled, ariaSelected) => {
-      renderSelector({ plans: mockDisplayPlansOneEligible, current: 1 })
+  describe('names', () => {
+    it('should name each plan after its short name', () => {
+      renderSelector()
 
-      const option = options()[index]
-      expect(option).toHaveAttribute('aria-disabled', ariaDisabled)
-      expect(option).toHaveAttribute('aria-selected', ariaSelected)
-      expect(option).toHaveAttribute('tabindex', '0')
-    },
-  )
+      expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual(
+        SHORT_NAMES.map((name) => `Option de paiement ${name}`),
+      )
+    })
 
-  it.each([
-    ['an eligible plan', 0],
-    ['an ineligible plan', 1],
-  ])('should select %s that takes the focus', (_kind, index) => {
-    const { onSelect } = renderSelector({ plans: mockDisplayPlansOneEligible, current: 2 })
+    // Voice control users say what they see.
+    it.each(Object.values(Locale))('should keep the visible name in the name in %s', (locale) => {
+      renderSelector(
+        { plans: [...mockDisplayPlansAllEligible, mockPayLater30DaysEligiblePlan] },
+        locale,
+      )
 
-    fireEvent.focus(options()[index])
-
-    expect(onSelect).toHaveBeenCalledExactlyOnceWith(index)
+      buttons().forEach((button) => {
+        expect(button.getAttribute('aria-label')).toContain(button.textContent)
+      })
+    })
   })
 
-  describe('keyboard', () => {
+  describe('as a listbox', () => {
+    it('should render a horizontal listbox of options described by the info line', () => {
+      renderListbox({ current: 2 })
+
+      const listbox = screen.getByRole('listbox', { name: LABEL })
+      expect(listbox).toHaveAttribute('aria-orientation', 'horizontal')
+      options().forEach((option, index) => {
+        expect(option).toHaveAccessibleName(`Option de paiement ${SHORT_NAMES[index]}`)
+        expect(option).toHaveAttribute('aria-selected', String(index === 2))
+        expect(option).not.toHaveAttribute('aria-pressed')
+        expect(option).toHaveAttribute('aria-describedby', 'payment-info')
+      })
+    })
+
+    // Tab past the badge must not select each plan on the way.
+    it('should keep only the selected plan in the Tab order, ineligible or not', () => {
+      renderListbox({ plans: mockDisplayPlansOneEligible, current: 1 })
+
+      expect(options().map((option) => option.getAttribute('tabindex'))).toEqual(['-1', '0', '-1'])
+    })
+
+    it.each([
+      ['an eligible plan', 0],
+      ['an ineligible plan', 1],
+    ])('should pass %s that takes the focus to onChange', (_kind, index) => {
+      const { onChange } = renderListbox({ plans: mockDisplayPlansOneEligible, current: 2 })
+
+      fireEvent.focus(options()[index])
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(index, 'focus')
+    })
+
+    it('should ignore the focus coming back to the current plan', () => {
+      const { onChange } = renderListbox({ current: 2 })
+
+      fireEvent.focus(options()[2])
+
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
     it.each([
       ['ArrowRight', 2, 3],
       ['ArrowRight', 3, 4],
@@ -123,54 +195,73 @@ describe('planSelectorTemplate', () => {
       ['Home', 4, 0],
       ['End', 2, 5],
     ])(
-      'should focus and select the plan that %s targets from %i, ineligible plans included',
+      'should focus, and so select, the plan that %s targets from %i, ineligible plans included',
       (key, from, to) => {
-        const { onSelect } = renderSelector({ plans: plansWithOneIneligible, current: from })
+        const { onChange } = renderListbox({ plans: plansWithOneIneligible, current: from })
         options()[from].focus()
-        onSelect.mockClear()
 
         const notPrevented = fireEvent.keyDown(options()[from], { key })
 
         expect(notPrevented).toBe(false)
         expect(options()[to]).toHaveFocus()
-        expect(onSelect).toHaveBeenCalledExactlyOnceWith(to)
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(to, 'focus')
         expect(options()[to]).toHaveAttribute('aria-selected', 'true')
+        expect(options()[to]).toHaveAttribute('tabindex', '0')
       },
     )
+  })
+
+  describe('as toggle buttons', () => {
+    it('should render a group of toggle buttons described by the info line', () => {
+      renderSelector({ current: 2 })
+
+      const group = screen.getByRole('group', { name: LABEL })
+      expect(group).not.toHaveAttribute('aria-orientation')
+      expect(screen.queryByRole('option')).not.toBeInTheDocument()
+      buttons().forEach((button, index) => {
+        expect(button).toHaveAccessibleName(`Option de paiement ${SHORT_NAMES[index]}`)
+        expect(button).toHaveAttribute('aria-pressed', String(index === 2))
+        expect(button).not.toHaveAttribute('aria-selected')
+        expect(button).toHaveAttribute('aria-describedby', 'payment-info')
+      })
+    })
+
+    // Each button is a Tab stop of its own, as in today's modal.
+    it('should leave the Tab order to the buttons', () => {
+      renderSelector({ plans: mockDisplayPlansOneEligible })
+
+      buttons().forEach((button) => expect(button).not.toHaveAttribute('tabindex'))
+    })
+
+    // As in the modal, where a click, Enter or the keys select.
+    it('should ignore hover and focus', () => {
+      const { onChange } = renderSelector()
+
+      fireEvent.pointerEnter(buttons()[3], { pointerType: 'mouse' })
+      fireEvent.focus(buttons()[3])
+
+      expect(onChange).not.toHaveBeenCalled()
+      expect(buttons()[0]).toHaveAttribute('aria-pressed', 'true')
+    })
 
     it.each([
-      ['ArrowLeft', 0],
-      ['ArrowRight', 5],
-    ])('should not wrap on %s at the edge', (key, edge) => {
-      const { onSelect } = renderSelector({ current: edge })
-      options()[edge].focus()
-      onSelect.mockClear()
+      ['ArrowRight', 2, 3],
+      ['ArrowLeft', 4, 3],
+      ['Home', 4, 0],
+      ['End', 2, 5],
+    ])(
+      'should focus and select the plan that %s targets from %i, ineligible plans included',
+      (key, from, to) => {
+        const { onChange } = renderSelector({ plans: plansWithOneIneligible, current: from })
+        buttons()[from].focus()
 
-      const notPrevented = fireEvent.keyDown(options()[edge], { key })
+        const notPrevented = fireEvent.keyDown(buttons()[from], { key })
 
-      expect(notPrevented).toBe(false)
-      expect(options()[edge]).toHaveFocus()
-      expect(onSelect).not.toHaveBeenCalled()
-    })
-
-    // As in the modal, where only a click or Enter selects.
-    it('should only move the focus without onSelect', () => {
-      renderSelector({ current: 2 }, { withOnSelect: false })
-      options()[2].focus()
-
-      fireEvent.keyDown(options()[2], { key: 'ArrowRight' })
-
-      expect(options()[3]).toHaveFocus()
-      expect(options()[2]).toHaveAttribute('aria-selected', 'true')
-    })
-
-    it('should keep the default action of other keys', () => {
-      const { onSelect } = renderSelector()
-
-      const notPrevented = fireEvent.keyDown(options()[0], { key: 'Enter' })
-
-      expect(notPrevented).toBe(true)
-      expect(onSelect).not.toHaveBeenCalled()
-    })
+        expect(notPrevented).toBe(false)
+        expect(buttons()[to]).toHaveFocus()
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(to, 'activate')
+        expect(buttons()[to]).toHaveAttribute('aria-pressed', 'true')
+      },
+    )
   })
 })

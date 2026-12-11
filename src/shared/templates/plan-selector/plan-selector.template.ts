@@ -13,24 +13,23 @@ export const planSelectorStyles: CSSResult = unsafeCSS(planSelectorCss)
 
 export type PlanSelectorTransition = 'slide' | 'fade'
 
-// The selector only says what the shopper did. The parent decides what each move does.
+// What the shopper did. The parent decides what it does.
+export type PlanSelectorChangeReason = 'hover' | 'focus' | 'activate'
+
 export interface PlanSelectorParams {
   plans: EligibilityPlanToDisplay[]
   current: number
-  // Names the listbox.
+  // Names the listbox or the group.
   label: string
-  // What a screen reader reads for a plan. Each widget words it.
-  getAriaLabel: (plan: EligibilityPlanToDisplay, shortName: string) => string
   describedBy?: string
   // The modal's skip link targets it.
   id?: string
   // One class, which the parent's CSS styles, such as the badge at 75 %.
   className?: string
-  // Mouse hover and focus, so the arrows, Home and End too, ineligible plans included.
-  // Without it, as in the modal, the keys only move the focus and a click selects.
-  onSelect?: (index: number) => void
-  // Click, Enter, Space and tap, ineligible plans included.
-  onClick: (index: number) => void
+  // A listbox where hover and focus select, as the badge. Otherwise toggle buttons, as the modal.
+  selectionFollowsFocus?: boolean
+  // Hover and focus come only with selectionFollowsFocus, and never for the current plan.
+  onChange: (index: number, reason: PlanSelectorChangeReason) => void
   // The end of the badge's round fades. Keep it until `current` changes again, or the fade stops.
   transition?: PlanSelectorTransition
 }
@@ -40,7 +39,6 @@ const NAVIGATION_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
 // The CSS places the indicator for up to 12 plans.
 const MAX_SLIDING_PLANS = 12
 
-// Checks the deferred days before the months, as master does.
 const getPlanShortName = (plan: EligibilityPlanToDisplay, intl: IntlShape): string => {
   // Not translated, like the Nx names.
   if (isP1X(plan)) {
@@ -81,24 +79,42 @@ export const planSelectorTemplate = (
   params: PlanSelectorParams,
   intl: IntlShape,
 ): TemplateResult => {
-  const { plans, current, label, getAriaLabel, describedBy, id, className } = params
-  const { onSelect, onClick, transition = 'slide' } = params
+  const {
+    plans,
+    current,
+    label,
+    describedBy,
+    id,
+    className,
+    selectionFollowsFocus = false,
+    onChange,
+    transition = 'slide',
+  } = params
   const slides = plans.length <= MAX_SLIDING_PLANS
 
+  const changeTo = (index: number, reason: PlanSelectorChangeReason) =>
+    index !== current && onChange(index, reason)
   const hoverListener = (index: number) =>
-    onSelect ? (event: PointerEvent) => isMouse(event) && onSelect(index) : nothing
-  const focusListener = (index: number) => (onSelect ? () => onSelect(index) : nothing)
+    selectionFollowsFocus
+      ? (event: PointerEvent) => isMouse(event) && changeTo(index, 'hover')
+      : nothing
+  const focusListener = (index: number) =>
+    selectionFollowsFocus ? () => changeTo(index, 'focus') : nothing
 
-  // The keys only move the focus, which selects with onSelect.
+  // In a listbox the focus selects. In a group the keys do, as in today's modal.
   const handleKeyDown = (event: KeyboardEvent, index: number) => {
     if (!NAVIGATION_KEYS.includes(event.key)) {
       return
     }
     event.preventDefault()
     const target = getKeyTarget(event.key, index, plans.length)
-    if (target !== undefined) {
-      const track = (event.currentTarget as HTMLElement).parentElement
-      track?.querySelectorAll('button')[target]?.focus()
+    if (target === undefined) {
+      return
+    }
+    const track = (event.currentTarget as HTMLElement).parentElement
+    track?.querySelectorAll('button')[target]?.focus()
+    if (!selectionFollowsFocus) {
+      onChange(target, 'activate')
     }
   }
 
@@ -112,21 +128,26 @@ export const planSelectorTemplate = (
       selectable: eligible && !isSelected,
       'not-eligible': !eligible,
     })
+    // The visible name stays in the accessible name, for voice control.
+    const ariaLabel = intl.formatMessage(planSelectorMessages.optionAriaLabel, {
+      planDescription: shortName,
+    })
+    // One Tab stop in a listbox, so tabbing past the badge doesn't select every plan.
     // No whitespace around the name, which Prettier would add: the button's textContent is the name.
     // prettier-ignore
     return html`<button
       type="button"
       class=${classes}
-      role="option"
-      aria-selected=${String(isSelected)}
-      aria-disabled=${String(!eligible)}
-      tabindex="0"
-      aria-label=${getAriaLabel(plan, shortName)}
+      role=${ifDefined(selectionFollowsFocus ? 'option' : undefined)}
+      aria-selected=${ifDefined(selectionFollowsFocus ? String(isSelected) : undefined)}
+      aria-pressed=${ifDefined(selectionFollowsFocus ? undefined : String(isSelected))}
+      tabindex=${ifDefined(selectionFollowsFocus ? (isSelected ? '0' : '-1') : undefined)}
+      aria-label=${ariaLabel}
       aria-describedby=${ifDefined(describedBy)}
       @pointerenter=${hoverListener(index)}
       @focus=${focusListener(index)}
       @keydown=${(event: KeyboardEvent) => handleKeyDown(event, index)}
-      @click=${() => onClick(index)}
+      @click=${() => onChange(index, 'activate')}
     >${shortName}</button>`
   }
 
@@ -141,7 +162,13 @@ export const planSelectorTemplate = (
   // The white pill under the selected plan, which slides from one plan to the next.
   // Past 12 plans, the selected plan takes its look instead.
   const indicator = slides ? html`<span class="indicator" aria-hidden="true"></span>` : nothing
-  return html`<div id=${ifDefined(id)} class=${trackClasses} role="listbox" aria-label=${label}>
+  return html`<div
+    id=${ifDefined(id)}
+    class=${trackClasses}
+    role=${selectionFollowsFocus ? 'listbox' : 'group'}
+    aria-orientation=${ifDefined(selectionFollowsFocus ? 'horizontal' : undefined)}
+    aria-label=${label}
+  >
     ${indicator}${repeat(plans, planKey, planTemplate)}
   </div>`
 }

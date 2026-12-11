@@ -1,50 +1,6 @@
-/* The widths of the Figma frames. */
-.badge-frame {
-  display: block;
-  width: 272px;
-  padding: 16px;
-}
-
-.default-frame {
+/* The width of the modal's Figma frame. */
+.frame {
   display: block;
   width: 596px;
   padding: 16px;
-}
-
-/* The badge's className: the selector at 75 %. The badge's CSS takes these rules in RB-4. */
-.plan-selector.badge {
-  height: 30px;
-  padding: calc(var(--alma-spacing-2xs) * 0.75);
-  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
-}
-
-.badge > .plan {
-  padding: 0 calc(var(--alma-spacing-xs) * 0.75);
-  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
-  font-size: calc(var(--alma-paragraph-sm-font-size) * 0.75);
-  line-height: calc(var(--alma-paragraph-sm-line-height) * 0.75);
-  letter-spacing: calc(var(--alma-paragraph-sm-letter-spacing) * 0.75);
-}
-
-.badge > .indicator {
-  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
-}
-
-/* The small shadow at 75 %. */
-.badge > .indicator,
-.badge.many-plans > .selected {
-  box-shadow: 0 1.5px 2.25px #00000014;
-}
-
-/* The widget's text, under the badge. The widget will give it its own look. */
-.badge-frame > .info {
-  margin-top: 8px;
-  color: var(--alma-text-default);
-  font-family: var(--alma-font-family-inter);
-  font-size: var(--alma-paragraph-sm-font-size);
-  line-height: var(--alma-paragraph-sm-line-height);
-}
-
-.badge-frame > .info p {
-  margin: 0;
 }

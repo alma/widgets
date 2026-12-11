@@ -1,6 +1,10 @@
 import { defineMessages } from '@/shared/i18n/define-messages'
 
 export const planSelectorMessages = defineMessages({
+  optionAriaLabel: {
+    id: 'accessibility.payment-plan.option.aria-label',
+    defaultMessage: 'Option de paiement {planDescription}',
+  },
   dayAbbreviation: {
     id: 'payment-plan-strings.day-abbreviation',
     defaultMessage: 'J{deferredDays}',
