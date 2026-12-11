@@ -101,20 +101,16 @@ export const planSelectorTemplate = (
   const focusListener = (index: number) =>
     selectionFollowsFocus ? () => changeTo(index, 'focus') : nothing
 
-  // In a listbox the focus selects. In a group the keys do, as in today's modal.
+  // The keys only move the focus, which selects in a listbox.
   const handleKeyDown = (event: KeyboardEvent, index: number) => {
     if (!NAVIGATION_KEYS.includes(event.key)) {
       return
     }
     event.preventDefault()
     const target = getKeyTarget(event.key, index, plans.length)
-    if (target === undefined) {
-      return
-    }
-    const track = (event.currentTarget as HTMLElement).parentElement
-    track?.querySelectorAll('button')[target]?.focus()
-    if (!selectionFollowsFocus) {
-      onChange(target, 'activate')
+    if (target !== undefined) {
+      const track = (event.currentTarget as HTMLElement).parentElement
+      track?.querySelectorAll('button')[target]?.focus()
     }
   }
 

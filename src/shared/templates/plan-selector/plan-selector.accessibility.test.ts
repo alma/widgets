@@ -233,7 +233,7 @@ describe('planSelectorTemplate', () => {
       buttons().forEach((button) => expect(button).not.toHaveAttribute('tabindex'))
     })
 
-    // As in the modal, where a click, Enter or the keys select.
+    // Only a click or Enter selects.
     it('should ignore hover and focus', () => {
       const { onChange } = renderSelector()
 
@@ -250,7 +250,7 @@ describe('planSelectorTemplate', () => {
       ['Home', 4, 0],
       ['End', 2, 5],
     ])(
-      'should focus and select the plan that %s targets from %i, ineligible plans included',
+      'should only move the focus to the plan that %s targets from %i, ineligible plans included',
       (key, from, to) => {
         const { onChange } = renderSelector({ plans: plansWithOneIneligible, current: from })
         buttons()[from].focus()
@@ -259,8 +259,8 @@ describe('planSelectorTemplate', () => {
 
         expect(notPrevented).toBe(false)
         expect(buttons()[to]).toHaveFocus()
-        expect(onChange).toHaveBeenCalledExactlyOnceWith(to, 'activate')
-        expect(buttons()[to]).toHaveAttribute('aria-pressed', 'true')
+        expect(onChange).not.toHaveBeenCalled()
+        expect(buttons()[from]).toHaveAttribute('aria-pressed', 'true')
       },
     )
   })

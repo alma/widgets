@@ -59,8 +59,8 @@ const renderAsParent = (params: PlanSelectorParams, locale: string): HTMLElement
  *
  * **Try it**
  *
- * - **Default**: toggle buttons, as the modal. A click, Enter or the arrows select a plan. Tab
- *   stops on each plan.
+ * - **Default**: toggle buttons, as the modal. A click or Enter selects a plan. Tab and the arrows
+ *   move the focus.
  * - **Selection follows focus**: a listbox, as the badge. Hover, focus and the arrows select a
  *   plan. Tab stops once, on the selected plan.
  */
@@ -109,7 +109,7 @@ export default meta
 
 type Story = StoryObj<PlanSelectorParams>
 
-/** Toggle buttons, as the modal: a click, Enter or the arrows select a plan. */
+/** Toggle buttons, as the modal: a click or Enter selects a plan. */
 export const Default: Story = {}
 
 /** A listbox, as the badge: hover, focus and the arrows select a plan. */
