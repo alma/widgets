@@ -68,7 +68,7 @@ const getDeferredTime = (plan: EligibilityPlanToDisplay, intl: IntlShape): strin
   return undefined
 }
 
-// Starts with the visible name, for voice control.
+// Keeps the visible name, for voice control.
 const getAriaLabel = (
   plan: EligibilityPlanToDisplay,
   shortName: string,
