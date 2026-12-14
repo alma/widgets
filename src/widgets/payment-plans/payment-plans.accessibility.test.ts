@@ -4,6 +4,7 @@ import { axe } from 'vitest-axe'
 
 import type { EligibilityPlan } from '@/domain/plans.types'
 import type { PaymentPlanWidgetOptions } from '@/public-api/public-api.types'
+import { createIntl } from '@/shared/i18n/create-intl'
 import {
   mockButtonPlans,
   mockP10XEligiblePlan,
@@ -23,6 +24,8 @@ import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-elem
 import { AnnounceController } from '@/widgets/payment-plans/controllers/announce.controller'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import type { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
+import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
+import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-description'
 
 const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
 
@@ -75,6 +78,14 @@ const mount = (plans: EligibilityPlan[] = PLANS_WITH_INELIGIBLE_LAST) =>
 
 const getContainer = () => document.querySelector(TEST_CONTAINER)!
 
+// The public option comes later: the tests set the property once the badge shows.
+const toInline = async ({ host }: { host: HTMLElement | null }) => {
+  const element = host as AlmaPaymentPlans
+  element.inline = true
+  await element.updateComplete
+  return element
+}
+
 const keyDown = (element: Element, key: string) => fireEvent.keyDown(element, { key })
 
 const infoLine = () =>
@@ -122,6 +133,19 @@ describe('PaymentPlan Accessibility Tests', () => {
         async () => {
           await renderWithPlans(mockButtonPlans, { suggestedPaymentPlan: 10 })
           expect(infoLine()).toBeEmptyDOMElement()
+        },
+      ],
+      ['the inline format', async () => toInline(await renderWithPlans(mockButtonPlans))],
+      [
+        'the inline format without an eligible plan',
+        async () => toInline(await renderWithPlans(NO_ELIGIBLE_PLAN)),
+      ],
+      [
+        'the inline format while loading',
+        async () => {
+          server.use(eligibilityPending())
+          await toInline(await mountWidget('PaymentPlans', { purchaseAmount: 40000 }))
+          expect(widget().getByTestId('loader')).toBeInTheDocument()
         },
       ],
       [
@@ -246,6 +270,49 @@ describe('PaymentPlan Accessibility Tests', () => {
 
         expect(keyDown(widget().getAllByRole('option')[0], 'a')).toBe(true)
       })
+    })
+  })
+
+  describe('inline keys', () => {
+    const announcement = (plan: EligibilityPlan) => {
+      const intl = createIntl('fr')
+      return intl.formatMessage(paymentPlansMessages.planSelectionChanged, {
+        planDescription: getPlanDescription(plan, intl),
+      })
+    }
+
+    const planButton = () => widget().getByRole('button', { name: /^Option de paiement/ })
+
+    it('should go through the eligible plans and wrap, keeping the focus and announcing each', async () => {
+      const host = await toInline(await mount())
+      planButton().focus()
+
+      keyDown(planButton(), 'ArrowLeft')
+      await host.updateComplete
+
+      expect(planButton()).toHaveAccessibleName('Option de paiement 4x')
+      expect(deepActiveElement()).toBe(planButton())
+      await vi.waitFor(() =>
+        expect(widget().getByRole('alert')).toHaveTextContent(
+          announcement(mockP4XEligiblePlanWithFees),
+        ),
+      )
+
+      keyDown(planButton(), 'ArrowDown')
+      await host.updateComplete
+
+      expect(planButton()).toHaveAccessibleName('Option de paiement 2x')
+      expect(deepActiveElement()).toBe(planButton())
+    })
+
+    it('should list the plan, then the link, as tab stops', async () => {
+      await toInline(await mount())
+
+      const tabStops = [...shadowRootOf(PAYMENT_PLANS_TAG).querySelectorAll('button')]
+      expect(tabStops).toEqual([
+        planButton(),
+        widget().getByRole('button', { name: KNOW_MORE_NAME }),
+      ])
     })
   })
 

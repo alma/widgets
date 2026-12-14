@@ -1,0 +1,79 @@
+/* The badge's frame, as in the mockups. */
+.plans-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--alma-spacing-2xs);
+  width: 368px;
+  max-width: 100%;
+  padding: var(--alma-spacing-sm);
+  border: 1px solid var(--alma-border-default);
+  border-radius: var(--alma-border-radius-md);
+  background: var(--alma-surface-white);
+}
+
+.plans-inline.hide-border {
+  border: none;
+}
+
+/* Every sentence in one cell, so the line doesn't change height when a long one wraps. */
+.sentences {
+  display: grid;
+  flex: 1 1 auto;
+}
+
+.sentence {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: var(--alma-spacing-2xs);
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-sm-font-size);
+  font-weight: var(--alma-font-weight-regular);
+  line-height: var(--alma-paragraph-sm-line-height);
+  letter-spacing: var(--alma-paragraph-sm-letter-spacing);
+}
+
+.sentence.ghost {
+  visibility: hidden;
+}
+
+.sentence > svg {
+  flex: none;
+}
+
+/* The logo pill's colours, so the two pills match. */
+.inline-plan {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 22px;
+  margin: 0;
+  padding: 0 var(--alma-spacing-xs);
+  border: 0;
+  border-radius: var(--alma-border-radius-md);
+  background: var(--alma-icon-alma);
+  color: var(--alma-icon-inverted);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-sm-font-size);
+  font-weight: var(--alma-font-weight-semi-bold);
+  line-height: var(--alma-paragraph-sm-line-height);
+  letter-spacing: var(--alma-paragraph-sm-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.inline-plan.monochrome {
+  background: var(--alma-surface-black);
+}
+
+.inline-plan:focus {
+  outline: 2px solid var(--alma-border-focus);
+}
+
+/* A browser without :focus-visible drops this rule and keeps the ring on every focus. */
+.inline-plan:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
