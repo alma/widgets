@@ -39,6 +39,7 @@
   --alma-gray-default: #f7f7f7;
   --alma-gray-page: #fefefe;
   --alma-orange-alma: #fa5022;
+  --alma-blue-600: #1b7680;
   --alma-foundation-white: #fff;
   --alma-foundation-black: #000;
   --alma-text-default: var(--alma-gray-900);
@@ -52,6 +53,10 @@
   --alma-surface-white: var(--alma-foundation-white);
   --alma-surface-black: var(--alma-foundation-black);
   --alma-surface-page-background: var(--alma-gray-page);
+
+  /* Hover and focus aren't in the mockups, so they come from the Design System. */
+  --alma-surface-strong: var(--alma-gray-600);
+  --alma-border-focus: var(--alma-blue-600);
   --alma-border-radius-xl: 100px;
   --alma-border-radius-md: 20px;
   --alma-border-radius-sm: 16px;

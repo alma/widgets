@@ -7,6 +7,7 @@
   "accessibility.payment-info.section-title": "Informations sur le plan de paiement sélectionné",
   "accessibility.payment-options.listbox.aria-label": "Options de paiement disponibles",
   "accessibility.payment-plan-button.aria-label": "Sélectionner le plan de paiement {planName}",
+  "accessibility.payment-plan.deferred-option.aria-label": "Option de paiement {planName}, payer en différé : {deferredTime}",
   "accessibility.payment-plan.option.aria-label": "Option de paiement {planDescription}",
   "accessibility.payment-plans.section-title": "Options de paiement disponibles",
   "accessibility.payment-schedule-title": "Calendrier de paiement",

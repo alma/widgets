@@ -82,6 +82,14 @@
   background: var(--alma-surface-page-background);
 }
 
+.surface-strong {
+  background: var(--alma-surface-strong);
+}
+
+.border-focus {
+  background: var(--alma-border-focus);
+}
+
 .sample {
   margin: 0;
 }
