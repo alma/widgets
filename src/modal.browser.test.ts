@@ -362,9 +362,7 @@ describe('closing the modal', () => {
 
 describe('the modal opened from the PaymentPlans widget', () => {
   const knowMore = () =>
-    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>(
-      '[aria-label="Ouvrir les options de paiement Alma pour en savoir plus"]',
-    )!
+    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>('.know-more')!
 
   beforeEach(async () => {
     // The browser project has no msw server, so nothing must reach the network.

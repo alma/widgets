@@ -31,7 +31,7 @@ const widgetContainers = () =>
 
 type Options = Omit<PaymentPlanWidgetOptions, 'container'>
 
-const KNOW_MORE_NAME = 'Ouvrir les options de paiement Alma pour en savoir plus'
+const KNOW_MORE_NAME = 'En savoir plus'
 
 const NESTED_INTERACTIVE_ON = { rules: { 'nested-interactive': { enabled: true } } }
 

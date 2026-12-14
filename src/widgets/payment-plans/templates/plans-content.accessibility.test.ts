@@ -3,15 +3,17 @@ import { html } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
+import { Locale } from '@/shared/i18n/i18n.const'
 import { mockP2XEligiblePlan, mockP3XEligiblePlanWithFees } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
+import { plansContentMessages } from '@/widgets/payment-plans/templates/plans-content.messages'
 import {
   type PlansContentParams,
   plansContentTemplate,
   plansLoadingTemplate,
 } from '@/widgets/payment-plans/templates/plans-content.template'
 
-const KNOW_MORE_NAME = 'Ouvrir les options de paiement Alma pour en savoir plus'
+const KNOW_MORE_NAME = 'En savoir plus'
 
 const p2x = mockP2XEligiblePlan as EligibilityPlanToDisplay
 const p3x = mockP3XEligiblePlanWithFees as EligibilityPlanToDisplay
@@ -122,11 +124,16 @@ describe('plansContentTemplate', () => {
       expect(region).toContainElement(knowMore())
     })
 
-    it('should keep a name that holds its visible words', () => {
-      renderContent()
+    // Voice control users say what they see. An aria-label translated on its own drifted from the
+    // visible text in en, de, es and pt.
+    it.each(Object.values(Locale))('should be named by its visible text alone in %s', (locale) => {
+      const intl = createIntl(locale)
+      renderTemplate(plansContentTemplate(params([p2x, p3x]), intl))
 
-      expect(knowMore()).toHaveAccessibleName(KNOW_MORE_NAME)
-      expect(KNOW_MORE_NAME.toLowerCase()).toContain(knowMore().textContent?.toLowerCase())
+      const link = screen.getByRole('button', {
+        name: intl.formatMessage(plansContentMessages.knowMore),
+      })
+      expect(link).not.toHaveAttribute('aria-label')
     })
 
     it('should open a dialog and be described by the info line', () => {

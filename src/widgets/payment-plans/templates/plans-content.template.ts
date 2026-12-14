@@ -65,15 +65,14 @@ const plansTemplate = (
     intl,
   )
 
-// A button with the look of the Design System's link, since it opens the modal. Its name
-// contains the visible words, for voice control.
+// A button with the look of the Design System's link, since it opens the modal. No aria-label:
+// voice control users say the visible text, in every locale.
 const knowMoreTemplate = ({ onOpenModal }: PlansContentParams, intl: IntlShape): TemplateResult =>
   // No whitespace around the text, which Prettier would add.
   // prettier-ignore
   html`<button
     type="button"
     class="know-more"
-    aria-label=${intl.formatMessage(plansContentMessages.openButtonAriaLabel)}
     aria-haspopup="dialog"
     aria-describedby=${INFO_ID}
     @click=${onOpenModal}

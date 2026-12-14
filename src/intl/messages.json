@@ -11,7 +11,6 @@
   "accessibility.payment-plan.option.aria-label": "Option de paiement {planDescription}",
   "accessibility.payment-plans.section-title": "Options de paiement disponibles",
   "accessibility.payment-schedule-title": "Calendrier de paiement",
-  "accessibility.payment-widget.open-button.aria-label": "Ouvrir les options de paiement Alma pour en savoir plus",
   "accessibility.plan-selection-changed": "Plan sélectionné : {planDescription}",
   "accessibility.skip-links.navigation.aria-label": "Navigation rapide",
   "accessibility.visa-card.aria-label": "Carte Visa acceptée",

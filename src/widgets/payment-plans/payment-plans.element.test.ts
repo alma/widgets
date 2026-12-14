@@ -37,7 +37,7 @@ import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-descripti
 // The first widget of the page.
 const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
 
-const KNOW_MORE_NAME = 'Ouvrir les options de paiement Alma pour en savoir plus'
+const KNOW_MORE_NAME = 'En savoir plus'
 
 // The modal of the first widget, in the widget's shadow root.
 const modal = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
