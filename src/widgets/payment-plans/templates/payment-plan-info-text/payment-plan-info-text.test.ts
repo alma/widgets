@@ -11,6 +11,7 @@ import {
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
+import { formatEuros } from '@/widgets/payment-plans/utils/format-euros'
 
 type MessageFixture = {
   locales: Record<
@@ -38,7 +39,7 @@ const renderInfoText = (plan: EligibilityPlanToDisplay, locale = 'fr') =>
 const linesOf = (container: HTMLElement) =>
   [...container.querySelectorAll('p')].map((line) => normalize(line.textContent ?? ''))
 
-// The amounts and dates are inputs of the fixture's call sites.
+// The dates are inputs of the fixture's call sites.
 const dueOn = (plan: EligiblePlan, dueDate: number): EligiblePlan => ({
   ...plan,
   payment_plan: plan.payment_plan.map((installment) => ({ ...installment, due_date: dueDate })),
@@ -71,6 +72,7 @@ const threeInstallments = eligiblePlanBuilder()
 const aboveMax = { ...mockP4XAboveMaxDisplayPlan, maxAmount: 150_00 }
 const belowMin = { ...mockP10XBelowMinDisplayPlan, minAmount: 1234_50 }
 
+// The badge formats its amounts its own way, which format-euros.test.ts covers.
 const fixtureFor = (locale: string) => {
   const { messages, callSites } = locales[locale]
   const message = (id: string, values: Record<string, string>, pluralValue?: number) => {
@@ -82,12 +84,13 @@ const fixtureFor = (locale: string) => {
     )
   }
   const callSite = (id: string, input: number) => callSites[`payment-plan-strings.${id}`][input]
-  return { message, callSite, noFee: ` ${message('no-fee', {})}`, knowMore: message('credit', {}) }
+  const euros = (cents: number) => formatEuros(createIntl(locale), cents)
+  return { message, callSite, euros, noFee: ` ${message('no-fee', {})}` }
 }
 
 describe('paymentPlanInfoTextTemplate', () => {
   describe.each(LOCALES)('in %s, like the message fixtures', (locale) => {
-    const { message, callSite, noFee, knowMore } = fixtureFor(locale)
+    const { message, callSite, euros, noFee } = fixtureFor(locale)
 
     it.each<[string, EligibilityPlanToDisplay, () => string[]]>([
       [
@@ -95,7 +98,7 @@ describe('paymentPlanInfoTextTemplate', () => {
         aboveMax,
         () => [
           message('ineligible-greater-than-max', {
-            maxAmount: callSite('ineligible-max-amount', 150),
+            maxAmount: euros(150_00),
           }),
         ],
       ],
@@ -104,7 +107,7 @@ describe('paymentPlanInfoTextTemplate', () => {
         belowMin,
         () => [
           message('ineligible-lower-than-min', {
-            minAmount: callSite('ineligible-min-amount', 1234.5),
+            minAmount: euros(1234_50),
           }),
         ],
       ],
@@ -113,10 +116,9 @@ describe('paymentPlanInfoTextTemplate', () => {
         payLater,
         () => [
           message('deferred', {
-            totalAmount: callSite('deferred-total-amount', 150),
+            totalAmount: euros(150_00),
             dueDate: callSite('deferred-due-date', JANUARY_FIRST * 1000),
           }) + noFee,
-          knowMore,
         ],
       ],
       [
@@ -124,27 +126,25 @@ describe('paymentPlanInfoTextTemplate', () => {
         payLaterWithFees,
         () => [
           message('deferred', {
-            totalAmount: callSite('deferred-total-amount', 1234.5),
+            totalAmount: euros(1234_50),
             dueDate: callSite('deferred-due-date', JANUARY_FIRST * 1000),
           }),
-          knowMore,
         ],
       ],
       [
         'a P1X plan',
         payNow,
-        () => [message('pay-now', { totalAmount: callSite('pay-now-total-amount', 150) }) + noFee],
+        () => [message('pay-amount-now', { totalAmount: euros(150_00) }) + noFee],
       ],
-      ['a credit plan', mockP10XEligiblePlan, () => [knowMore]],
+      ['a credit plan, which the link of the badge is enough for', mockP10XEligiblePlan, () => []],
       [
         'installments of the same amount',
         sameAmounts,
         () => [
           message('multiple-installments-same-amount', {
             installmentsCount: '3',
-            totalAmount: callSite('same-amount-total-amount', 150),
+            totalAmount: euros(150_00),
           }) + noFee,
-          knowMore,
         ],
       ],
       [
@@ -154,12 +154,11 @@ describe('paymentPlanInfoTextTemplate', () => {
           message(
             'multiple-installments',
             {
-              firstInstallmentAmount: callSite('first-installment-amount', 1234.5),
-              othersInstallmentAmount: callSite('others-installment-amount', 150),
+              firstInstallmentAmount: euros(1234_50),
+              othersInstallmentAmount: euros(150_00),
             },
             1,
           ),
-          knowMore,
         ],
       ],
       [
@@ -169,12 +168,11 @@ describe('paymentPlanInfoTextTemplate', () => {
           message(
             'multiple-installments',
             {
-              firstInstallmentAmount: callSite('first-installment-amount', 1234.5),
-              othersInstallmentAmount: callSite('others-installment-amount', 150),
+              firstInstallmentAmount: euros(1234_50),
+              othersInstallmentAmount: euros(150_00),
             },
             2,
           ),
-          knowMore,
         ],
       ],
     ])('should render %s', (_case, plan, expectedLines) => {
@@ -188,37 +186,26 @@ describe('paymentPlanInfoTextTemplate', () => {
   })
 
   describe('ineligible plans without amount limits', () => {
-    it('should show a maximum of 0 € when the purchase amount is above 0', () => {
+    it('should show a maximum of 0€ when the purchase amount is above 0', () => {
       const plan = ineligiblePlanBuilder().withPurchaseAmount(450_00).withInstallmentsCount(4)
 
-      expect(linesOf(renderInfoText(plan))).toEqual(["Jusqu'à 0,00 €"])
+      expect(linesOf(renderInfoText(plan))).toEqual(["Jusqu'à 0€"])
     })
 
-    it('should show a minimum of 0 € when the purchase amount is 0', () => {
+    it('should show a minimum of 0€ when the purchase amount is 0', () => {
       const plan = ineligiblePlanBuilder().withInstallmentsCount(4)
 
-      expect(linesOf(renderInfoText(plan))).toEqual(['À partir de 0,00 €'])
+      expect(linesOf(renderInfoText(plan))).toEqual(['À partir de 0€'])
     })
   })
 
-  it('should format the amounts in euros whatever the locale', () => {
-    expect(linesOf(renderInfoText(payNow, 'en-GB'))).toEqual(['Pay now €150.00 (free of charge)'])
+  it('should format the amounts as the mockups, in euros whatever the locale', () => {
+    expect(linesOf(renderInfoText(sameAmounts))).toEqual(['3 x 150€ (sans frais)'])
+    expect(linesOf(renderInfoText(sameAmounts, 'en-GB'))).toEqual(['3 x €150 (free of charge)'])
   })
 
   it('should format the due date as day, full month and year', () => {
-    expect(linesOf(renderInfoText(payLater))[0]).toBe(
-      '150,00 € à payer le 1 janvier 2022 (sans frais)',
-    )
-  })
-
-  it('should give the know-more line the open-modal-info class', () => {
-    const [, knowMore] = renderInfoText(sameAmounts).querySelectorAll('p')
-
-    expect(knowMore.className).toBe('open-modal-info')
-  })
-
-  it('should not show the know-more line for a P1X plan', () => {
-    expect(renderInfoText(payNow).querySelectorAll('p')).toHaveLength(1)
+    expect(linesOf(renderInfoText(payLater))[0]).toBe('150€ à payer le 1 janvier 2022 (sans frais)')
   })
 
   it('should throw an error when no payment_plan is provided', () => {

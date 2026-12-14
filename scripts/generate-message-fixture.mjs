@@ -99,14 +99,7 @@ const CALL_SITES = [
     { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 },
     RATES,
   ),
-  number('payment-plan-strings.ineligible-max-amount', PLAN_STRINGS, CURRENCY),
-  number('payment-plan-strings.ineligible-min-amount', PLAN_STRINGS, CURRENCY),
-  number('payment-plan-strings.deferred-total-amount', PLAN_STRINGS, CURRENCY),
   date('payment-plan-strings.deferred-due-date', PLAN_STRINGS),
-  number('payment-plan-strings.pay-now-total-amount', PLAN_STRINGS, CURRENCY),
-  number('payment-plan-strings.same-amount-total-amount', PLAN_STRINGS, CURRENCY),
-  number('payment-plan-strings.first-installment-amount', PLAN_STRINGS, CURRENCY),
-  number('payment-plan-strings.others-installment-amount', PLAN_STRINGS, CURRENCY),
 ]
 
 const readJson = (path) => JSON.parse(readFileSync(resolve(root, path), 'utf8'))

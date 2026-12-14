@@ -395,7 +395,7 @@ describe('the modal opened from the PaymentPlans widget', () => {
 })
 
 describe('Tab through the PaymentPlans widget', () => {
-  it('should go from the page into the shadow root: the know-more button, then the first plan', async () => {
+  it('should go from the page into the shadow root: the selected plan, then the know-more link', async () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
     const pageButton = document.createElement('button')
     pageButton.type = 'button'
@@ -404,11 +404,15 @@ describe('Tab through the PaymentPlans widget', () => {
     const root = shadowRootOf(PAYMENT_PLANS_TAG)
     await vi.waitFor(() => expect(root.querySelector('[role="option"]')).not.toBeNull())
     pageButton.focus()
+    // One Tab stop for the plans, so tabbing past them doesn't select each one.
+    const tabStops = [
+      root.querySelector('[aria-selected="true"]'),
+      root.querySelector('.know-more'),
+    ]
 
-    await userEvent.tab()
-    expect(deepActiveElement()).toBe(root.querySelector('.know-more'))
-
-    await userEvent.tab()
-    expect(deepActiveElement()).toBe(root.querySelector('[role="option"]'))
+    for (const tabStop of tabStops) {
+      await userEvent.tab()
+      expect(deepActiveElement()).toBe(tabStop)
+    }
   })
 })

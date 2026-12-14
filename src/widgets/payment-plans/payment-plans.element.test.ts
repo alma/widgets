@@ -160,9 +160,9 @@ describe('AlmaPaymentPlans behaviour', () => {
         { ...mockP3XEligiblePlanWithFees, payment_plan: undefined } as unknown as EligibilityPlan,
       ])
 
-      expect(shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text')).toHaveTextContent(
-        '',
-      )
+      expect(
+        shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text'),
+      ).toBeEmptyDOMElement()
       expect(warn).toHaveBeenCalledOnce()
       expect(warn.mock.calls[0][0]).toMatch(/^\[Alma widgets\] /)
     })
@@ -177,10 +177,13 @@ describe('AlmaPaymentPlans behaviour', () => {
       expect(widget().getByText(/\(0% Finanzierung\)/)).toBeInTheDocument()
     })
 
-    it('should render the current plan in monochrome with monochrome: true', async () => {
+    it('should render the logo in black with monochrome: true', async () => {
       await mount(undefined, { monochrome: true })
 
-      expect(widget().getAllByRole('option')[0]).toHaveClass('monochrome')
+      expect(widget().getByTestId('Alma-Logo').querySelector('rect')).toHaveAttribute(
+        'fill',
+        'var(--alma-surface-black)',
+      )
     })
 
     it('should render without border with hideBorder: true', async () => {
@@ -189,14 +192,15 @@ describe('AlmaPaymentPlans behaviour', () => {
       expect(widget().getByTestId('widget-container')).toHaveClass('hide-border')
     })
 
-    it('should show only the know-more line when a credit plan is hovered', async () => {
+    it('should show only the link when a credit plan is hovered', async () => {
       await mount(mockButtonPlans, { purchaseAmount: 40000 })
 
       await userEvent.hover(widget().getByText('10x'))
 
       expect(
-        shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text')?.textContent?.trim(),
-      ).toBe('Cliquez pour en savoir plus')
+        shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text'),
+      ).toBeEmptyDOMElement()
+      expect(widget().getByText('En savoir plus')).toBeInTheDocument()
     })
 
     it('should render the plans with hideIfNotEligible when a plan is eligible', async () => {
@@ -306,21 +310,17 @@ describe('AlmaPaymentPlans behaviour', () => {
   })
 
   describe('clicks', () => {
-    it('should highlight a clicked eligible plan, open the modal and stop the click at the plan', async () => {
+    it('should highlight a clicked eligible plan and open the modal', async () => {
       await mount()
-      const onPageClick = vi.fn()
-      document.body.addEventListener('click', onPageClick)
       const third = widget().getAllByRole('option')[2]
 
       await userEvent.click(third)
 
       expect(third).toHaveAttribute('aria-selected', 'true')
       await vi.waitFor(() => expect(modal().getByTestId('modal-container')).toBeInTheDocument())
-      expect(onPageClick).not.toHaveBeenCalled()
-      document.body.removeEventListener('click', onPageClick)
     })
 
-    it('should neither select a clicked plan that is not eligible nor open the modal', async () => {
+    it('should select a clicked plan that is not eligible, without opening the modal', async () => {
       // Hovering a plan selects it, so the click skips the hover.
       const user = userEvent.setup({ skipHover: true })
       const { host } = await mount()
@@ -328,8 +328,26 @@ describe('AlmaPaymentPlans behaviour', () => {
       await user.click(widget().getAllByRole('option')[3])
       await (host as AlmaPaymentPlans).updateComplete
 
-      expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'false')
+      expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'true')
       expect(portals()).toHaveLength(0)
+    })
+
+    // A merchant's product card that opens the product page on a click.
+    describe('inside a clickable card', () => {
+      const mountInCard = async () => {
+        const { host } = await mount()
+        const onCardClick = vi.fn()
+        host?.parentElement?.addEventListener('click', onCardClick)
+        return onCardClick
+      }
+
+      it('should keep a click on a plan from reaching the card', async () => {
+        const onCardClick = await mountInCard()
+
+        await userEvent.click(widget().getAllByRole('option')[1])
+
+        expect(onCardClick).not.toHaveBeenCalled()
+      })
     })
   })
 
@@ -431,10 +449,23 @@ describe('AlmaPaymentPlans behaviour', () => {
           suggestedPaymentPlan: [2],
         })
 
-        expect(widget().getByText(/2 x 225,00 €/)).toBeInTheDocument()
-        expect(widget().getByText('2x').className).toContain('active')
+        expect(widget().getByText(/2 x 225€/)).toBeInTheDocument()
+        expect(activePlan()).toBe('2x')
         await advance(1000)
-        expect(widget().getByText('3x').className).toContain('active')
+        expect(activePlan()).toBe('3x')
+      })
+
+      // The selector sends nothing for the current plan, so the plans' region stops the round.
+      it('should stop cycling when the mouse enters the plans, on the current plan too', async () => {
+        await renderWidget({ purchaseAmount: 40000, transitionDelay: 1000 })
+        const current = activePlan()
+
+        fireEvent.pointerEnter(
+          widget().getByRole('region', { name: 'Options de paiement disponibles' }),
+          { pointerType: 'mouse' },
+        )
+
+        await expectNoCycling(current)
       })
 
       it.each([0, null])(
@@ -623,23 +654,20 @@ describe('AlmaPaymentPlans behaviour', () => {
     })
 
     it('should open on the first eligible plan when the current plan is not eligible', async () => {
-      await mount()
-      fireEvent.mouseEnter(widget().getAllByRole('option')[3])
+      const { host } = await mount()
+      fireEvent.pointerEnter(widget().getAllByRole('option')[3], { pointerType: 'mouse' })
+      await (host as AlmaPaymentPlans).updateComplete
+      expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'true')
 
       await openModal()
 
       expect(modalPlan()).toBe('2x')
     })
 
-    it('should not open without an eligible plan, and still prevent the default', async () => {
+    it('should offer no link without an eligible plan, since the modal has nothing to show', async () => {
       await mount([mockP4XIneligiblePlan, mockP10XIneligiblePlan])
-      const click = new MouseEvent('click', { bubbles: true, cancelable: true })
 
-      knowMore().dispatchEvent(click)
-      await Promise.resolve()
-
-      expect(click.defaultPrevented).toBe(true)
-      expect(portals()).toHaveLength(0)
+      expect(widget().queryByText('En savoir plus')).not.toBeInTheDocument()
     })
 
     it.each([

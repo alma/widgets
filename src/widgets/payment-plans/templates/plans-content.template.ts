@@ -1,31 +1,29 @@
 import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
-import { ifDefined } from 'lit/directives/if-defined.js'
-import { repeat } from 'lit/directives/repeat.js'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
-import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.template'
+import { almaLogoPillTemplate } from '@/shared/templates/alma-logo-pill/alma-logo-pill.template'
+import {
+  type PlanSelectorParams,
+  planSelectorStyles,
+  planSelectorTemplate,
+  type PlanSelectorTransition,
+} from '@/shared/templates/plan-selector/plan-selector.template'
 import {
   loaderStyles,
   loaderTemplate,
 } from '@/widgets/payment-plans/templates/loader/loader.template'
 import paymentPlansCss from '@/widgets/payment-plans/templates/payment-plans.css?inline'
-import {
-  planButtonStyles,
-  planButtonTemplate,
-} from '@/widgets/payment-plans/templates/plan-button/plan-button.template'
 import { plansContentMessages } from '@/widgets/payment-plans/templates/plans-content.messages'
 
 export const plansContentStyles: CSSResultGroup = [
-  planButtonStyles,
+  planSelectorStyles,
   loaderStyles,
   unsafeCSS(paymentPlansCss),
 ]
 
-type OpenEvent = MouseEvent | KeyboardEvent
-
-const isEnterOrSpace = (event: KeyboardEvent) => event.key === 'Enter' || event.key === ' '
+const INFO_ID = 'payment-info-text'
 
 // No ID, no alma-* class, no hideBorder and no alert region.
 export const plansLoadingTemplate = (): TemplateResult =>
@@ -36,105 +34,60 @@ export interface PlansContentParams {
   current: number
   monochrome?: boolean
   hideBorder?: boolean
-  // The info line is a button that opens the modal.
-  isInfoClickable: boolean
+  // The end of the automatic round fades.
+  transition?: PlanSelectorTransition
   info: TemplateResult | typeof nothing
   announceText: string
-  // The know-more button, and the info line when clickable.
-  onOpenModal: (event: OpenEvent) => void
-  onPlanHover: (index: number) => void
-  onPlanKeyDown: (event: KeyboardEvent, index: number) => void
-  onPlanClick: (event: MouseEvent, index: number) => void
+  // Without an eligible plan, the modal has nothing to show, so the link goes away.
+  canOpenModal: boolean
+  onOpenModal: (event: MouseEvent) => void
+  // The mouse or the focus enters the plans, on the current plan too.
+  onPlansEnter: () => void
+  // Ineligible plans included.
+  onPlanChange: PlanSelectorParams['onChange']
 }
 
-const knowMoreTemplate = (
-  { monochrome, onOpenModal }: PlansContentParams,
+const plansTemplate = (
+  { plans, current, transition, onPlanChange }: PlansContentParams,
   intl: IntlShape,
-): TemplateResult => {
-  const classes = classMap({
-    'know-more': true,
-    clickable: true,
-    monochrome: !!monochrome,
-  })
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (isEnterOrSpace(event)) {
-      event.preventDefault()
-      onOpenModal(event)
-    }
-  }
-  return html`<button
+): TemplateResult =>
+  planSelectorTemplate(
+    {
+      plans,
+      current,
+      transition,
+      label: intl.formatMessage(plansContentMessages.listboxAriaLabel),
+      describedBy: INFO_ID,
+      className: 'badge',
+      selectionFollowsFocus: true,
+      onChange: onPlanChange,
+    },
+    intl,
+  )
+
+// A button with the look of the Design System's link, since it opens the modal. Its name
+// contains the visible words, for voice control.
+const knowMoreTemplate = ({ onOpenModal }: PlansContentParams, intl: IntlShape): TemplateResult =>
+  // No whitespace around the text, which Prettier would add.
+  // prettier-ignore
+  html`<button
     type="button"
-    class=${classes}
+    class="know-more"
     aria-label=${intl.formatMessage(plansContentMessages.openButtonAriaLabel)}
     aria-haspopup="dialog"
-    aria-describedby="payment-info-text"
+    aria-describedby=${INFO_ID}
     @click=${onOpenModal}
-    @keydown=${onKeyDown}
-  >
-    ${almaLogoTemplate({
-      testId: 'Alma-Logo',
-      color: monochrome ? 'var(--alma-off-black)' : undefined,
-    })}
-  </button>`
-}
+  >${intl.formatMessage(plansContentMessages.knowMore)}</button>`
 
-const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateResult => {
-  const { plans, current, monochrome, onPlanHover, onPlanKeyDown, onPlanClick } = params
-  // Keyed, so a button follows its plan when the list changes.
-  return html`<div
-    class="payment-plans"
-    role="listbox"
-    aria-label=${intl.formatMessage(plansContentMessages.listboxAriaLabel)}
-  >
-    ${repeat(
-      plans,
-      (plan) => `p${plan.installments_count}x-d+${plan.deferred_days}-m+${plan.deferred_months}`,
-      (plan, index) =>
-        planButtonTemplate(
-          {
-            plan,
-            isCurrent: index === current,
-            monochrome,
-            onHover: () => onPlanHover(index),
-            onKeyDown: (event) => onPlanKeyDown(event, index),
-            onClick: (event) => onPlanClick(event, index),
-          },
-          intl,
-        ),
-    )}
-  </div>`
-}
-
-type InfoTemplateParams = Pick<PlansContentParams, 'isInfoClickable' | 'info' | 'onOpenModal'>
-
-const infoTemplate = (
-  { isInfoClickable, info, onOpenModal }: InfoTemplateParams,
-  intl: IntlShape,
-): TemplateResult => {
-  const classes = classMap({
-    info: true,
-    clickable: isInfoClickable,
-  })
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (isEnterOrSpace(event)) {
-      onOpenModal(event)
-    }
-  }
+const infoTemplate = (params: PlansContentParams, intl: IntlShape): TemplateResult => {
+  const { info, canOpenModal } = params
   const title = intl.formatMessage(plansContentMessages.paymentInfoSectionTitle)
   // No whitespace around the info, which Prettier would add: its textContent has none.
   // prettier-ignore
-  const infoLine = html`<div
-    class=${classes}
-    id="payment-info-text"
-    role=${ifDefined(isInfoClickable ? 'button' : undefined)}
-    tabindex=${ifDefined(isInfoClickable ? '0' : undefined)}
-    aria-haspopup=${ifDefined(isInfoClickable ? 'dialog' : undefined)}
-    @click=${isInfoClickable ? onOpenModal : nothing}
-    @keydown=${isInfoClickable ? onKeyDown : nothing}
-  >${info}</div>`
+  const infoLine = html`<div class="info" id=${INFO_ID}>${info}</div>`
   return html`<div role="region" aria-labelledby="payment-info-title" class="info-container">
     <div id="payment-info-title" class="sr-only" role="heading" aria-level="2">${title}</div>
-    ${infoLine}
+    ${infoLine}${canOpenModal ? knowMoreTemplate(params, intl) : nothing}
   </div>`
 }
 
@@ -146,18 +99,24 @@ export const plansContentTemplate = (
   params: PlansContentParams,
   intl: IntlShape,
 ): TemplateResult => {
-  const { monochrome, hideBorder, announceText } = params
+  const { monochrome, hideBorder, announceText, onPlansEnter } = params
   const rootClasses = classMap({
     root: true,
     'widget-container': true,
     'hide-border': !!hideBorder,
-    monochrome: !!monochrome,
   })
   const title = intl.formatMessage(plansContentMessages.sectionTitle)
+  const logo = almaLogoPillTemplate({ monochrome: !!monochrome, size: 'md', testId: 'Alma-Logo' })
   const widget = html`<div class=${rootClasses} data-testid="widget-container">
-    <div role="region" aria-labelledby="payment-plans-title" class="primary-container">
+    <div
+      role="region"
+      aria-labelledby="payment-plans-title"
+      class="primary-container"
+      @focusin=${onPlansEnter}
+      @pointerenter=${(event: PointerEvent) => event.pointerType === 'mouse' && onPlansEnter()}
+    >
       <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">${title}</div>
-      ${knowMoreTemplate(params, intl)}${plansTemplate(params, intl)}
+      ${logo}${plansTemplate(params, intl)}
     </div>
     ${infoTemplate(params, intl)}
   </div>`

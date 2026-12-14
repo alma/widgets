@@ -5,6 +5,10 @@ export const plansContentMessages = defineMessages({
     id: 'accessibility.payment-widget.open-button.aria-label',
     defaultMessage: 'Ouvrir les options de paiement Alma pour en savoir plus',
   },
+  knowMore: {
+    id: 'payment-plans.know-more',
+    defaultMessage: 'En savoir plus',
+  },
   listboxAriaLabel: {
     id: 'accessibility.payment-options.listbox.aria-label',
     defaultMessage: 'Options de paiement disponibles',

@@ -30,6 +30,8 @@ export class PlanCyclingController implements ReactiveController {
 
   private chosen = false
 
+  private roundEnd = false
+
   // Never reset, so a new start doesn't make the round longer.
   private iterationCount = 1
 
@@ -46,6 +48,11 @@ export class PlanCyclingController implements ReactiveController {
   // Stays true when a new suggested plan starts the round again.
   get hasChosen(): boolean {
     return this.chosen
+  }
+
+  // The last step of the round, back to the start, until the value changes again.
+  get isRoundEnd(): boolean {
+    return this.roundEnd
   }
 
   // The shopper's choice, which stops the round.
@@ -116,12 +123,13 @@ export class PlanCyclingController implements ReactiveController {
       this.sync()
       return
     }
-    this.setValue(next)
+    this.setValue(next, this.iterationCount === iterateValues.length + 1)
   }
 
-  private setValue(value: number): void {
+  private setValue(value: number, roundEnd = false): void {
     if (value !== this.value) {
       this.value = value
+      this.roundEnd = roundEnd
       this.host.requestUpdate()
     }
   }

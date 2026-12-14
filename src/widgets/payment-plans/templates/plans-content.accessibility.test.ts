@@ -3,11 +3,7 @@ import { html } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
-import {
-  mockP2XEligiblePlan,
-  mockP3XEligiblePlanWithFees,
-  mockP4XAboveMaxDisplayPlan,
-} from '@/test/fixtures/plans'
+import { mockP2XEligiblePlan, mockP3XEligiblePlanWithFees } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import {
   type PlansContentParams,
@@ -26,13 +22,12 @@ const params = (
 ): PlansContentParams => ({
   plans,
   current: 0,
-  isInfoClickable: false,
   info: html``,
   announceText: '',
+  canOpenModal: true,
   onOpenModal: () => {},
-  onPlanHover: () => {},
-  onPlanKeyDown: () => {},
-  onPlanClick: () => {},
+  onPlansEnter: () => {},
+  onPlanChange: () => {},
   ...overrides,
 })
 
@@ -40,8 +35,6 @@ const renderContent = (overrides: Partial<PlansContentParams> = {}) =>
   renderTemplate(plansContentTemplate(params([p2x, p3x], overrides), createIntl('fr')))
 
 const knowMore = () => screen.getByRole('button', { name: KNOW_MORE_NAME })
-
-const infoLine = () => document.getElementById('payment-info-text') as HTMLElement
 
 describe('plansContentTemplate', () => {
   describe('structure', () => {
@@ -74,6 +67,25 @@ describe('plansContentTemplate', () => {
       expect(screen.getAllByRole('heading')).toHaveLength(2)
     })
 
+    it('should render an assertive alert region for the announcements', () => {
+      renderContent()
+
+      const alertRegion = screen.getByRole('alert')
+      expect(alertRegion).toHaveAttribute('aria-live', 'assertive')
+    })
+  })
+
+  describe('logo', () => {
+    it('should be an image named Alma Logo in the region of the plans', () => {
+      renderContent()
+
+      const region = screen.getByRole('region', { name: 'Options de paiement disponibles' })
+      expect(screen.getByRole('img', { name: 'Alma Logo' })).toBe(screen.getByTestId('Alma-Logo'))
+      expect(region).toContainElement(screen.getByTestId('Alma-Logo'))
+    })
+  })
+
+  describe('plans', () => {
     it('should label the listbox of the plans', () => {
       renderContent()
 
@@ -83,80 +95,45 @@ describe('plansContentTemplate', () => {
       )
     })
 
-    it('should render an assertive alert region for the announcements', () => {
+    it('should describe each plan by the info line', () => {
+      renderContent({ info: html`<p>2 x 225€ (sans frais)</p>` })
+
+      expect(screen.getAllByRole('option')[0]).toHaveAccessibleDescription('2 x 225€ (sans frais)')
+    })
+
+    // Tab lands on the current plan, for which the selector sends nothing.
+    it('should call onPlansEnter when the focus enters the plans', () => {
+      const onPlansEnter = vi.fn()
+      renderContent({ current: 1, onPlansEnter })
+
+      fireEvent.focusIn(screen.getAllByRole('option')[1])
+
+      expect(onPlansEnter).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('know-more link', () => {
+    it('should be a button, which the keyboard reaches and opens, in the region of the info', () => {
       renderContent()
 
-      const alertRegion = screen.getByRole('alert')
-      expect(alertRegion).toHaveAttribute('aria-live', 'assertive')
+      const region = screen.getByRole('region', { name: /Informations sur le plan de paiement/ })
+      expect(knowMore().tagName).toBe('BUTTON')
+      expect(knowMore()).toHaveAttribute('type', 'button')
+      expect(region).toContainElement(knowMore())
     })
-  })
 
-  describe('know-more button', () => {
+    it('should keep a name that holds its visible words', () => {
+      renderContent()
+
+      expect(knowMore()).toHaveAccessibleName(KNOW_MORE_NAME)
+      expect(KNOW_MORE_NAME.toLowerCase()).toContain(knowMore().textContent?.toLowerCase())
+    })
+
     it('should open a dialog and be described by the info line', () => {
-      renderContent({ info: html`<p>Payer maintenant 450,00 €</p>` })
+      renderContent({ info: html`<p>Payer 450€ maintenant</p>` })
 
-      const button = knowMore()
-      expect(button).toHaveAttribute('aria-haspopup', 'dialog')
-      expect(button).toHaveAttribute('aria-describedby', 'payment-info-text')
-      expect(infoLine()).toHaveTextContent('Payer maintenant 450,00 €')
-    })
-
-    it.each(['Enter', ' '])('should call onOpenModal and prevent the default for %j', (key) => {
-      const onOpenModal = vi.fn()
-      renderContent({ onOpenModal })
-
-      expect(fireEvent.keyDown(knowMore(), { key })).toBe(false)
-      expect(onOpenModal).toHaveBeenCalledOnce()
-    })
-
-    it('should ignore other keys', () => {
-      const onOpenModal = vi.fn()
-      renderContent({ onOpenModal })
-
-      expect(fireEvent.keyDown(knowMore(), { key: 'a' })).toBe(true)
-      expect(onOpenModal).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('info line of a plan that is not eligible', () => {
-    it('should be a plain element that no key opens', () => {
-      const onOpenModal = vi.fn()
-      // The element makes the info line clickable only when the current plan is eligible.
-      renderTemplate(
-        plansContentTemplate(
-          params([mockP4XAboveMaxDisplayPlan, p2x], { isInfoClickable: false, onOpenModal }),
-          createIntl('fr'),
-        ),
-      )
-
-      expect(infoLine()).not.toHaveAttribute('role')
-      expect(infoLine()).not.toHaveAttribute('tabindex')
-      expect(infoLine()).not.toHaveAttribute('aria-haspopup')
-      fireEvent.keyDown(infoLine(), { key: 'Enter' })
-      fireEvent.keyDown(infoLine(), { key: ' ' })
-      expect(onOpenModal).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('clickable info line', () => {
-    it('should expose the info line as a button that opens a dialog', () => {
-      renderContent({ isInfoClickable: true })
-
-      expect(infoLine()).toHaveAttribute('role', 'button')
-      expect(infoLine()).toHaveAttribute('tabindex', '0')
-      expect(infoLine()).toHaveAttribute('aria-haspopup', 'dialog')
-    })
-
-    it.each<[string, (element: Element) => void]>([
-      ['Enter', (element) => fireEvent.keyDown(element, { key: 'Enter' })],
-      ['Space', (element) => fireEvent.keyDown(element, { key: ' ' })],
-    ])('should call onOpenModal on %s', (_name, activate) => {
-      const onOpenModal = vi.fn()
-      renderContent({ isInfoClickable: true, onOpenModal })
-
-      activate(infoLine())
-
-      expect(onOpenModal).toHaveBeenCalledOnce()
+      expect(knowMore()).toHaveAttribute('aria-haspopup', 'dialog')
+      expect(knowMore()).toHaveAccessibleDescription('Payer 450€ maintenant')
     })
   })
 })

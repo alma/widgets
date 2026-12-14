@@ -87,6 +87,39 @@ describe('PlanCyclingController', () => {
     })
   })
 
+  describe('isRoundEnd', () => {
+    it('should be true only on the step back to the start', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      expect(host.cycling.isRoundEnd).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(host.cycling.current).toBe(300)
+      expect(host.cycling.isRoundEnd).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(100)
+      expect(host.cycling.isRoundEnd).toBe(true)
+    })
+
+    it('should stay true while the value stays the same', async () => {
+      const host = appendHost([100, 200], 1000)
+      await vi.advanceTimersByTimeAsync(2000)
+
+      host.cycling.choose(100)
+
+      expect(host.cycling.isRoundEnd).toBe(true)
+    })
+
+    it('should be false again once the shopper chooses another value', async () => {
+      const host = appendHost([100, 200], 1000)
+      await vi.advanceTimersByTimeAsync(2000)
+
+      host.cycling.choose(200)
+
+      expect(host.cycling.isRoundEnd).toBe(false)
+    })
+  })
+
   describe('Transition delay handling', () => {
     it('should enforce minimum delay of 1000ms', async () => {
       const host = appendHost([100, 200], 500)

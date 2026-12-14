@@ -317,12 +317,6 @@
         ],
         "tags": []
       },
-      "payment-plan-strings.credit": {
-        "defaultMessage": "Cliquez pour en savoir plus",
-        "numericArguments": [],
-        "textArguments": [],
-        "tags": []
-      },
       "payment-plan-strings.day-abbreviation": {
         "defaultMessage": "J{deferredDays}",
         "numericArguments": [],
@@ -406,8 +400,8 @@
         "textArguments": [],
         "tags": []
       },
-      "payment-plan-strings.pay-now": {
-        "defaultMessage": "Payer maintenant {totalAmount}",
+      "payment-plan-strings.pay-amount-now": {
+        "defaultMessage": "Payer {totalAmount} maintenant",
         "numericArguments": [],
         "textArguments": [
           "totalAmount"
@@ -424,6 +418,12 @@
       },
       "payment-plan-strings.pay.now.button": {
         "defaultMessage": "Payer maintenant",
+        "numericArguments": [],
+        "textArguments": [],
+        "tags": []
+      },
+      "payment-plans.know-more": {
+        "defaultMessage": "En savoir plus",
         "numericArguments": [],
         "textArguments": [],
         "tags": []
@@ -662,54 +662,6 @@
         ]
       },
       {
-        "id": "payment-plan-strings.ineligible-max-amount",
-        "file": "src/utils/paymentPlanStrings.tsx",
-        "call": "formatNumber",
-        "options": {
-          "style": "currency",
-          "currency": "EUR"
-        },
-        "inputs": [
-          0,
-          1.35,
-          150,
-          1234.5,
-          12345.67
-        ]
-      },
-      {
-        "id": "payment-plan-strings.ineligible-min-amount",
-        "file": "src/utils/paymentPlanStrings.tsx",
-        "call": "formatNumber",
-        "options": {
-          "style": "currency",
-          "currency": "EUR"
-        },
-        "inputs": [
-          0,
-          1.35,
-          150,
-          1234.5,
-          12345.67
-        ]
-      },
-      {
-        "id": "payment-plan-strings.deferred-total-amount",
-        "file": "src/utils/paymentPlanStrings.tsx",
-        "call": "formatNumber",
-        "options": {
-          "style": "currency",
-          "currency": "EUR"
-        },
-        "inputs": [
-          0,
-          1.35,
-          150,
-          1234.5,
-          12345.67
-        ]
-      },
-      {
         "id": "payment-plan-strings.deferred-due-date",
         "file": "src/utils/paymentPlanStrings.tsx",
         "call": "formatDate",
@@ -722,70 +674,6 @@
           1638350762000,
           1640995199000,
           1640995200000
-        ]
-      },
-      {
-        "id": "payment-plan-strings.pay-now-total-amount",
-        "file": "src/utils/paymentPlanStrings.tsx",
-        "call": "formatNumber",
-        "options": {
-          "style": "currency",
-          "currency": "EUR"
-        },
-        "inputs": [
-          0,
-          1.35,
-          150,
-          1234.5,
-          12345.67
-        ]
-      },
-      {
-        "id": "payment-plan-strings.same-amount-total-amount",
-        "file": "src/utils/paymentPlanStrings.tsx",
-        "call": "formatNumber",
-        "options": {
-          "style": "currency",
-          "currency": "EUR"
-        },
-        "inputs": [
-          0,
-          1.35,
-          150,
-          1234.5,
-          12345.67
-        ]
-      },
-      {
-        "id": "payment-plan-strings.first-installment-amount",
-        "file": "src/utils/paymentPlanStrings.tsx",
-        "call": "formatNumber",
-        "options": {
-          "style": "currency",
-          "currency": "EUR"
-        },
-        "inputs": [
-          0,
-          1.35,
-          150,
-          1234.5,
-          12345.67
-        ]
-      },
-      {
-        "id": "payment-plan-strings.others-installment-amount",
-        "file": "src/utils/paymentPlanStrings.tsx",
-        "call": "formatNumber",
-        "options": {
-          "style": "currency",
-          "currency": "EUR"
-        },
-        "inputs": [
-          0,
-          1.35,
-          150,
-          1234.5,
-          12345.67
         ]
       }
     ]
@@ -835,7 +723,6 @@
         "legal-mentions.pay-later-with-fees": "A loan of [financedAmount] at a fixed borrowing rate of [customerLendingRate] on [deferredDuration]. Financing, which includes fees of [fees], a purchase of [purchaseAmount]. Total amount due: [totalDue], debited on [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Loan from [financedAmount] at a fixed borrowing rate of [customerLendingRate] on [deferredDuration]. Financing a purchase of [purchaseAmount]. Total amount due: [totalDue], debited on [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "A loan of [financedAmount] at a fixed borrowing rate of [customerLendingRate] over [creditDurationInMonths] months. Financing, in addition to a [initialDeposit] down payment which includes fees of [fees], a purchase of [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Click to find out more",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] to pay the [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -858,9 +745,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(free of charge)",
-        "payment-plan-strings.pay-now": "Pay now [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Pay [totalAmount] now",
         "payment-plan-strings.pay.deferred.button": "Deferred payment: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pay now",
+        "payment-plans.know-more": "Learn More",
         "skip-links.payment-info": "Go to payment information",
         "skip-links.payment-plans": "Go to payment options",
         "skip-links.payment-schedule": "Go to payment calendar",
@@ -939,59 +827,10 @@
           "0.172": "17.20%",
           "0.17205": "17.21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "December 1, 2021",
           "1640995199000": "December 31, 2021",
           "1640995200000": "January 1, 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
         }
       }
     },
@@ -1039,7 +878,6 @@
         "legal-mentions.pay-later-with-fees": "Crédit de [financedAmount] au taux débiteur fixe de [customerLendingRate] sur [deferredDuration]. Permettant de financer un achat de [purchaseAmount], incluant des frais de [fees]. Montant total dû : [totalDue], prélevés le [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Crédit de [financedAmount] au taux débiteur fixe de [customerLendingRate] sur [deferredDuration]. Permettant de financer un achat de [purchaseAmount]. Montant total dû : [totalDue], prélevés le [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Crédit de [financedAmount] au taux débiteur fixe de [customerLendingRate] sur [creditDurationInMonths] mois. Permettant, avec un acompte de [initialDeposit], incluant des frais de [fees], de financer un achat de [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Cliquez pour en savoir plus",
         "payment-plan-strings.day-abbreviation": "J[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] à payer le [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -1062,9 +900,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(sans frais)",
-        "payment-plan-strings.pay-now": "Payer maintenant [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Payer [totalAmount] maintenant",
         "payment-plan-strings.pay.deferred.button": "Payer en différé : [deferredTime]",
         "payment-plan-strings.pay.now.button": "Payer maintenant",
+        "payment-plans.know-more": "En savoir plus",
         "skip-links.payment-info": "Aller aux informations de paiement",
         "skip-links.payment-plans": "Aller aux options de paiement",
         "skip-links.payment-schedule": "Aller au calendrier de paiement",
@@ -1143,59 +982,10 @@
           "0.172": "17,20 %",
           "0.17205": "17,21 %"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 décembre 2021",
           "1640995199000": "31 décembre 2021",
           "1640995200000": "1 janvier 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
         }
       }
     },
@@ -1243,7 +1033,6 @@
         "legal-mentions.pay-later-with-fees": "Crédit de [financedAmount] au taux débiteur fixe de [customerLendingRate] sur [deferredDuration]. Permettant de financer un achat de [purchaseAmount], incluant des frais de [fees]. Montant total dû : [totalDue], prélevés le [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Crédit de [financedAmount] au taux débiteur fixe de [customerLendingRate] sur [deferredDuration]. Permettant de financer un achat de [purchaseAmount]. Montant total dû : [totalDue], prélevés le [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Crédit de [financedAmount] au taux débiteur fixe de [customerLendingRate] sur [creditDurationInMonths] mois. Permettant, avec un acompte de [initialDeposit], incluant des frais de [fees], de financer un achat de [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Cliquez pour en savoir plus",
         "payment-plan-strings.day-abbreviation": "J[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] à payer le [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -1266,9 +1055,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(sans frais)",
-        "payment-plan-strings.pay-now": "Payer maintenant [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Payer [totalAmount] maintenant",
         "payment-plan-strings.pay.deferred.button": "Payer en différé : [deferredTime]",
         "payment-plan-strings.pay.now.button": "Payer maintenant",
+        "payment-plans.know-more": "En savoir plus",
         "skip-links.payment-info": "Aller aux informations de paiement",
         "skip-links.payment-plans": "Aller aux options de paiement",
         "skip-links.payment-schedule": "Aller au calendrier de paiement",
@@ -1347,59 +1137,10 @@
           "0.172": "17,20 %",
           "0.17205": "17,21 %"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 décembre 2021",
           "1640995199000": "31 décembre 2021",
           "1640995200000": "1 janvier 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
         }
       }
     },
@@ -1447,7 +1188,6 @@
         "legal-mentions.pay-later-with-fees": "Kredit über [financedAmount] zum festen Sollzinssatz von [customerLendingRate] über [deferredDuration]. Zur Finanzierung eines Kaufs von [purchaseAmount], einschließlich Gebühren in Höhe von [fees]. Gesamtbetrag: [totalDue], abgebucht am [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Kredit über [financedAmount] zum festen Sollzinssatz von [customerLendingRate] über [deferredDuration]. Zur Finanzierung eines Kaufs von [purchaseAmount]. Gesamtbetrag: [totalDue], abgebucht am [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Für einen Einkauf im Wert von [purchaseAmount] beträgt die Anzahlung [initialDeposit] einschließlich Gebühren in Höhe von [fees]. Der Kreditbetrag beläuft sich auf [financedAmount] bei einem festen Sollzinssatz von [customerLendingRate] p. a. und einer Laufzeit von [creditDurationInMonths] Monaten. [disclaimer]",
-        "payment-plan-strings.credit": "Klicken Sie, um mehr zu erfahren",
         "payment-plan-strings.day-abbreviation": "T[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] zu zahlen am [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -1470,9 +1210,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(0% Finanzierung)",
-        "payment-plan-strings.pay-now": "Zahlen Sie jetzt [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "[totalAmount] jetzt bezahlen",
         "payment-plan-strings.pay.deferred.button": "Aufgeschobenes Bezahlen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Jetzt bezahlen",
+        "payment-plans.know-more": "Mehr erfahren",
         "skip-links.payment-info": "Zu den Zahlungsinformationen gehen",
         "skip-links.payment-plans": "Zu den Zahlungsoptionen gehen",
         "skip-links.payment-schedule": "Zum Zahlungskalender gehen",
@@ -1551,59 +1292,10 @@
           "0.172": "17,20 %",
           "0.17205": "17,21 %"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1. Dezember 2021",
           "1640995199000": "31. Dezember 2021",
           "1640995200000": "1. Januar 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
         }
       }
     },
@@ -1651,7 +1343,6 @@
         "legal-mentions.pay-later-with-fees": "Kredit über [financedAmount] zum festen Sollzinssatz von [customerLendingRate] über [deferredDuration]. Zur Finanzierung eines Kaufs von [purchaseAmount], einschließlich Gebühren in Höhe von [fees]. Gesamtbetrag: [totalDue], abgebucht am [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Kredit über [financedAmount] zum festen Sollzinssatz von [customerLendingRate] über [deferredDuration]. Zur Finanzierung eines Kaufs von [purchaseAmount]. Gesamtbetrag: [totalDue], abgebucht am [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Für einen Einkauf im Wert von [purchaseAmount] beträgt die Anzahlung [initialDeposit] einschließlich Gebühren in Höhe von [fees]. Der Kreditbetrag beläuft sich auf [financedAmount] bei einem festen Sollzinssatz von [customerLendingRate] p. a. und einer Laufzeit von [creditDurationInMonths] Monaten. [disclaimer]",
-        "payment-plan-strings.credit": "Klicken Sie, um mehr zu erfahren",
         "payment-plan-strings.day-abbreviation": "T[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] zu zahlen am [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -1674,9 +1365,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(0% Finanzierung)",
-        "payment-plan-strings.pay-now": "Zahlen Sie jetzt [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "[totalAmount] jetzt bezahlen",
         "payment-plan-strings.pay.deferred.button": "Aufgeschobenes Bezahlen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Jetzt bezahlen",
+        "payment-plans.know-more": "Mehr erfahren",
         "skip-links.payment-info": "Zu den Zahlungsinformationen gehen",
         "skip-links.payment-plans": "Zu den Zahlungsoptionen gehen",
         "skip-links.payment-schedule": "Zum Zahlungskalender gehen",
@@ -1755,59 +1447,10 @@
           "0.172": "17,20 %",
           "0.17205": "17,21 %"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1. Dezember 2021",
           "1640995199000": "31. Dezember 2021",
           "1640995200000": "1. Januar 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1.234,50 €",
-          "12345.67": "12.345,67 €"
         }
       }
     },
@@ -1855,7 +1498,6 @@
         "legal-mentions.pay-later-with-fees": "Prestito di [financedAmount] con tasso fisso dello [customerLendingRate] su [deferredDuration]. Comprensivo di spese pari a [fees], Alma finanzia un acquisto di [purchaseAmount]. Importo totale dovuto: [totalDue], addebitato il [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Prestito di [financedAmount] con tasso fisso dello [customerLendingRate] su [deferredDuration]. Alma finanzia un acquisto di [purchaseAmount]. Importo totale dovuto: [totalDue], addebitato il [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Prestito di [financedAmount] con tasso fisso dello [customerLendingRate] per [creditDurationInMonths] mesi. Con un acconto di [initialDeposit] comprensivo di spese pari a [fees], Alma finanzia un acquisto di [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Clicca qui per saperne di più",
         "payment-plan-strings.day-abbreviation": "G[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] da pagare il [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -1878,9 +1520,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "In [installmentsCount] rate mensili di [totalAmount]",
         "payment-plan-strings.no-fee": "(senza interessi)",
-        "payment-plan-strings.pay-now": "Paga ora [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Paga [totalAmount] ora",
         "payment-plan-strings.pay.deferred.button": "Pagamento dilazionato: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Paga ora",
+        "payment-plans.know-more": "Per saperne di più",
         "skip-links.payment-info": "Vai alle informazioni di pagamento",
         "skip-links.payment-plans": "Vai alle opzioni di pagamento",
         "skip-links.payment-schedule": "Vai al calendario dei pagamenti",
@@ -1959,59 +1602,10 @@
           "0.172": "17,20%",
           "0.17205": "17,21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 dicembre 2021",
           "1640995199000": "31 dicembre 2021",
           "1640995200000": "1 gennaio 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
         }
       }
     },
@@ -2059,7 +1653,6 @@
         "legal-mentions.pay-later-with-fees": "Prestito di [financedAmount] con tasso fisso dello [customerLendingRate] su [deferredDuration]. Comprensivo di spese pari a [fees], Alma finanzia un acquisto di [purchaseAmount]. Importo totale dovuto: [totalDue], addebitato il [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Prestito di [financedAmount] con tasso fisso dello [customerLendingRate] su [deferredDuration]. Alma finanzia un acquisto di [purchaseAmount]. Importo totale dovuto: [totalDue], addebitato il [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Prestito di [financedAmount] con tasso fisso dello [customerLendingRate] per [creditDurationInMonths] mesi. Con un acconto di [initialDeposit] comprensivo di spese pari a [fees], Alma finanzia un acquisto di [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Clicca qui per saperne di più",
         "payment-plan-strings.day-abbreviation": "G[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] da pagare il [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -2082,9 +1675,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "In [installmentsCount] rate mensili di [totalAmount]",
         "payment-plan-strings.no-fee": "(senza interessi)",
-        "payment-plan-strings.pay-now": "Paga ora [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Paga [totalAmount] ora",
         "payment-plan-strings.pay.deferred.button": "Pagamento dilazionato: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Paga ora",
+        "payment-plans.know-more": "Per saperne di più",
         "skip-links.payment-info": "Vai alle informazioni di pagamento",
         "skip-links.payment-plans": "Vai alle opzioni di pagamento",
         "skip-links.payment-schedule": "Vai al calendario dei pagamenti",
@@ -2163,59 +1757,10 @@
           "0.172": "17,20%",
           "0.17205": "17,21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 dicembre 2021",
           "1640995199000": "31 dicembre 2021",
           "1640995200000": "1 gennaio 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
         }
       }
     },
@@ -2263,7 +1808,6 @@
         "legal-mentions.pay-later-with-fees": "Crédito de [financedAmount] a un tipo de interés deudor fijo de [customerLendingRate] en [deferredDuration]. Destinado a financiar una compra de [purchaseAmount], incluyendo los gastos de [fees]. Importe total adeudado: [totalDue], que se cargará el [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Crédito de [financedAmount] con un tipo de interés deudor fijo de [customerLendingRate] en [deferredDuration]. Que permite financiar una compra de [purchaseAmount]. Importe total adeudado: [totalDue], que se deducirá el [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Crédito de [financedAmount] a un tipo de interés fijo del [customerLendingRate] durante [creditDurationInMonths] meses. Permite, con un pago inicial de [initialDeposit] que incluye gastos de [fees], financiar una compra de [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Pincha aqui para más información",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] a pagar el [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -2286,9 +1830,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] plazos de [totalAmount]",
         "payment-plan-strings.no-fee": "(sin intereses)",
-        "payment-plan-strings.pay-now": "Pague ahora [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Pagar [totalAmount] ahora",
         "payment-plan-strings.pay.deferred.button": "Pago aplazado: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pagar ahora",
+        "payment-plans.know-more": "Más información",
         "skip-links.payment-info": "Ir a la información de pago",
         "skip-links.payment-plans": "Ir a las opciones de pago",
         "skip-links.payment-schedule": "Ir al calendario de pagos",
@@ -2367,59 +1912,10 @@
           "0.172": "17,20 %",
           "0.17205": "17,21 %"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 de diciembre de 2021",
           "1640995199000": "31 de diciembre de 2021",
           "1640995200000": "1 de enero de 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
         }
       }
     },
@@ -2467,7 +1963,6 @@
         "legal-mentions.pay-later-with-fees": "Crédito de [financedAmount] a un tipo de interés deudor fijo de [customerLendingRate] en [deferredDuration]. Destinado a financiar una compra de [purchaseAmount], incluyendo los gastos de [fees]. Importe total adeudado: [totalDue], que se cargará el [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Crédito de [financedAmount] con un tipo de interés deudor fijo de [customerLendingRate] en [deferredDuration]. Que permite financiar una compra de [purchaseAmount]. Importe total adeudado: [totalDue], que se deducirá el [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Crédito de [financedAmount] a un tipo de interés fijo del [customerLendingRate] durante [creditDurationInMonths] meses. Permite, con un pago inicial de [initialDeposit] que incluye gastos de [fees], financiar una compra de [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Pincha aqui para más información",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] a pagar el [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -2490,9 +1985,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] plazos de [totalAmount]",
         "payment-plan-strings.no-fee": "(sin intereses)",
-        "payment-plan-strings.pay-now": "Pague ahora [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Pagar [totalAmount] ahora",
         "payment-plan-strings.pay.deferred.button": "Pago aplazado: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pagar ahora",
+        "payment-plans.know-more": "Más información",
         "skip-links.payment-info": "Ir a la información de pago",
         "skip-links.payment-plans": "Ir a las opciones de pago",
         "skip-links.payment-schedule": "Ir al calendario de pagos",
@@ -2571,59 +2067,10 @@
           "0.172": "17,20 %",
           "0.17205": "17,21 %"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 de diciembre de 2021",
           "1640995199000": "31 de diciembre de 2021",
           "1640995200000": "1 de enero de 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12.345,67 €"
         }
       }
     },
@@ -2671,7 +2118,6 @@
         "legal-mentions.pay-later-with-fees": "Crédito de [financedAmount] com taxa de juro devedora fixa de [customerLendingRate] em [deferredDuration]. Destinado a financiar uma compra de [purchaseAmount], incluindo despesas de [fees]. Montante total a pagar: [totalDue], cobrado em [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Crédito de [financedAmount] com taxa de juro fixa de [customerLendingRate] em [deferredDuration]. Destinado a financiar uma compra de [purchaseAmount]. Montante total a pagar: [totalDue], a cobrar em [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Para uma compra de [purchaseAmount]: paga um valor inicial de [initialDeposit] que inclui [fees] de custos. O valor restante financiado é de [financedAmount], a taxa de juros fixa de [customerLendingRate] durante [creditDurationInMonths] meses. [disclaimer]",
-        "payment-plan-strings.credit": "Clique aqui para saber mais",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] a pagar em [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -2694,9 +2140,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(sem encargos)",
-        "payment-plan-strings.pay-now": "Pagar agora [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Pagar [totalAmount] agora",
         "payment-plan-strings.pay.deferred.button": "Pagamento diferido: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pagar agora",
+        "payment-plans.know-more": "Saiba mais",
         "skip-links.payment-info": "Ir para as informações de pagamento",
         "skip-links.payment-plans": "Ir para as opções de pagamento",
         "skip-links.payment-schedule": "Ir para o calendário de pagamentos",
@@ -2775,59 +2222,10 @@
           "0.172": "17,20%",
           "0.17205": "17,21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 de dezembro de 2021",
           "1640995199000": "31 de dezembro de 2021",
           "1640995200000": "1 de janeiro de 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
         }
       }
     },
@@ -2875,7 +2273,6 @@
         "legal-mentions.pay-later-with-fees": "Crédito de [financedAmount] com taxa de juro devedora fixa de [customerLendingRate] em [deferredDuration]. Destinado a financiar uma compra de [purchaseAmount], incluindo despesas de [fees]. Montante total a pagar: [totalDue], cobrado em [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Crédito de [financedAmount] com taxa de juro fixa de [customerLendingRate] em [deferredDuration]. Destinado a financiar uma compra de [purchaseAmount]. Montante total a pagar: [totalDue], a cobrar em [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Para uma compra de [purchaseAmount]: paga um valor inicial de [initialDeposit] que inclui [fees] de custos. O valor restante financiado é de [financedAmount], a taxa de juros fixa de [customerLendingRate] durante [creditDurationInMonths] meses. [disclaimer]",
-        "payment-plan-strings.credit": "Clique aqui para saber mais",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] a pagar em [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -2898,9 +2295,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(sem encargos)",
-        "payment-plan-strings.pay-now": "Pagar agora [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Pagar [totalAmount] agora",
         "payment-plan-strings.pay.deferred.button": "Pagamento diferido: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pagar agora",
+        "payment-plans.know-more": "Saiba mais",
         "skip-links.payment-info": "Ir para as informações de pagamento",
         "skip-links.payment-plans": "Ir para as opções de pagamento",
         "skip-links.payment-schedule": "Ir para o calendário de pagamentos",
@@ -2979,59 +2377,10 @@
           "0.172": "17,20%",
           "0.17205": "17,21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12 345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 de dezembro de 2021",
           "1640995199000": "31 de dezembro de 2021",
           "1640995200000": "1 de janeiro de 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1234,50 €",
-          "12345.67": "12 345,67 €"
         }
       }
     },
@@ -3079,7 +2428,6 @@
         "legal-mentions.pay-later-with-fees": "Krediet van [financedAmount] tegen een vaste debetrentevoet van [customerLendingRate] op [deferredDuration]. Hiermee kan een aankoop worden gefinancierd via [purchaseAmount], inclusief kosten van [fees]. Totaal verschuldigd bedrag: [totalDue], afgeschreven op [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Krediet van [financedAmount] tegen een vaste debetrentevoet van [customerLendingRate] op [deferredDuration]. Hiermee kan een aankoop worden gefinancierd via [purchaseAmount]. Totaal verschuldigd bedrag: [totalDue], afgeschreven op [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Krediet van [financedAmount] tegen een vaste debetrente van [customerLendingRate] over een looptijd van [creditDurationInMonths] maanden. Hiermee kunt u, met een aanbetaling van [initialDeposit] inclusief kosten van [fees], een aankoop van [purchaseAmount] financieren. [disclaimer]",
-        "payment-plan-strings.credit": "Klik hier voor meer informatie",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] te betalen op [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -3102,9 +2450,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(zonder extra kosten)",
-        "payment-plan-strings.pay-now": "Betaal nu [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "[totalAmount] nu betalen",
         "payment-plan-strings.pay.deferred.button": "Uitgesteld betalen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Betaal nu",
+        "payment-plans.know-more": "Meer informatie",
         "skip-links.payment-info": "Ga naar betalingsinformatie",
         "skip-links.payment-plans": "Ga naar betalingsopties",
         "skip-links.payment-schedule": "Ga naar de betalingskalender",
@@ -3183,59 +2532,10 @@
           "0.172": "17,20%",
           "0.17205": "17,21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 december 2021",
           "1640995199000": "31 december 2021",
           "1640995200000": "1 januari 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
         }
       }
     },
@@ -3283,7 +2583,6 @@
         "legal-mentions.pay-later-with-fees": "Krediet van [financedAmount] tegen een vaste debetrentevoet van [customerLendingRate] op [deferredDuration]. Hiermee kan een aankoop worden gefinancierd via [purchaseAmount], inclusief kosten van [fees]. Totaal verschuldigd bedrag: [totalDue], afgeschreven op [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Krediet van [financedAmount] tegen een vaste debetrentevoet van [customerLendingRate] op [deferredDuration]. Hiermee kan een aankoop worden gefinancierd via [purchaseAmount]. Totaal verschuldigd bedrag: [totalDue], afgeschreven op [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Krediet van [financedAmount] tegen een vaste debetrente van [customerLendingRate] over een looptijd van [creditDurationInMonths] maanden. Hiermee kunt u, met een aanbetaling van [initialDeposit] inclusief kosten van [fees], een aankoop van [purchaseAmount] financieren. [disclaimer]",
-        "payment-plan-strings.credit": "Klik hier voor meer informatie",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] te betalen op [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -3306,9 +2605,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(zonder extra kosten)",
-        "payment-plan-strings.pay-now": "Betaal nu [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "[totalAmount] nu betalen",
         "payment-plan-strings.pay.deferred.button": "Uitgesteld betalen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Betaal nu",
+        "payment-plans.know-more": "Meer informatie",
         "skip-links.payment-info": "Ga naar betalingsinformatie",
         "skip-links.payment-plans": "Ga naar betalingsopties",
         "skip-links.payment-schedule": "Ga naar de betalingskalender",
@@ -3387,59 +2687,10 @@
           "0.172": "17,20%",
           "0.17205": "17,21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 december 2021",
           "1640995199000": "31 december 2021",
           "1640995200000": "1 januari 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
         }
       }
     },
@@ -3487,7 +2738,6 @@
         "legal-mentions.pay-later-with-fees": "Krediet van [financedAmount] tegen een vaste debetrentevoet van [customerLendingRate] op [deferredDuration]. Hiermee kan een aankoop worden gefinancierd via [purchaseAmount], inclusief kosten van [fees]. Totaal verschuldigd bedrag: [totalDue], afgeschreven op [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Krediet van [financedAmount] tegen een vaste debetrentevoet van [customerLendingRate] op [deferredDuration]. Hiermee kan een aankoop worden gefinancierd via [purchaseAmount]. Totaal verschuldigd bedrag: [totalDue], afgeschreven op [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "Krediet van [financedAmount] tegen een vaste debetrente van [customerLendingRate] over een looptijd van [creditDurationInMonths] maanden. Hiermee kunt u, met een aanbetaling van [initialDeposit] inclusief kosten van [fees], een aankoop van [purchaseAmount] financieren. [disclaimer]",
-        "payment-plan-strings.credit": "Klik hier voor meer informatie",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] te betalen op [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -3510,9 +2760,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(zonder extra kosten)",
-        "payment-plan-strings.pay-now": "Betaal nu [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "[totalAmount] nu betalen",
         "payment-plan-strings.pay.deferred.button": "Uitgesteld betalen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Betaal nu",
+        "payment-plans.know-more": "Meer informatie",
         "skip-links.payment-info": "Ga naar betalingsinformatie",
         "skip-links.payment-plans": "Ga naar betalingsopties",
         "skip-links.payment-schedule": "Ga naar de betalingskalender",
@@ -3591,59 +2842,10 @@
           "0.172": "17,20%",
           "0.17205": "17,21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 december 2021",
           "1640995199000": "31 december 2021",
           "1640995200000": "1 januari 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "€ 0,00",
-          "150": "€ 150,00",
-          "1.35": "€ 1,35",
-          "1234.5": "€ 1.234,50",
-          "12345.67": "€ 12.345,67"
         }
       }
     },
@@ -3691,7 +2893,6 @@
         "legal-mentions.pay-later-with-fees": "A loan of [financedAmount] at a fixed borrowing rate of [customerLendingRate] on [deferredDuration]. Financing, which includes fees of [fees], a purchase of [purchaseAmount]. Total amount due: [totalDue], debited on [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Loan from [financedAmount] at a fixed borrowing rate of [customerLendingRate] on [deferredDuration]. Financing a purchase of [purchaseAmount]. Total amount due: [totalDue], debited on [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "A loan of [financedAmount] at a fixed borrowing rate of [customerLendingRate] over [creditDurationInMonths] months. Financing, in addition to a [initialDeposit] down payment which includes fees of [fees], a purchase of [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Click to find out more",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] to pay the [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -3714,9 +2915,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(free of charge)",
-        "payment-plan-strings.pay-now": "Pay now [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Pay [totalAmount] now",
         "payment-plan-strings.pay.deferred.button": "Deferred payment: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pay now",
+        "payment-plans.know-more": "Learn More",
         "skip-links.payment-info": "Go to payment information",
         "skip-links.payment-plans": "Go to payment options",
         "skip-links.payment-schedule": "Go to payment calendar",
@@ -3795,59 +2997,10 @@
           "0.172": "17,20 %",
           "0.17205": "17,21 %"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "1 décembre 2021",
           "1640995199000": "31 décembre 2021",
           "1640995200000": "1 janvier 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "0,00 €",
-          "150": "150,00 €",
-          "1.35": "1,35 €",
-          "1234.5": "1 234,50 €",
-          "12345.67": "12 345,67 €"
         }
       }
     },
@@ -3902,7 +3055,6 @@
         "legal-mentions.pay-later-with-fees": "A loan of [financedAmount] at a fixed borrowing rate of [customerLendingRate] on [deferredDuration]. Financing, which includes fees of [fees], a purchase of [purchaseAmount]. Total amount due: [totalDue], debited on [dueDate]. [disclaimer]",
         "legal-mentions.pay-later-without-fees": "Loan from [financedAmount] at a fixed borrowing rate of [customerLendingRate] on [deferredDuration]. Financing a purchase of [purchaseAmount]. Total amount due: [totalDue], debited on [dueDate]. [disclaimer]",
         "legal-mentions.pnx-with-fees": "A loan of [financedAmount] at a fixed borrowing rate of [customerLendingRate] over [creditDurationInMonths] months. Financing, in addition to a [initialDeposit] down payment which includes fees of [fees], a purchase of [purchaseAmount]. [disclaimer]",
-        "payment-plan-strings.credit": "Click to find out more",
         "payment-plan-strings.day-abbreviation": "D[deferredDays]",
         "payment-plan-strings.deferred": "[totalAmount] to pay the [dueDate]",
         "payment-plan-strings.deferred.days": {
@@ -3925,9 +3077,10 @@
         },
         "payment-plan-strings.multiple-installments-same-amount": "[installmentsCount] x [totalAmount]",
         "payment-plan-strings.no-fee": "(free of charge)",
-        "payment-plan-strings.pay-now": "Pay now [totalAmount]",
+        "payment-plan-strings.pay-amount-now": "Pay [totalAmount] now",
         "payment-plan-strings.pay.deferred.button": "Deferred payment: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pay now",
+        "payment-plans.know-more": "Learn More",
         "skip-links.payment-info": "Go to payment information",
         "skip-links.payment-plans": "Go to payment options",
         "skip-links.payment-schedule": "Go to payment calendar",
@@ -4006,59 +3159,10 @@
           "0.172": "17.20%",
           "0.17205": "17.21%"
         },
-        "payment-plan-strings.ineligible-max-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.ineligible-min-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.deferred-total-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
         "payment-plan-strings.deferred-due-date": {
           "1638350762000": "December 1, 2021",
           "1640995199000": "December 31, 2021",
           "1640995200000": "January 1, 2022"
-        },
-        "payment-plan-strings.pay-now-total-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.same-amount-total-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.first-installment-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
-        },
-        "payment-plan-strings.others-installment-amount": {
-          "0": "€0.00",
-          "150": "€150.00",
-          "1.35": "€1.35",
-          "1234.5": "€1,234.50",
-          "12345.67": "€12,345.67"
         }
       }
     }
