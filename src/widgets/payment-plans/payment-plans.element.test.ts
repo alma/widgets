@@ -205,6 +205,16 @@ describe('AlmaPaymentPlans behaviour', () => {
       expect(widget().getByText('En savoir plus')).toBeInTheDocument()
     })
 
+    it('should show the maximum of the API on a plan that is not eligible, without the plans option', async () => {
+      await mount([mockP2XEligiblePlan, mockP4XIneligiblePlan])
+
+      await userEvent.hover(widget().getByText('4x'))
+
+      expect(shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text')).toHaveTextContent(
+        "Jusqu'à 200€",
+      )
+    })
+
     it('should render the plans with hideIfNotEligible when a plan is eligible', async () => {
       await mount([mockP2XEligiblePlan, mockP3XEligiblePlanWithFees, mockP4XEligiblePlanWithFees], {
         hideIfNotEligible: true,
