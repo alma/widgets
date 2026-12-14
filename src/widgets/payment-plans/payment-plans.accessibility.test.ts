@@ -305,6 +305,42 @@ describe('PaymentPlan Accessibility Tests', () => {
       expect(deepActiveElement()).toBe(planButton())
     })
 
+    // A page can't tell whether a screen reader runs, so this applies to everyone.
+    it('should announce the automatic changes of the first round only, then the choices', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      try {
+        const host = await toInline(
+          await renderWithPlans(PLANS_WITH_INELIGIBLE_LAST, {
+            purchaseAmount: 45000,
+            transitionDelay: 1000,
+          }),
+        )
+        const announce = vi.spyOn(AnnounceController.prototype, 'announce')
+        const step = async () => {
+          vi.advanceTimersByTime(1000)
+          await host.updateComplete
+        }
+
+        // 3x, 4x, back to 2x, then 3x and 4x again in silence.
+        for (let index = 0; index < 5; index += 1) await step()
+        keyDown(planButton(), 'ArrowRight')
+        await host.updateComplete
+
+        // The instructions have their own announcer.
+        const planAnnouncements = announce.mock.calls
+          .map(([text]) => text)
+          .filter((text) => !text.includes('Animation automatique'))
+        expect(planAnnouncements).toEqual([
+          announcement(mockP3XEligiblePlanWithFees),
+          announcement(mockP4XEligiblePlanWithFees),
+          announcement(mockP2XEligiblePlan),
+          announcement(mockP2XEligiblePlan),
+        ])
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
     it('should list the plan, then the link, as tab stops', async () => {
       await toInline(await mount())
 

@@ -11,9 +11,12 @@ class TestPlanCyclingHost extends ShadowDomElement {
 
   transitionDelay = 1000
 
+  endless = false
+
   readonly cycling = new PlanCyclingController(this, () => ({
     iterateValues: this.iterateValues,
     transitionDelay: this.transitionDelay,
+    endless: this.endless,
   }))
 
   protected override render() {
@@ -22,10 +25,15 @@ class TestPlanCyclingHost extends ShadowDomElement {
 }
 customElements.define('test-plan-cycling-host', TestPlanCyclingHost)
 
-const appendHost = (iterateValues: number[], transitionDelay: number): TestPlanCyclingHost => {
+const appendHost = (
+  iterateValues: number[],
+  transitionDelay: number,
+  endless = false,
+): TestPlanCyclingHost => {
   const host = document.createElement('test-plan-cycling-host') as TestPlanCyclingHost
   host.iterateValues = iterateValues
   host.transitionDelay = transitionDelay
+  host.endless = endless
   document.body.append(host)
   return host
 }
@@ -117,6 +125,69 @@ describe('PlanCyclingController', () => {
       host.cycling.choose(200)
 
       expect(host.cycling.isRoundEnd).toBe(false)
+    })
+  })
+
+  describe('endless', () => {
+    it('should go on after the first round', async () => {
+      const host = appendHost([100, 200], 1000, true)
+
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(host.cycling.current).toBe(100)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(200)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(100)
+    })
+
+    it('should be past the first round only after the step back to the start', async () => {
+      const host = appendHost([100, 200, 300], 1000, true)
+
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(host.cycling.current).toBe(100)
+      expect(host.cycling.isPastFirstRound).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.isPastFirstRound).toBe(true)
+    })
+
+    it('should never be past the first round when it stops after one', async () => {
+      const host = appendHost([100, 200], 1000)
+
+      await vi.advanceTimersByTimeAsync(5000)
+
+      expect(host.cycling.isPastFirstRound).toBe(false)
+    })
+
+    it('should stop at the first choice', async () => {
+      const host = appendHost([100, 200, 300], 1000, true)
+
+      host.cycling.choose(300)
+      await vi.advanceTimersByTimeAsync(5000)
+
+      expect(host.cycling.current).toBe(300)
+    })
+
+    it('should leave no timer with one value', async () => {
+      appendHost([100], 1000, true)
+
+      await vi.advanceTimersByTimeAsync(1000)
+
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('should stop at once when it turns off after the first round', async () => {
+      const host = appendHost([100, 200], 1000, true)
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(host.cycling.current).toBe(200)
+
+      host.endless = false
+      host.requestUpdate()
+      await vi.advanceTimersByTimeAsync(5000)
+
+      expect(host.cycling.current).toBe(200)
     })
   })
 

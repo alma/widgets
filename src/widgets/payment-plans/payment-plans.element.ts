@@ -42,6 +42,10 @@ import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-descripti
 const DEFAULT_TRANSITION_TIME = 5500
 const ANNOUNCE_DURATION_MS = 1000
 
+// A touch screen has no hover to stop the inline, so it does one round, as the badge does. Read on
+// each update, as the cycling reads reduced motion: the widget keeps no listener.
+const isTouchScreen = (): boolean => window.matchMedia?.('(hover: none)')?.matches ?? false
+
 type ModalCloseEvent = MouseEvent | KeyboardEvent
 
 interface PlanLists {
@@ -112,6 +116,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
   private readonly cycling = new PlanCyclingController(this, () => ({
     iterateValues: this.eligiblePlanKeys,
     transitionDelay: this.realTransitionTime,
+    endless: this.inline && !isTouchScreen(),
   }))
 
   private readonly announcer = new AnnounceController(this)
@@ -212,6 +217,8 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     if (key === this.announced) return
     this.announced = key
     if (!this.hasValidLocale) return
+    // After its first round, the inline rotates without a word: only the shopper's choices speak.
+    if (this.cycling.isPastFirstRound && !this.cycling.hasChosen) return
     const plan = this.inline
       ? this.eligiblePlans[this.currentEligibleIndex]
       : this.plansToDisplay[current]

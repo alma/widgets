@@ -22,6 +22,7 @@ import {
   eligibilityPlans,
 } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
+import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { mountWidget } from '@/test/utils/mount-widget'
 import {
   allShadowScreens,
@@ -835,6 +836,14 @@ describe('AlmaPaymentPlans behaviour', () => {
       return element
     }
 
+    // Each step schedules the next one once the host has rendered.
+    const advanceSeconds = async (host: AlmaPaymentPlans, seconds: number) => {
+      for (let second = 0; second < seconds; second += 1) {
+        vi.advanceTimersByTime(1000)
+        await host.updateComplete
+      }
+    }
+
     const sentence = () =>
       shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.sentence:not(.ghost)')?.textContent?.trim()
 
@@ -881,6 +890,33 @@ describe('AlmaPaymentPlans behaviour', () => {
       await host.updateComplete
 
       expect(sentence()).toBe('Payez en 3x avec')
+    })
+
+    // Unlike the badge, which stops after one round.
+    it('should keep rotating after a full round on a computer', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+      await advanceSeconds(host, 3)
+      expect(sentence()).toBe('Payez en 2x sans frais avec')
+
+      await advanceSeconds(host, 1)
+      expect(sentence()).toBe('Payez en 3x avec')
+    })
+
+    describe('on a touch screen', () => {
+      useFakeMatchMedia(['(hover: none)'])
+
+      it('should stop after one round, back on the first plan', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+        await advanceSeconds(host, 3)
+        expect(sentence()).toBe('Payez en 2x sans frais avec')
+
+        await advanceSeconds(host, 5)
+        expect(sentence()).toBe('Payez en 2x sans frais avec')
+      })
     })
 
     it('should stop for good when the mouse enters the line, wherever it enters', async () => {
