@@ -70,6 +70,7 @@ const toPaymentPlansHostProperties = (
     transitionDelay,
     hideIfNotEligible,
     hideBorder = false,
+    inline = false,
     monochrome = true,
     suggestedPaymentPlan,
     customerBillingCountry,
@@ -92,6 +93,7 @@ const toPaymentPlansHostProperties = (
     merchantCoversAllFees,
     transitionDelay,
     hideBorder,
+    inline,
     onModalClose,
     locale,
   }

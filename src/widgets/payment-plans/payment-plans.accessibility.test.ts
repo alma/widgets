@@ -78,12 +78,20 @@ const mount = (plans: EligibilityPlan[] = PLANS_WITH_INELIGIBLE_LAST) =>
 
 const getContainer = () => document.querySelector(TEST_CONTAINER)!
 
-// The public option comes later: the tests set the property once the badge shows.
-const toInline = async ({ host }: { host: HTMLElement | null }) => {
-  const element = host as AlmaPaymentPlans
-  element.inline = true
-  await element.updateComplete
-  return element
+const mountInline = async (
+  plans: EligibilityPlan[] = PLANS_WITH_INELIGIBLE_LAST,
+  options: Partial<Options> = {},
+) => {
+  server.use(eligibilityPlans(plans))
+  const { host } = await mountWidget('PaymentPlans', {
+    purchaseAmount: 45000,
+    transitionDelay: -1,
+    inline: true,
+    ...options,
+  })
+  // The inline has no badge container to wait for.
+  await widget().findByRole('region')
+  return host as AlmaPaymentPlans
 }
 
 const keyDown = (element: Element, key: string) => fireEvent.keyDown(element, { key })
@@ -135,16 +143,13 @@ describe('PaymentPlan Accessibility Tests', () => {
           expect(infoLine()).toBeEmptyDOMElement()
         },
       ],
-      ['the inline format', async () => toInline(await renderWithPlans(mockButtonPlans))],
-      [
-        'the inline format without an eligible plan',
-        async () => toInline(await renderWithPlans(NO_ELIGIBLE_PLAN)),
-      ],
+      ['the inline format', () => mountInline(mockButtonPlans)],
+      ['the inline format without an eligible plan', () => mountInline(NO_ELIGIBLE_PLAN)],
       [
         'the inline format while loading',
         async () => {
           server.use(eligibilityPending())
-          await toInline(await mountWidget('PaymentPlans', { purchaseAmount: 40000 }))
+          await mountWidget('PaymentPlans', { purchaseAmount: 40000, inline: true })
           expect(widget().getByTestId('loader')).toBeInTheDocument()
         },
       ],
@@ -284,7 +289,7 @@ describe('PaymentPlan Accessibility Tests', () => {
     const planButton = () => widget().getByRole('button', { name: /^Option de paiement/ })
 
     it('should go through the eligible plans and wrap, keeping the focus and announcing each', async () => {
-      const host = await toInline(await mount())
+      const host = await mountInline()
       planButton().focus()
 
       keyDown(planButton(), 'ArrowLeft')
@@ -309,12 +314,7 @@ describe('PaymentPlan Accessibility Tests', () => {
     it('should announce the automatic changes of the first round only, then the choices', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
       try {
-        const host = await toInline(
-          await renderWithPlans(PLANS_WITH_INELIGIBLE_LAST, {
-            purchaseAmount: 45000,
-            transitionDelay: 1000,
-          }),
-        )
+        const host = await mountInline(PLANS_WITH_INELIGIBLE_LAST, { transitionDelay: 1000 })
         const announce = vi.spyOn(AnnounceController.prototype, 'announce')
         const step = async () => {
           vi.advanceTimersByTime(1000)
@@ -342,7 +342,7 @@ describe('PaymentPlan Accessibility Tests', () => {
     })
 
     it('should list the plan, then the link, as tab stops', async () => {
-      await toInline(await mount())
+      await mountInline()
 
       const tabStops = [...shadowRootOf(PAYMENT_PLANS_TAG).querySelectorAll('button')]
       expect(tabStops).toEqual([
