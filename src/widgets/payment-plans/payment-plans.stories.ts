@@ -87,6 +87,7 @@ export const Playground: Story = {
     transitionDelay: 5500,
     monochrome: true,
     hideBorder: false,
+    inline: false,
     hideIfNotEligible: false,
     suggestedPaymentPlan: 1,
     cards: ['cb', 'visa', 'mastercard', 'amex'],
@@ -103,6 +104,10 @@ export const Playground: Story = {
       options: ['FR', 'BE', 'LU', 'NL', 'IT', 'DE', 'PT', 'ES', 'GB'],
     },
     locale: { control: 'select', options: Object.values(Locale) },
+    inline: {
+      description: 'One line instead of the badge. It rotates until a hover or a focus.',
+      control: 'boolean',
+    },
     cards: {
       description: 'Card logos shown in the modal',
       control: 'check',
