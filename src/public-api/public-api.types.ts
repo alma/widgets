@@ -16,6 +16,7 @@ export type PaymentPlanWidgetOptions = {
   suggestedPaymentPlan?: number | number[]
   transitionDelay?: number
   hideBorder?: boolean
+  inline?: boolean
   customerBillingCountry?: string
   customerShippingCountry?: string
   merchantCoversAllFees?: boolean

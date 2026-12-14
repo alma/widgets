@@ -861,17 +861,21 @@ describe('AlmaPaymentPlans behaviour', () => {
     })
   })
 
-  // The public option comes later: the tests set the property once the badge shows.
   describe('inline', () => {
     const mountInline = async (
       plans: EligibilityPlan[] = plansWithIneligibleLast,
       options: Partial<PaymentPlanWidgetOptions> = {},
     ) => {
-      const { host } = await mount(plans, options)
-      const element = host as AlmaPaymentPlans
-      element.inline = true
-      await element.updateComplete
-      return element
+      server.use(eligibilityPlans(plans))
+      const { host } = await mountWidget('PaymentPlans', {
+        purchaseAmount: 45000,
+        transitionDelay: -1,
+        inline: true,
+        ...options,
+      })
+      // The inline has no badge container to wait for.
+      await widget().findByRole('region')
+      return host as AlmaPaymentPlans
     }
 
     // Each step schedules the next one once the host has rendered.
@@ -910,11 +914,8 @@ describe('AlmaPaymentPlans behaviour', () => {
 
     it('should render the loader on one line while the request runs', async () => {
       server.use(eligibilityPending())
-      const { host } = await mountWidget('PaymentPlans', { purchaseAmount: 45000 })
-      const element = host as AlmaPaymentPlans
 
-      element.inline = true
-      await element.updateComplete
+      await mountWidget('PaymentPlans', { purchaseAmount: 45000, inline: true })
 
       expect(shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.plans-inline.pending')).not.toBeNull()
       expect(widget().getByTestId('loader').children).toHaveLength(1)

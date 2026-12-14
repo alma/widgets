@@ -103,6 +103,7 @@ describe('WidgetsController', () => {
         purchaseAmount: 45000,
         configPlans: undefined,
         hideBorder: false,
+        inline: false,
         monochrome: true,
         locale: Locale.en,
       })
@@ -132,6 +133,7 @@ describe('WidgetsController', () => {
         transitionDelay: 2000,
         hideIfNotEligible: true,
         hideBorder: true,
+        inline: true,
         monochrome: false,
         suggestedPaymentPlan: [3, 4],
         customerBillingCountry: 'FR',
@@ -156,10 +158,14 @@ describe('WidgetsController', () => {
     })
 
     it('should keep null, since only a missing option gets its default', () => {
-      addPaymentPlans({ hideBorder: null, monochrome: null } as unknown as PaymentPlanWidgetOptions)
+      addPaymentPlans({
+        hideBorder: null,
+        inline: null,
+        monochrome: null,
+      } as unknown as PaymentPlanWidgetOptions)
 
       const [host] = hostsIn(container)
-      expect(host.firstRender).toMatchObject({ hideBorder: null, monochrome: null })
+      expect(host.firstRender).toMatchObject({ hideBorder: null, inline: null, monochrome: null })
     })
 
     it('should give each host the locale of its own add()', () => {
