@@ -305,7 +305,9 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     this.isOpen = false
   }
 
-  private readonly handleOpenModal = (): void => {
+  // The clicks the badge acts on stop here, so a clickable card around it doesn't react too.
+  private readonly handleOpenModal = (event: MouseEvent): void => {
+    event.stopPropagation()
     this.openModal()
   }
 
@@ -314,7 +316,8 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     this.cycling.choose(this.cycling.current)
   }
 
-  // A greyed plan shows why it's greyed, and the modal only shows eligible plans.
+  // A click is stopped like the link's. A greyed plan shows why it's greyed, and the modal only
+  // shows eligible plans.
   private readonly handlePlanChange = (
     index: number,
     reason: PlanSelectorChangeReason,

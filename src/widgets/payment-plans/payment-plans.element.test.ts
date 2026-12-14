@@ -37,6 +37,8 @@ import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-descripti
 // The first widget of the page.
 const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
 
+const KNOW_MORE_NAME = 'Ouvrir les options de paiement Alma pour en savoir plus'
+
 // The modal of the first widget, in the widget's shadow root.
 const modal = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
 
@@ -348,6 +350,22 @@ describe('AlmaPaymentPlans behaviour', () => {
 
         expect(onCardClick).not.toHaveBeenCalled()
       })
+
+      it('should keep a click on the know-more link from reaching the card', async () => {
+        const onCardClick = await mountInCard()
+
+        await userEvent.click(widget().getByRole('button', { name: KNOW_MORE_NAME }))
+
+        expect(onCardClick).not.toHaveBeenCalled()
+      })
+
+      it('should let a click that the badge does not act on reach the card', async () => {
+        const onCardClick = await mountInCard()
+
+        await userEvent.click(widget().getByTestId('Alma-Logo'))
+
+        expect(onCardClick).toHaveBeenCalledOnce()
+      })
     })
   })
 
@@ -586,10 +604,7 @@ describe('AlmaPaymentPlans behaviour', () => {
   describe('modal', () => {
     const modalPlan = () =>
       shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[aria-pressed="true"]')?.textContent
-    const knowMore = () =>
-      widget().getByRole('button', {
-        name: 'Ouvrir les options de paiement Alma pour en savoir plus',
-      })
+    const knowMore = () => widget().getByRole('button', { name: KNOW_MORE_NAME })
     const openModal = async () => {
       knowMore().click()
       await vi.waitFor(() => modal().getByTestId('modal-close-button'))
