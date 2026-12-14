@@ -22,13 +22,21 @@ const getPaymentPlanBoundaries = (plan: EligibilityPlan, configPlan?: ConfigPlan
   return configPlan ?? {}
 }
 
+// Without the merchant's plans, the API's limits are the only amounts an ineligible plan can show.
+const withApiAmounts = (plan: EligibilityPlan): EligibilityPlanToDisplay => {
+  const constraints = plan.eligible ? undefined : plan.constraints?.purchase_amount
+  return constraints
+    ? { ...plan, minAmount: constraints.minimum, maxAmount: constraints.maximum }
+    : plan
+}
+
 const filterEligibility = (
   eligibilities: EligibilityPlan[],
   configPlans?: ConfigPlan[],
 ): EligibilityPlanToDisplay[] => {
   // Remove P1X if no configuration is provided
   if (!configPlans) {
-    return eligibilities.filter((plan) => !isP1X(plan))
+    return eligibilities.filter((plan) => !isP1X(plan)).map(withApiAmounts)
   }
 
   // Else check if the plan is eligible regarding the related configPlan
