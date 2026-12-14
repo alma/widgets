@@ -7,13 +7,16 @@ export type PlanCyclingHost = ReactiveControllerHost
 export type PlanCyclingInputs = {
   iterateValues: number[]
   transitionDelay: number
+  // Goes on after the first round, as the inline does on a computer.
+  endless?: boolean
 }
 
 // Read on each update rather than through a change listener, which would outlive the widget.
 const prefersReducedMotion = (): boolean =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
 
-// Highlights each value in turn, for one full round. The host says what each move means.
+// Highlights each value in turn, for one full round or without end. The host says what each move
+// means.
 export class PlanCyclingController implements ReactiveController {
   private readonly host: PlanCyclingHost
 
@@ -58,6 +61,11 @@ export class PlanCyclingController implements ReactiveController {
     return this.roundEnd
   }
 
+  // Past the step back to the start, which only an endless rotation reaches.
+  get isPastFirstRound(): boolean {
+    return this.iterationCount > this.getInputs().iterateValues.length + 1
+  }
+
   // The shopper's choice, which stops the round.
   choose(value: number): void {
     this.running = false
@@ -94,8 +102,9 @@ export class PlanCyclingController implements ReactiveController {
   }
 
   private syncKey(): string {
-    const { iterateValues, transitionDelay } = this.getInputs()
-    return [iterateValues.join(), transitionDelay, prefersReducedMotion()].join('|')
+    const { iterateValues, transitionDelay, endless = false } = this.getInputs()
+    // Endless turning off past the first round stops the rotation at once.
+    return [iterateValues.join(), transitionDelay, endless, prefersReducedMotion()].join('|')
   }
 
   private sync(): void {
@@ -105,7 +114,7 @@ export class PlanCyclingController implements ReactiveController {
   }
 
   private start(): void {
-    const { iterateValues, transitionDelay } = this.getInputs()
+    const { iterateValues, transitionDelay, endless = false } = this.getInputs()
     // A negative delay turns cycling off.
     if (transitionDelay < 0 || prefersReducedMotion() || iterateValues.length === 0) {
       return
@@ -113,7 +122,9 @@ export class PlanCyclingController implements ReactiveController {
     if (!iterateValues.includes(this.value) && this.running) {
       this.setValue(iterateValues[0])
     }
-    if (this.iterationCount === iterateValues.length + 1) {
+    // One value has nothing to rotate. At or past the end: endless may turn off in a later round.
+    const stopsAtRoundEnd = !endless || iterateValues.length < 2
+    if (stopsAtRoundEnd && this.iterationCount >= iterateValues.length + 1) {
       this.running = false
     }
     if (this.running && this.connected) {
