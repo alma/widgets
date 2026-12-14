@@ -416,6 +416,51 @@
         "textArguments": [],
         "tags": []
       },
+      "payment-plans-inline.ineligible-greater-than-max": {
+        "defaultMessage": "Payez avec {logo} jusqu'à {maxAmount}",
+        "numericArguments": [],
+        "textArguments": [
+          "logo",
+          "maxAmount"
+        ],
+        "tags": []
+      },
+      "payment-plans-inline.ineligible-lower-than-min": {
+        "defaultMessage": "Payez avec {logo} à partir de {minAmount}",
+        "numericArguments": [],
+        "textArguments": [
+          "logo",
+          "minAmount"
+        ],
+        "tags": []
+      },
+      "payment-plans-inline.no-fee": {
+        "defaultMessage": "Payez en {plan} sans frais avec {logo}",
+        "numericArguments": [],
+        "textArguments": [
+          "logo",
+          "plan"
+        ],
+        "tags": []
+      },
+      "payment-plans-inline.pay-later": {
+        "defaultMessage": "Payez dans {plan} avec {logo}",
+        "numericArguments": [],
+        "textArguments": [
+          "logo",
+          "plan"
+        ],
+        "tags": []
+      },
+      "payment-plans-inline.with-fees": {
+        "defaultMessage": "Payez en {plan} avec {logo}",
+        "numericArguments": [],
+        "textArguments": [
+          "logo",
+          "plan"
+        ],
+        "tags": []
+      },
       "payment-plans.know-more": {
         "defaultMessage": "En savoir plus",
         "numericArguments": [],
@@ -741,6 +786,11 @@
         "payment-plan-strings.pay-amount-now": "Pay [totalAmount] now",
         "payment-plan-strings.pay.deferred.button": "Deferred payment: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pay now",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Learn More",
         "skip-links.payment-info": "Go to payment information",
         "skip-links.payment-plans": "Go to payment options",
@@ -829,7 +879,9 @@
     },
     "fr-FR": {
       "catalogue": "fr",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "Carte American Express acceptée",
         "accessibility.animation-control-instructions": "Animation automatique des plans de paiement active. Survolez ou naviguez avec les flèches pour arrêter l'animation.",
@@ -895,6 +947,11 @@
         "payment-plan-strings.pay-amount-now": "Payer [totalAmount] maintenant",
         "payment-plan-strings.pay.deferred.button": "Payer en différé : [deferredTime]",
         "payment-plan-strings.pay.now.button": "Payer maintenant",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "En savoir plus",
         "skip-links.payment-info": "Aller aux informations de paiement",
         "skip-links.payment-plans": "Aller aux options de paiement",
@@ -983,7 +1040,9 @@
     },
     "fr": {
       "catalogue": "fr",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "Carte American Express acceptée",
         "accessibility.animation-control-instructions": "Animation automatique des plans de paiement active. Survolez ou naviguez avec les flèches pour arrêter l'animation.",
@@ -1049,6 +1108,11 @@
         "payment-plan-strings.pay-amount-now": "Payer [totalAmount] maintenant",
         "payment-plan-strings.pay.deferred.button": "Payer en différé : [deferredTime]",
         "payment-plan-strings.pay.now.button": "Payer maintenant",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "En savoir plus",
         "skip-links.payment-info": "Aller aux informations de paiement",
         "skip-links.payment-plans": "Aller aux options de paiement",
@@ -1137,7 +1201,9 @@
     },
     "de-DE": {
       "catalogue": "de",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express-Karte akzeptiert",
         "accessibility.animation-control-instructions": "Automatische Animation der Zahlungspläne aktiv. Bewegen Sie den Mauszeiger über oder navigieren Sie mit den Pfeiltasten, um die Animation zu stoppen.",
@@ -1203,6 +1269,11 @@
         "payment-plan-strings.pay-amount-now": "[totalAmount] jetzt bezahlen",
         "payment-plan-strings.pay.deferred.button": "Aufgeschobenes Bezahlen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Jetzt bezahlen",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Mehr erfahren",
         "skip-links.payment-info": "Zu den Zahlungsinformationen gehen",
         "skip-links.payment-plans": "Zu den Zahlungsoptionen gehen",
@@ -1291,7 +1362,9 @@
     },
     "de": {
       "catalogue": "de",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express-Karte akzeptiert",
         "accessibility.animation-control-instructions": "Automatische Animation der Zahlungspläne aktiv. Bewegen Sie den Mauszeiger über oder navigieren Sie mit den Pfeiltasten, um die Animation zu stoppen.",
@@ -1357,6 +1430,11 @@
         "payment-plan-strings.pay-amount-now": "[totalAmount] jetzt bezahlen",
         "payment-plan-strings.pay.deferred.button": "Aufgeschobenes Bezahlen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Jetzt bezahlen",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Mehr erfahren",
         "skip-links.payment-info": "Zu den Zahlungsinformationen gehen",
         "skip-links.payment-plans": "Zu den Zahlungsoptionen gehen",
@@ -1445,7 +1523,9 @@
     },
     "it": {
       "catalogue": "it",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "Carta American Express accettata",
         "accessibility.animation-control-instructions": "L'animazione automatica dei piani di pagamento è attiva. Passare il mouse sopra o navigare con le frecce per fermare l'animazione.",
@@ -1511,6 +1591,11 @@
         "payment-plan-strings.pay-amount-now": "Paga [totalAmount] ora",
         "payment-plan-strings.pay.deferred.button": "Pagamento dilazionato: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Paga ora",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Per saperne di più",
         "skip-links.payment-info": "Vai alle informazioni di pagamento",
         "skip-links.payment-plans": "Vai alle opzioni di pagamento",
@@ -1599,7 +1684,9 @@
     },
     "it-IT": {
       "catalogue": "it",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "Carta American Express accettata",
         "accessibility.animation-control-instructions": "L'animazione automatica dei piani di pagamento è attiva. Passare il mouse sopra o navigare con le frecce per fermare l'animazione.",
@@ -1665,6 +1752,11 @@
         "payment-plan-strings.pay-amount-now": "Paga [totalAmount] ora",
         "payment-plan-strings.pay.deferred.button": "Pagamento dilazionato: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Paga ora",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Per saperne di più",
         "skip-links.payment-info": "Vai alle informazioni di pagamento",
         "skip-links.payment-plans": "Vai alle opzioni di pagamento",
@@ -1753,7 +1845,9 @@
     },
     "es": {
       "catalogue": "es",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "Se acepta la tarjeta American Express",
         "accessibility.animation-control-instructions": "La animación automática de los planes de pago está activa. Pase el ratón por encima o desplácese con las flechas para detener la animación.",
@@ -1819,6 +1913,11 @@
         "payment-plan-strings.pay-amount-now": "Pagar [totalAmount] ahora",
         "payment-plan-strings.pay.deferred.button": "Pago aplazado: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pagar ahora",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Más información",
         "skip-links.payment-info": "Ir a la información de pago",
         "skip-links.payment-plans": "Ir a las opciones de pago",
@@ -1907,7 +2006,9 @@
     },
     "es-ES": {
       "catalogue": "es",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "Se acepta la tarjeta American Express",
         "accessibility.animation-control-instructions": "La animación automática de los planes de pago está activa. Pase el ratón por encima o desplácese con las flechas para detener la animación.",
@@ -1973,6 +2074,11 @@
         "payment-plan-strings.pay-amount-now": "Pagar [totalAmount] ahora",
         "payment-plan-strings.pay.deferred.button": "Pago aplazado: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pagar ahora",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Más información",
         "skip-links.payment-info": "Ir a la información de pago",
         "skip-links.payment-plans": "Ir a las opciones de pago",
@@ -2061,7 +2167,9 @@
     },
     "pt": {
       "catalogue": "pt",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "Aceita cartão American Express",
         "accessibility.animation-control-instructions": "A animação automática dos planos de pagamento está ativa. Passe o rato por cima ou navegue com as setas para parar a animação.",
@@ -2127,6 +2235,11 @@
         "payment-plan-strings.pay-amount-now": "Pagar [totalAmount] agora",
         "payment-plan-strings.pay.deferred.button": "Pagamento diferido: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pagar agora",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Saiba mais",
         "skip-links.payment-info": "Ir para as informações de pagamento",
         "skip-links.payment-plans": "Ir para as opções de pagamento",
@@ -2215,7 +2328,9 @@
     },
     "pt-PT": {
       "catalogue": "pt",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "Aceita cartão American Express",
         "accessibility.animation-control-instructions": "A animação automática dos planos de pagamento está ativa. Passe o rato por cima ou navegue com as setas para parar a animação.",
@@ -2281,6 +2396,11 @@
         "payment-plan-strings.pay-amount-now": "Pagar [totalAmount] agora",
         "payment-plan-strings.pay.deferred.button": "Pagamento diferido: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pagar agora",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Saiba mais",
         "skip-links.payment-info": "Ir para as informações de pagamento",
         "skip-links.payment-plans": "Ir para as opções de pagamento",
@@ -2369,7 +2489,9 @@
     },
     "nl": {
       "catalogue": "nl",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express kaart geaccepteerd",
         "accessibility.animation-control-instructions": "Automatische animatie van betalingsplannen is actief. Beweeg erover of navigeer met de pijltjes om de animatie te stoppen.",
@@ -2435,6 +2557,11 @@
         "payment-plan-strings.pay-amount-now": "[totalAmount] nu betalen",
         "payment-plan-strings.pay.deferred.button": "Uitgesteld betalen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Betaal nu",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Meer informatie",
         "skip-links.payment-info": "Ga naar betalingsinformatie",
         "skip-links.payment-plans": "Ga naar betalingsopties",
@@ -2523,7 +2650,9 @@
     },
     "nl-NL": {
       "catalogue": "nl",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express kaart geaccepteerd",
         "accessibility.animation-control-instructions": "Automatische animatie van betalingsplannen is actief. Beweeg erover of navigeer met de pijltjes om de animatie te stoppen.",
@@ -2589,6 +2718,11 @@
         "payment-plan-strings.pay-amount-now": "[totalAmount] nu betalen",
         "payment-plan-strings.pay.deferred.button": "Uitgesteld betalen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Betaal nu",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Meer informatie",
         "skip-links.payment-info": "Ga naar betalingsinformatie",
         "skip-links.payment-plans": "Ga naar betalingsopties",
@@ -2677,7 +2811,9 @@
     },
     "nl-BE": {
       "catalogue": "nl",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express kaart geaccepteerd",
         "accessibility.animation-control-instructions": "Automatische animatie van betalingsplannen is actief. Beweeg erover of navigeer met de pijltjes om de animatie te stoppen.",
@@ -2743,6 +2879,11 @@
         "payment-plan-strings.pay-amount-now": "[totalAmount] nu betalen",
         "payment-plan-strings.pay.deferred.button": "Uitgesteld betalen: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Betaal nu",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Meer informatie",
         "skip-links.payment-info": "Ga naar betalingsinformatie",
         "skip-links.payment-plans": "Ga naar betalingsopties",
@@ -2831,7 +2972,9 @@
     },
     "FR": {
       "catalogue": "en",
-      "errorCodes": [],
+      "errorCodes": [
+        "MISSING_TRANSLATION"
+      ],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express card accepted",
         "accessibility.animation-control-instructions": "Automatic animation of payment plans active. Hover or navigate with the arrows to stop animation.",
@@ -2897,6 +3040,11 @@
         "payment-plan-strings.pay-amount-now": "Pay [totalAmount] now",
         "payment-plan-strings.pay.deferred.button": "Deferred payment: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pay now",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Learn More",
         "skip-links.payment-info": "Go to payment information",
         "skip-links.payment-plans": "Go to payment options",
@@ -2991,7 +3139,8 @@
     "xx": {
       "catalogue": "en",
       "errorCodes": [
-        "MISSING_DATA"
+        "MISSING_DATA",
+        "MISSING_TRANSLATION"
       ],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express card accepted",
@@ -3058,6 +3207,11 @@
         "payment-plan-strings.pay-amount-now": "Pay [totalAmount] now",
         "payment-plan-strings.pay.deferred.button": "Deferred payment: [deferredTime]",
         "payment-plan-strings.pay.now.button": "Pay now",
+        "payment-plans-inline.ineligible-greater-than-max": "Payez avec [logo] jusqu'à [maxAmount]",
+        "payment-plans-inline.ineligible-lower-than-min": "Payez avec [logo] à partir de [minAmount]",
+        "payment-plans-inline.no-fee": "Payez en [plan] sans frais avec [logo]",
+        "payment-plans-inline.pay-later": "Payez dans [plan] avec [logo]",
+        "payment-plans-inline.with-fees": "Payez en [plan] avec [logo]",
         "payment-plans.know-more": "Learn More",
         "skip-links.payment-info": "Go to payment information",
         "skip-links.payment-plans": "Go to payment options",

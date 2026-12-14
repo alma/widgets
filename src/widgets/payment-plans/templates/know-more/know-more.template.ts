@@ -1,4 +1,5 @@
 import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
+import { ifDefined } from 'lit/directives/if-defined.js'
 
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import knowMoreCss from '@/widgets/payment-plans/templates/know-more/know-more.css?inline'
@@ -7,8 +8,8 @@ import { knowMoreMessages } from '@/widgets/payment-plans/templates/know-more/kn
 export const knowMoreStyles: CSSResult = unsafeCSS(knowMoreCss)
 
 export interface KnowMoreParams {
-  // The line that says what the current plan costs.
-  describedBy: string
+  // The badge's line that says what the current plan costs. The inline has none.
+  describedBy?: string
   onOpenModal: (event: MouseEvent) => void
 }
 
@@ -24,6 +25,6 @@ export const knowMoreTemplate = (
     type="button"
     class="know-more"
     aria-haspopup="dialog"
-    aria-describedby=${describedBy}
+    aria-describedby=${ifDefined(describedBy)}
     @click=${onOpenModal}
   >${intl.formatMessage(knowMoreMessages.knowMore)}</button>`
