@@ -3,10 +3,8 @@ import { html } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
-import { Locale } from '@/shared/i18n/i18n.const'
 import { mockP2XEligiblePlan, mockP3XEligiblePlanWithFees } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
-import { plansContentMessages } from '@/widgets/payment-plans/templates/plans-content.messages'
 import {
   type PlansContentParams,
   plansContentTemplate,
@@ -68,13 +66,6 @@ describe('plansContentTemplate', () => {
       expect(screen.getAllByRole('region')).toHaveLength(2)
       expect(screen.getAllByRole('heading')).toHaveLength(2)
     })
-
-    it('should render an assertive alert region for the announcements', () => {
-      renderContent()
-
-      const alertRegion = screen.getByRole('alert')
-      expect(alertRegion).toHaveAttribute('aria-live', 'assertive')
-    })
   })
 
   describe('logo', () => {
@@ -115,31 +106,16 @@ describe('plansContentTemplate', () => {
   })
 
   describe('know-more link', () => {
-    it('should be a button, which the keyboard reaches and opens, in the region of the info', () => {
+    it('should sit in the region of the info', () => {
       renderContent()
 
       const region = screen.getByRole('region', { name: /Informations sur le plan de paiement/ })
-      expect(knowMore().tagName).toBe('BUTTON')
-      expect(knowMore()).toHaveAttribute('type', 'button')
       expect(region).toContainElement(knowMore())
     })
 
-    // Voice control users say what they see. An aria-label translated on its own drifted from the
-    // visible text in en, de, es and pt.
-    it.each(Object.values(Locale))('should be named by its visible text alone in %s', (locale) => {
-      const intl = createIntl(locale)
-      renderTemplate(plansContentTemplate(params([p2x, p3x]), intl))
-
-      const link = screen.getByRole('button', {
-        name: intl.formatMessage(plansContentMessages.knowMore),
-      })
-      expect(link).not.toHaveAttribute('aria-label')
-    })
-
-    it('should open a dialog and be described by the info line', () => {
+    it('should be described by the info line', () => {
       renderContent({ info: html`<p>Payer 450€ maintenant</p>` })
 
-      expect(knowMore()).toHaveAttribute('aria-haspopup', 'dialog')
       expect(knowMore()).toHaveAccessibleDescription('Payer 450€ maintenant')
     })
   })

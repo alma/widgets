@@ -1,0 +1,42 @@
+/* The Design System's link, in its tiny size. */
+.know-more {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-xs-font-size);
+  font-weight: var(--alma-font-weight-semi-bold);
+  line-height: var(--alma-paragraph-xs-line-height);
+  letter-spacing: var(--alma-paragraph-xs-letter-spacing);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+/* A sticky hover after a tap would keep the link orange. Focus too, as the a11y lint asks. */
+@media (hover: hover) {
+  .know-more:hover,
+  .know-more:focus {
+    color: var(--alma-text-colored);
+  }
+}
+
+.know-more:focus {
+  outline: 2px solid var(--alma-border-focus);
+}
+
+/* A browser without :focus-visible drops this rule and keeps the ring on every focus. */
+.know-more:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .know-more {
+    transition: none;
+  }
+}

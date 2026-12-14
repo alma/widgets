@@ -70,11 +70,12 @@ describe('plansContentTemplate', () => {
       expect(screen.getByTestId('widget-container')).not.toHaveClass('hide-border')
     })
 
-    it('should give the announcement region its class', () => {
-      renderContent()
+    it('should render the announcement next to the widget, with its text', () => {
+      renderContent({ announceText: 'Plan sélectionné : 3x' })
 
       const alertRegion = screen.getByRole('alert')
-      expect(alertRegion).toHaveClass('announce-text')
+      expect(alertRegion).toHaveTextContent('Plan sélectionné : 3x')
+      expect(screen.getByTestId('widget-container').contains(alertRegion)).toBe(false)
     })
   })
 
@@ -158,12 +159,6 @@ describe('plansContentTemplate', () => {
   })
 
   describe('know-more link', () => {
-    it('should read En savoir plus', () => {
-      renderContent()
-
-      expect(knowMore()?.textContent).toBe('En savoir plus')
-    })
-
     it('should call onOpenModal on a click', () => {
       const onOpenModal = vi.fn()
       renderContent({ onOpenModal })

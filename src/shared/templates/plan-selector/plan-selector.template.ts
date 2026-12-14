@@ -40,7 +40,8 @@ const NAVIGATION_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
 // The CSS places the indicator for up to 12 plans.
 const MAX_SLIDING_PLANS = 12
 
-const getPlanShortName = (plan: EligibilityPlanToDisplay, intl: IntlShape): string => {
+// The inline's plan button shows the same name.
+export const getPlanShortName = (plan: EligibilityPlanToDisplay, intl: IntlShape): string => {
   // Not translated, like the Nx names.
   if (isP1X(plan)) {
     return 'P1X'
@@ -69,8 +70,8 @@ const getDeferredTime = (plan: EligibilityPlanToDisplay, intl: IntlShape): strin
   return undefined
 }
 
-// Keeps the visible name, for voice control.
-const getAriaLabel = (
+// Keeps the visible name, for voice control. The inline's plan button reads the same.
+export const getPlanOptionLabel = (
   plan: EligibilityPlanToDisplay,
   shortName: string,
   intl: IntlShape,
@@ -166,7 +167,7 @@ export const planSelectorTemplate = (
       aria-selected=${ifDefined(selectionFollowsFocus ? String(isSelected) : undefined)}
       aria-pressed=${ifDefined(selectionFollowsFocus ? undefined : String(isSelected))}
       tabindex=${ifDefined(selectionFollowsFocus ? (isSelected ? '0' : '-1') : undefined)}
-      aria-label=${getAriaLabel(plan, shortName, intl)}
+      aria-label=${getPlanOptionLabel(plan, shortName, intl)}
       aria-describedby=${ifDefined(describedBy)}
       @pointerenter=${hoverListener(index)}
       @focus=${focusListener(index)}
