@@ -58,6 +58,7 @@
   "payment-plans-inline.ineligible-lower-than-min": "Pague com {logo} a partir de {minAmount}",
   "payment-plans-inline.no-fee": "Pague em {plan} sem custos adicionais com {logo}",
   "payment-plans-inline.pay-later": "Pague em {plan} com {logo}",
+  "payment-plans-inline.pay-later-no-fee": "Pague em {plan} sem custos adicionais com {logo}",
   "payment-plans-inline.with-fees": "Pague em {plan} com {logo}",
   "payment-plans.know-more": "Saiba mais",
   "skip-links.payment-info": "Ir para as informações de pagamento",
