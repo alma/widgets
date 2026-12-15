@@ -13,6 +13,10 @@ export const plansInlineMessages = defineMessages({
     id: 'payment-plans-inline.with-fees',
     defaultMessage: 'Payez en {plan} avec {logo}',
   },
+  payLaterNoFee: {
+    id: 'payment-plans-inline.pay-later-no-fee',
+    defaultMessage: 'Payez dans {plan} sans frais avec {logo}',
+  },
   payLater: {
     id: 'payment-plans-inline.pay-later',
     defaultMessage: 'Payez dans {plan} avec {logo}',
