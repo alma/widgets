@@ -99,10 +99,29 @@ describe('merchant CSS on the PaymentPlans widget', () => {
   it('should keep the widget and its plan buttons at the sizes that its CSS sets', () => {
     const root = shadowRootOf(PAYMENT_PLANS_TAG)
 
-    expect(root.querySelector('.widget-container')!.getBoundingClientRect().width).toBe(368)
+    const frame = root.querySelector('.widget-container')!.getBoundingClientRect()
+    expect(frame.width).toBe(368)
+    // The mockups draw the border inside the padding.
+    expect(frame.height).toBe(78)
     root.querySelectorAll('[role="option"]').forEach((option) => {
       expect(option.getBoundingClientRect().height).toBe(24)
     })
+  })
+
+  it('should keep the inline format at the height of the mockups', async () => {
+    const inlineContainer = document.createElement('div')
+    inlineContainer.id = 'alma-widget-inline'
+    document.body.append(inlineContainer)
+    const { host } = await mountWidget('PaymentPlans', {
+      purchaseAmount: 40000,
+      container: '#alma-widget-inline',
+      inline: true,
+    })
+    const root = host!.shadowRoot!
+    // The loading frame is shorter, so wait for the plan.
+    await vi.waitFor(() => expect(root.querySelector('button.inline-plan')).not.toBeNull())
+
+    expect(root.querySelector('.plans-inline')!.getBoundingClientRect().height).toBe(46)
   })
 
   it('should draw the text without the thickening of macOS, whatever the page sets', () => {
