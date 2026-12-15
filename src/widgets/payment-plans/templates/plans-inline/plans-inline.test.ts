@@ -7,6 +7,7 @@ import {
   mockP1XEligiblePlan,
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
+  mockPayLater30DaysEligiblePlanWithFees,
   mockPayLaterOneMonthEligiblePlan,
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
@@ -21,6 +22,10 @@ const p2x = mockP2XEligiblePlan as EligibilityPlanToDisplay
 const p3x = mockP3XEligiblePlanWithFees as EligibilityPlanToDisplay
 const p10x = mockP10XEligiblePlan as EligibilityPlanToDisplay
 const payLater = mockPayLaterOneMonthEligiblePlan as EligibilityPlanToDisplay
+const payLaterWithFees = mockPayLater30DaysEligiblePlanWithFees as EligibilityPlanToDisplay
+const payLaterInBelgium = mockPayLaterOneMonthEligiblePlan.withCountry(
+  'BE',
+) as EligibilityPlanToDisplay
 const p2xInBelgium = mockP2XEligiblePlan.withCountry('BE') as EligibilityPlanToDisplay
 
 const params = (overrides: Partial<PlansInlineParams> = {}): PlansInlineParams => ({
@@ -52,9 +57,11 @@ describe('plansInlineTemplate', () => {
       ['no fees', p2x, 'Payez en 2x sans frais avec'],
       ['fees', p3x, 'Payez en 3x avec'],
       ['credit', p10x, 'Payez en 10x avec'],
-      ['pay later', payLater, 'Payez dans M+1 avec'],
+      ['pay later with no fees', payLater, 'Payez dans M+1 sans frais avec'],
+      ['pay later with fees', payLaterWithFees, 'Payez dans J+30 avec'],
       ['P1X', p1x, 'Payez en P1X sans frais avec'],
       ['no fees in Belgium', p2xInBelgium, 'Payez en 2x avec'],
+      ['pay later with no fees in Belgium', payLaterInBelgium, 'Payez dans M+1 avec'],
     ])('should say the sentence of a plan with %s', (_kind, plan, sentence) => {
       const container = renderInline({ plans: [plan] })
 
@@ -75,7 +82,7 @@ describe('plansInlineTemplate', () => {
       expect(ghosts(container).map((ghost) => ghost.textContent?.trim())).toEqual([
         'Payez en 2x sans frais avec',
         'Payez en 3x avec',
-        'Payez dans M+1 avec',
+        'Payez dans M+1 sans frais avec',
       ])
       expect(container.querySelectorAll('.ghost button')).toHaveLength(0)
     })

@@ -3,7 +3,7 @@ import { render } from 'lit'
 import { fn } from 'storybook/test'
 
 import { createIntl } from '@/shared/i18n/create-intl'
-import { mockDisplayPlansAllEligible } from '@/test/fixtures/plans'
+import { mockDisplayPlansAllEligible, mockPayLaterWithFeesDisplayPlan } from '@/test/fixtures/plans'
 import {
   type PlansInlineParams,
   plansInlineStyles,
@@ -83,6 +83,10 @@ export const WithFees: Story = {
 
 export const PayLater: Story = {
   args: { current: P1M_INDEX },
+}
+
+export const PayLaterWithFees: Story = {
+  args: { plans: [mockPayLaterWithFeesDisplayPlan], current: 0 },
 }
 
 // No plan is eligible: no plan button and no link.

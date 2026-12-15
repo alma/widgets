@@ -68,11 +68,12 @@ const getKeyTarget = (key: string, index: number, count: number): number | undef
   return undefined
 }
 
+// "sans frais" follows the badge's rule, pay later included.
 const sentenceMessage = (plan: EligibilityPlanToDisplay) => {
-  if (isPayLater(plan)) return plansInlineMessages.payLater
-  return shouldNotifyCustomerOfNoFees(plan)
-    ? plansInlineMessages.noFee
-    : plansInlineMessages.withFees
+  const noFee = shouldNotifyCustomerOfNoFees(plan)
+  if (isPayLater(plan))
+    return noFee ? plansInlineMessages.payLaterNoFee : plansInlineMessages.payLater
+  return noFee ? plansInlineMessages.noFee : plansInlineMessages.withFees
 }
 
 const logoTemplate = ({ monochrome }: PlansInlineParams) =>
