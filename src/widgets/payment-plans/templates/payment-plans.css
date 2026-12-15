@@ -41,7 +41,8 @@
 }
 
 .badge > .plan {
-  padding: 0 calc(var(--alma-spacing-xs) * 0.75);
+  /* At 75 %, the text sits 1px high. 2px on top moves it down a whole pixel. */
+  padding: 2px calc(var(--alma-spacing-xs) * 0.75) 0;
   border-radius: calc(var(--alma-border-radius-xl) * 0.75);
   font-size: calc(var(--alma-paragraph-sm-font-size) * 0.75);
   line-height: calc(var(--alma-paragraph-sm-line-height) * 0.75);
