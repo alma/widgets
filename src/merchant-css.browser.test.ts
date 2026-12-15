@@ -104,6 +104,18 @@ describe('merchant CSS on the PaymentPlans widget', () => {
       expect(option.getBoundingClientRect().height).toBe(24)
     })
   })
+
+  it('should draw the text without the thickening of macOS, whatever the page sets', () => {
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+
+    pageStyle.textContent = '#alma-widget { -webkit-font-smoothing: subpixel-antialiased }'
+    document.head.append(pageStyle)
+
+    const smoothings = Array.from(root.querySelectorAll('*'), (element) =>
+      getComputedStyle(element).getPropertyValue('-webkit-font-smoothing'),
+    )
+    expect(new Set(smoothings)).toEqual(new Set(['antialiased']))
+  })
 })
 
 describe('merchant CSS on the modal opened from the PaymentPlans widget', () => {
