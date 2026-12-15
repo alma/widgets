@@ -54,7 +54,9 @@
   align-items: center;
   height: 22px;
   margin: 0;
-  padding: 0 var(--alma-spacing-xs);
+
+  /* Inter's line sits 1px low in a 22px pill. 2px below moves it up a whole pixel. */
+  padding: 0 var(--alma-spacing-xs) 2px;
   border: 0;
   border-radius: var(--alma-border-radius-md);
   background: var(--alma-icon-alma);
