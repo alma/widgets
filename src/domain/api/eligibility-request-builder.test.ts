@@ -16,10 +16,10 @@ const bodyOf = (overrides: Partial<EligibilityInput> = {}) =>
 describe('buildEligibilityRequest', () => {
   it('posts to the eligibility path of the domain', () => {
     expect(buildEligibilityRequest(input()).url).toBe(
-      'https://api.sandbox.getalma.eu/v2/payments/eligibility',
+      'https://api.sandbox.getalma.eu/v2/payments/eligibility/browser',
     )
     expect(buildEligibilityRequest(input({ domain: 'https://example.test' })).url).toBe(
-      'https://example.test/v2/payments/eligibility',
+      'https://example.test/v2/payments/eligibility/browser',
     )
   })
 

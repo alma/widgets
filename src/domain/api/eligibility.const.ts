@@ -1,3 +1,5 @@
+export const ELIGIBILITY_PATH = '/v2/payments/eligibility/browser'
+
 // An entry this old or older has expired.
 export const CACHE_TTL_MS = 60 * 60 * 1000
 
