@@ -40,7 +40,7 @@ const checkBundle = (getBundle: () => Bundle) => {
     )
     expect(containerChildren(container).length).toBeGreaterThan(0)
     expect(api.calls).toHaveLength(1)
-    expect(api.calls[0].url).toBe('https://api.sandbox.getalma.eu/v2/payments/eligibility')
+    expect(api.calls[0].url).toBe('https://api.sandbox.getalma.eu/v2/payments/eligibility/browser')
     expect(api.calls[0].method).toBe('POST')
     expect(api.calls[0].headers['x-alma-agent']).toBe('Alma Widget/contract-test')
     expect(api.calls[0].headers.authorization).toBe('Alma-Merchant-Auth merchant_contract_test')

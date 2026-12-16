@@ -47,14 +47,14 @@ describe('eligibility request', () => {
     it('posts to the live API with ApiMode.LIVE', async () => {
       const api = await renderPlans(undefined, Alma.ApiMode.LIVE)
       expect(api.calls.map(({ url }) => url)).toEqual([
-        'https://api.getalma.eu/v2/payments/eligibility',
+        'https://api.getalma.eu/v2/payments/eligibility/browser',
       ])
     })
 
     it('posts to the sandbox API with ApiMode.TEST', async () => {
       const api = await renderPlans(undefined, Alma.ApiMode.TEST)
       expect(api.calls.map(({ url }) => url)).toEqual([
-        'https://api.sandbox.getalma.eu/v2/payments/eligibility',
+        'https://api.sandbox.getalma.eu/v2/payments/eligibility/browser',
       ])
     })
 
@@ -62,7 +62,7 @@ describe('eligibility request', () => {
     it('uses a custom mode string as the prefix', async () => {
       const api = await renderPlans(undefined, 'https://example.test')
       expect(api.calls.map(({ url }) => url)).toEqual([
-        'https://example.test/v2/payments/eligibility',
+        'https://example.test/v2/payments/eligibility/browser',
       ])
     })
   })
