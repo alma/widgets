@@ -1,4 +1,5 @@
 import { BUILD_VERSION } from '@/config/build-version.const'
+import { ELIGIBILITY_PATH } from '@/domain/api/eligibility.const'
 import type { EligibilityInput } from '@/domain/api/eligibility.types'
 import type { ApiRequest } from '@/lib/http.types'
 
@@ -14,7 +15,7 @@ export const buildEligibilityRequest = ({
   customerShippingCountry,
   merchantCoversAllFees,
 }: EligibilityInput): ApiRequest => ({
-  url: `${domain}/v2/payments/eligibility`,
+  url: `${domain}${ELIGIBILITY_PATH}`,
   headers: {
     Authorization: `Alma-Merchant-Auth ${merchantId}`,
     'X-Alma-Agent': `Alma Widget/${BUILD_VERSION}`,
