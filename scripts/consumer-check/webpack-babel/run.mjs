@@ -14,7 +14,7 @@ const repo = resolve(here, '../../..')
 const eligibility = readFileSync(
   join(repo, 'tests/integration/contract/fixtures/eligibility/all-eligible.json'),
 )
-const ELIGIBILITY_URL = 'https://api.sandbox.getalma.eu/v2/payments/eligibility'
+const ELIGIBILITY_URL = 'https://api.sandbox.getalma.eu/v2/payments/eligibility/browser'
 // A fake origin, so the page and the API are cross-origin as on a merchant site.
 const ORIGIN = 'http://consumer.test'
 const SELECTOR = '#alma-widget-payment-plans-main-container [role="option"]'

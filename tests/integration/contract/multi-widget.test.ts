@@ -189,8 +189,9 @@ describe('two initialize() calls', () => {
       api.calls.map((call) => [call.headers.authorization, call.url]),
     )
     expect(byHeader).toEqual({
-      'Alma-Merchant-Auth merchant_a': 'https://api.sandbox.getalma.eu/v2/payments/eligibility',
-      'Alma-Merchant-Auth merchant_b': 'https://api.getalma.eu/v2/payments/eligibility',
+      'Alma-Merchant-Auth merchant_a':
+        'https://api.sandbox.getalma.eu/v2/payments/eligibility/browser',
+      'Alma-Merchant-Auth merchant_b': 'https://api.getalma.eu/v2/payments/eligibility/browser',
     })
     await waitFor(
       () => optionsAt('#fr').length === 3 && optionsAt('#en').length === 3,
