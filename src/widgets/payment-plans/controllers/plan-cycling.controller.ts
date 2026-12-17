@@ -9,7 +9,7 @@ export type PlanCyclingInputs = {
   transitionDelay: number
 }
 
-// Read on each sync rather than through a change listener, which would outlive the widget.
+// Read on each update rather than through a change listener, which would outlive the widget.
 const prefersReducedMotion = (): boolean =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
 
@@ -30,6 +30,9 @@ export class PlanCyclingController implements ReactiveController {
 
   // Never reset, so a hover doesn't make the cycle longer.
   private iterationCount = 1
+
+  // What the countdown last started from.
+  private lastSyncKey: string | undefined
 
   constructor(host: PlanCyclingHost, getInputs: () => PlanCyclingInputs) {
     this.host = host
@@ -60,9 +63,11 @@ export class PlanCyclingController implements ReactiveController {
     this.sync()
   }
 
-  // Every update restarts the countdown.
+  // Announcements update the host too: only a change of state restarts the countdown.
   hostUpdate(): void {
-    this.sync()
+    if (this.syncKey() !== this.lastSyncKey) {
+      this.sync()
+    }
   }
 
   hostDisconnected(): void {
@@ -70,8 +75,18 @@ export class PlanCyclingController implements ReactiveController {
     this.stop()
   }
 
+  private syncKey(): string {
+    const { iterateValues, transitionDelay } = this.getInputs()
+    return [iterateValues.join(), transitionDelay, prefersReducedMotion()].join('|')
+  }
+
   private sync(): void {
     this.stop()
+    this.start()
+    this.lastSyncKey = this.syncKey()
+  }
+
+  private start(): void {
     const { iterateValues, transitionDelay } = this.getInputs()
     // A negative delay turns cycling off.
     if (transitionDelay < 0 || prefersReducedMotion() || iterateValues.length === 0) {
@@ -102,10 +117,11 @@ export class PlanCyclingController implements ReactiveController {
     const next = iterateValues[(iterateValues.indexOf(this.value) + 1) % iterateValues.length]
     if (next === this.value) {
       // With one plan, no update comes to end the cycle.
-      this.sync()
+      this.start()
       return
     }
     this.setValue(next)
+    this.start()
   }
 
   private setValue(value: number): void {

@@ -326,17 +326,33 @@ describe('PlanCyclingController', () => {
       expect(host.shadowRoot?.textContent).toContain('200')
     })
 
-    it('should restart the countdown on a host update that changes no input', async () => {
-      const host = appendHost([100, 200, 300], 1000)
+    // Such as an announcement of the element, which empties itself 1000 ms later.
+    it('should keep the countdown on a host update that changes no input', async () => {
+      const host = appendHost([100, 200, 300], 1500)
       await vi.advanceTimersByTimeAsync(600)
 
       host.requestUpdate()
       await host.updateComplete
 
-      await vi.advanceTimersByTimeAsync(600)
+      await vi.advanceTimersByTimeAsync(899)
       expect(host.cycling.current).toBe(100)
 
-      await vi.advanceTimersByTimeAsync(400)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(host.cycling.current).toBe(200)
+    })
+
+    it('should restart the countdown when the delay changes', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(600)
+
+      host.transitionDelay = 2000
+      host.requestUpdate()
+      await host.updateComplete
+
+      await vi.advanceTimersByTimeAsync(1999)
+      expect(host.cycling.current).toBe(100)
+
+      await vi.advanceTimersByTimeAsync(1)
       expect(host.cycling.current).toBe(200)
     })
 
