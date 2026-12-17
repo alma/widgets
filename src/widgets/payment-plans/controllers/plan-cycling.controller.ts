@@ -9,7 +9,7 @@ export type PlanCyclingInputs = {
   transitionDelay: number
 }
 
-// Read on each sync rather than through a change listener, which would outlive the widget.
+// Read on each update rather than through a change listener, which would outlive the widget.
 const prefersReducedMotion = (): boolean =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
 
@@ -30,6 +30,9 @@ export class PlanCyclingController implements ReactiveController {
 
   // Never reset, so a hover doesn't make the cycle longer.
   private iterationCount = 1
+
+  // What the countdown last started from.
+  private syncedState: string | undefined
 
   constructor(host: PlanCyclingHost, getInputs: () => PlanCyclingInputs) {
     this.host = host
@@ -60,9 +63,11 @@ export class PlanCyclingController implements ReactiveController {
     this.sync()
   }
 
-  // Every update restarts the countdown.
+  // Announcements update the host too: only a change of state restarts the countdown.
   hostUpdate(): void {
-    this.sync()
+    if (this.state() !== this.syncedState) {
+      this.sync()
+    }
   }
 
   hostDisconnected(): void {
@@ -70,8 +75,18 @@ export class PlanCyclingController implements ReactiveController {
     this.stop()
   }
 
+  private state(): string {
+    const { iterateValues, transitionDelay } = this.getInputs()
+    return [iterateValues.join(), transitionDelay, prefersReducedMotion(), this.value].join('|')
+  }
+
   private sync(): void {
     this.stop()
+    this.start()
+    this.syncedState = this.state()
+  }
+
+  private start(): void {
     const { iterateValues, transitionDelay } = this.getInputs()
     // A negative delay turns cycling off.
     if (transitionDelay < 0 || prefersReducedMotion() || iterateValues.length === 0) {
