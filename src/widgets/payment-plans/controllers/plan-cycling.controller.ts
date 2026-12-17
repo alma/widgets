@@ -32,7 +32,7 @@ export class PlanCyclingController implements ReactiveController {
   private iterationCount = 1
 
   // What the countdown last started from.
-  private syncedState: string | undefined
+  private lastSyncKey: string | undefined
 
   constructor(host: PlanCyclingHost, getInputs: () => PlanCyclingInputs) {
     this.host = host
@@ -65,7 +65,7 @@ export class PlanCyclingController implements ReactiveController {
 
   // Announcements update the host too: only a change of state restarts the countdown.
   hostUpdate(): void {
-    if (this.state() !== this.syncedState) {
+    if (this.syncKey() !== this.lastSyncKey) {
       this.sync()
     }
   }
@@ -75,15 +75,15 @@ export class PlanCyclingController implements ReactiveController {
     this.stop()
   }
 
-  private state(): string {
+  private syncKey(): string {
     const { iterateValues, transitionDelay } = this.getInputs()
-    return [iterateValues.join(), transitionDelay, prefersReducedMotion(), this.value].join('|')
+    return [iterateValues.join(), transitionDelay, prefersReducedMotion()].join('|')
   }
 
   private sync(): void {
     this.stop()
     this.start()
-    this.syncedState = this.state()
+    this.lastSyncKey = this.syncKey()
   }
 
   private start(): void {
@@ -117,10 +117,11 @@ export class PlanCyclingController implements ReactiveController {
     const next = iterateValues[(iterateValues.indexOf(this.value) + 1) % iterateValues.length]
     if (next === this.value) {
       // With one plan, no update comes to end the cycle.
-      this.sync()
+      this.start()
       return
     }
     this.setValue(next)
+    this.start()
   }
 
   private setValue(value: number): void {
