@@ -265,27 +265,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     ) {
       return nothing
     }
-    if (this.inline) {
-      return html`${this.renderInline(intl)}${this.renderModal()}`
-    }
-    const { current, isRoundEnd } = this.cycling
-    const currentPlan: EligibilityPlanToDisplay | undefined = plansToDisplay[current]
-    const content = plansContentTemplate(
-      {
-        plans: plansToDisplay,
-        current,
-        monochrome: this.monochrome,
-        hideBorder: this.hideBorder,
-        transition: isRoundEnd ? 'fade' : 'slide',
-        info: this.renderInfo(currentPlan, intl),
-        announceText: this.announcer.text,
-        canOpenModal: eligiblePlans.length > 0,
-        onOpenModal: this.handleOpenModal,
-        onPlansEnter: this.handlePlansEnter,
-        onPlanChange: this.handlePlanChange,
-      },
-      intl,
-    )
+    const content = this.inline ? this.renderInline(intl) : this.renderBadge(intl)
     return html`${content}${this.renderModal()}`
   }
 
@@ -301,6 +281,28 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
       .onClose=${this.handleModalClose}
       .onDismiss=${this.handleModalDismiss}
     ></alma-eligibility-modal>`
+  }
+
+  private renderBadge(intl: IntlShape): TemplateResult {
+    const { eligiblePlans, plansToDisplay } = this
+    const { current, isRoundEnd } = this.cycling
+    const currentPlan: EligibilityPlanToDisplay | undefined = plansToDisplay[current]
+    return plansContentTemplate(
+      {
+        plans: plansToDisplay,
+        current,
+        monochrome: this.monochrome,
+        hideBorder: this.hideBorder,
+        transition: isRoundEnd ? 'fade' : 'slide',
+        info: this.renderInfo(currentPlan, intl),
+        announceText: this.announcer.text,
+        canOpenModal: eligiblePlans.length > 0,
+        onOpenModal: this.handleOpenModal,
+        onPlansEnter: this.handlePlansEnter,
+        onPlanChange: this.handlePlanChange,
+      },
+      intl,
+    )
   }
 
   // Nothing when no plan is eligible and none gives an amount to show.
