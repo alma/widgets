@@ -156,10 +156,10 @@ describe('plansInlineTemplate', () => {
 
   describe('no eligible plan', () => {
     it.each([
-      ['lowerThanMin', 'Payez avec à partir de 500€'],
-      ['greaterThanMax', "Payez avec jusqu'à 500€"],
-    ] as const)('should say the %s amount, with no plan and no link', (kind, sentence) => {
-      const container = renderInline({ plans: [], ineligibleAmount: { kind, amount: 50000 } })
+      ['minimum', { minAmount: 50000 }, 'Payez avec à partir de 500€'],
+      ['maximum', { maxAmount: 50000 }, "Payez avec jusqu'à 500€"],
+    ])('should say the %s amount, with no plan and no link', (_, amount, sentence) => {
+      const container = renderInline({ plans: [], ineligibleAmount: amount })
 
       expect(shownSentence(container)).toHaveTextContent(sentence)
       expect(shownSentence(container).querySelector('svg')).toHaveAttribute('width', '44')

@@ -91,11 +91,11 @@ export const PayLaterWithFees: Story = {
 
 // No plan is eligible: no plan button and no link.
 export const BelowMinimum: Story = {
-  args: { plans: [], current: 0, ineligibleAmount: { kind: 'lowerThanMin', amount: 90000 } },
+  args: { plans: [], current: 0, ineligibleAmount: { minAmount: 90000 } },
 }
 
 export const AboveMaximum: Story = {
-  args: { plans: [], current: 0, ineligibleAmount: { kind: 'greaterThanMax', amount: 20000 } },
+  args: { plans: [], current: 0, ineligibleAmount: { maxAmount: 20000 } },
 }
 
 export const HideBorder: Story = {

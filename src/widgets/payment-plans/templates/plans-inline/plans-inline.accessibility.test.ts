@@ -44,10 +44,7 @@ describe('plansInlineTemplate', () => {
       ['a plan', {}],
       ['a pay later plan', { plans: [payLater] }],
       ['black pills', { monochrome: true }],
-      [
-        'no eligible plan',
-        { plans: [], ineligibleAmount: { kind: 'lowerThanMin', amount: 50000 } },
-      ],
+      ['no eligible plan', { plans: [], ineligibleAmount: { minAmount: 50000 } }],
     ])('should not have any accessibility violations with %s', async (_state, overrides) => {
       expect(await axe(renderInline(overrides))).toHaveNoViolations()
     })

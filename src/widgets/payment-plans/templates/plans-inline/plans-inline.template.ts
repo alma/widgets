@@ -130,20 +130,25 @@ const sentencesTemplate = (params: PlansInlineParams, intl: IntlShape): Template
   return html`<div class="sentences">${ghosts}<span class="sentence">${text}</span></div>`
 }
 
+const ineligibleText = (limit: IneligibleAmount, logo: TemplateResult, intl: IntlShape) => {
+  if ('maxAmount' in limit) {
+    return formatRichText(intl, plansInlineMessages.ineligibleGreaterThanMax, {
+      logo,
+      maxAmount: formatEuros(intl, limit.maxAmount),
+    })
+  }
+  return formatRichText(intl, plansInlineMessages.ineligibleLowerThanMin, {
+    logo,
+    minAmount: formatEuros(intl, limit.minAmount),
+  })
+}
+
 const ineligibleSentenceTemplate = (
-  { kind, amount }: IneligibleAmount,
+  limit: IneligibleAmount,
   params: PlansInlineParams,
   intl: IntlShape,
 ): TemplateResult => {
-  const logo = logoTemplate(params)
-  const euros = formatEuros(intl, amount)
-  const text =
-    kind === 'greaterThanMax'
-      ? formatRichText(intl, plansInlineMessages.ineligibleGreaterThanMax, {
-          logo,
-          maxAmount: euros,
-        })
-      : formatRichText(intl, plansInlineMessages.ineligibleLowerThanMin, { logo, minAmount: euros })
+  const text = ineligibleText(limit, logoTemplate(params), intl)
   return html`<div class="sentences"><span class="sentence">${text}</span></div>`
 }
 
