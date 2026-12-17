@@ -66,11 +66,17 @@ describe('filterEligibility', () => {
       expect(plan).toMatchObject({ eligible: false, minAmount: 9000, maxAmount: 20000 })
     })
 
-    it('should set no amounts on an ineligible plan without constraints', () => {
+    it('should hide an ineligible plan without constraints', () => {
       const result = filterEligibility(mockEligibilityWithHiddenPlan)
 
+      expect(findByInstallments(result, 4)).toMatchObject({ eligible: false, hidden: true })
       expect(findByInstallments(result, 4)).not.toHaveProperty('minAmount')
-      expect(findByInstallments(result, 4)).not.toHaveProperty('maxAmount')
+    })
+
+    it('should keep an ineligible plan with constraints visible', () => {
+      const [plan] = filterEligibility([mockP4XIneligiblePlan])
+
+      expect(plan).not.toHaveProperty('hidden')
     })
   })
 

@@ -23,11 +23,12 @@ const getPaymentPlanBoundaries = (plan: EligibilityPlan, configPlan?: ConfigPlan
 }
 
 // Without the merchant's plans, the API's limits are the only amounts an ineligible plan can show.
+// Without them, it would show "Jusqu'à 0 €", so it's hidden, as with the merchant's plans.
 const withApiAmounts = (plan: EligibilityPlan): EligibilityPlanToDisplay => {
-  const constraints = plan.eligible ? undefined : plan.constraints?.purchase_amount
-  return constraints
-    ? { ...plan, minAmount: constraints.minimum, maxAmount: constraints.maximum }
-    : plan
+  if (plan.eligible) return plan
+  const constraints = plan.constraints?.purchase_amount
+  if (!constraints) return { ...plan, hidden: true }
+  return { ...plan, minAmount: constraints.minimum, maxAmount: constraints.maximum }
 }
 
 const filterEligibility = (
