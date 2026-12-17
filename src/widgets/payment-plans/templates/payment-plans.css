@@ -99,10 +99,11 @@
 }
 
 /* A sticky hover after a tap would keep the link orange. Keyboard focus too, as the a11y lint asks,
-   but not the focus that comes back after a click. Safari before 15.4 drops this rule. */
+   but not the focus that comes back after a click. Safari before 15.4 drops this rule.
+   Monochrome keeps the link neutral. */
 @media (hover: hover) {
-  .know-more:hover,
-  .know-more:focus-visible {
+  .know-more:not(.monochrome):hover,
+  .know-more:not(.monochrome):focus-visible {
     color: var(--alma-text-colored);
   }
 }

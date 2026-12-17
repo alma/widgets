@@ -180,5 +180,15 @@ describe('plansContentTemplate', () => {
 
       expect(knowMore()).toBeNull()
     })
+
+    // The CSS keeps a monochrome link neutral on hover and keyboard focus.
+    it.each([
+      [true, true],
+      [false, false],
+    ])('should mark the link monochrome when monochrome is %s', (monochrome, marked) => {
+      renderContent({ monochrome })
+
+      expect(knowMore()?.classList.contains('monochrome')).toBe(marked)
+    })
   })
 })

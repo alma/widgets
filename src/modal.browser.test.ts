@@ -367,7 +367,8 @@ describe('the modal opened from the PaymentPlans widget', () => {
   beforeEach(async () => {
     // The browser project has no msw server, so nothing must reach the network.
     vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
-    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    // Not monochrome, which keeps the link neutral, so its orange shows.
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000, monochrome: false })
     await vi.waitFor(() => expect(knowMore()).not.toBeNull())
     await userEvent.click(knowMore())
     await vi.waitFor(() =>
