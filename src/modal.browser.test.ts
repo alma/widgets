@@ -390,6 +390,37 @@ describe('the modal opened from the PaymentPlans widget', () => {
     await vi.waitFor(() => expect(document.querySelector(ELIGIBILITY_MODAL_TAG)).toBeNull())
     expect(deepActiveElement()).toBe(knowMore())
   })
+
+  // The link's colour fades, so each reading waits for its transition.
+  const settledColor = async () => {
+    const transitions = knowMore().getAnimations()
+    await Promise.all(transitions.map((transition) => transition.finished))
+    return window.getComputedStyle(knowMore()).color
+  }
+
+  it.each([
+    [
+      'the close button',
+      () =>
+        userEvent.click(
+          shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[data-testid="modal-close-button"]')!,
+        ),
+      false,
+    ],
+    ['Escape', () => userEvent.keyboard('{Escape}'), true],
+  ])(
+    'should colour the know-more button that gets the focus back after %s only for the keyboard',
+    async (_name, close, coloured) => {
+      await close()
+      await vi.waitFor(() => expect(deepActiveElement()).toBe(knowMore()))
+      await userEvent.unhover(knowMore())
+      const focusedColor = await settledColor()
+
+      knowMore().blur()
+
+      expect(focusedColor !== (await settledColor())).toBe(coloured)
+    },
+  )
 })
 
 describe('Tab through the PaymentPlans widget', () => {
