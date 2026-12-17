@@ -1,9 +1,10 @@
 import { delay, http, HttpResponse } from 'msw'
 
+import { ELIGIBILITY_PATH } from '@/domain/api/eligibility.const'
 import type { EligibilityPlan } from '@/domain/plans.types'
 
 // MSW handlers for stories: `parameters: { msw: { handlers: [eligibilityPlans(plans)] } }`
-export const ELIGIBILITY_ENDPOINT = '*/v2/payments/eligibility'
+export const ELIGIBILITY_ENDPOINT = `*${ELIGIBILITY_PATH}`
 
 export const eligibilityPlans = (plans: EligibilityPlan[]) =>
   http.post(ELIGIBILITY_ENDPOINT, () => HttpResponse.json(plans))

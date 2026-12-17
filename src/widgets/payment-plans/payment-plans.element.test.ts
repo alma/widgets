@@ -601,11 +601,16 @@ describe('AlmaPaymentPlans behaviour', () => {
       )
     })
 
-    // Each render restarts the default 5500 ms countdown. The animation instructions clear at
-    // 3500 ms, then each plan's announcement clears 1000 ms after its move.
-    it.each([undefined, null])(
-      'should move the highlight with the default delay and its restarts (transitionDelay = %s)',
-      async (transitionDelay) => {
+    // Announcements render during the countdown: the instructions come at 1500 ms and clear at
+    // 3500 ms, and each plan's announcement clears 1000 ms after its move.
+    it.each([
+      [undefined, 5500],
+      [null, 5500],
+      [1500, 1500],
+      [4000, 4000],
+    ])(
+      'should move the highlight on time despite the announcements (transitionDelay = %s, %s ms)',
+      async (transitionDelay, delay) => {
         const step = 100
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
         // findByTestId in mount() doesn't advance the fake timers, unlike vi.waitFor.
@@ -629,7 +634,7 @@ describe('AlmaPaymentPlans behaviour', () => {
           }
         }
 
-        expect(moves).toEqual([3500 + 5500, 9000 + 1000 + 5500, 15500 + 1000 + 5500])
+        expect(moves).toEqual([delay, 2 * delay, 3 * delay])
       },
     )
   })
