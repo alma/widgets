@@ -125,17 +125,19 @@ describe('plansContentTemplate', () => {
 
       expect(onPlanChange).toHaveBeenCalledExactlyOnceWith(1, 'hover', expect.any(PointerEvent))
     })
+  })
 
-    // The round stops even on the current plan, for which the selector sends nothing.
-    it('should call onPlansEnter when the mouse enters the plans, but not a touch', () => {
+  // The round stops even on the current plan, for which the selector sends nothing.
+  describe('round stop', () => {
+    it('should call onPlansEnter when the mouse enters the badge, but not a touch', () => {
       const onPlansEnter = vi.fn()
       renderContent({ onPlansEnter })
-      const plans = screen.getByRole('region', { name: 'Options de paiement disponibles' })
+      const badge = screen.getByTestId('widget-container')
 
-      fireEvent.pointerEnter(plans, { pointerType: 'touch' })
+      fireEvent.pointerEnter(badge, { pointerType: 'touch' })
       expect(onPlansEnter).not.toHaveBeenCalled()
 
-      fireEvent.pointerEnter(plans, { pointerType: 'mouse' })
+      fireEvent.pointerEnter(badge, { pointerType: 'mouse' })
       expect(onPlansEnter).toHaveBeenCalledOnce()
     })
   })

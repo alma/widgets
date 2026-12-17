@@ -104,11 +104,14 @@ describe('plansContentTemplate', () => {
     })
 
     // Tab lands on the current plan, for which the selector sends nothing.
-    it('should call onPlansEnter when the focus enters the plans', () => {
+    it.each([
+      ['the current plan', () => screen.getAllByRole('option')[1]],
+      ['the know-more link', knowMore],
+    ])('should call onPlansEnter when the focus enters %s', (_name, target) => {
       const onPlansEnter = vi.fn()
       renderContent({ current: 1, onPlansEnter })
 
-      fireEvent.focusIn(screen.getAllByRole('option')[1])
+      fireEvent.focusIn(target())
 
       expect(onPlansEnter).toHaveBeenCalledOnce()
     })

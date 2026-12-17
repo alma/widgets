@@ -499,15 +499,12 @@ describe('AlmaPaymentPlans behaviour', () => {
         expect(activePlan()).toBe('3x')
       })
 
-      // The selector sends nothing for the current plan, so the plans' region stops the round.
-      it('should stop cycling when the mouse enters the plans, on the current plan too', async () => {
+      // The selector sends nothing for the current plan, so the badge stops the round.
+      it('should stop cycling when the mouse enters the badge, on the current plan too', async () => {
         await renderWidget({ purchaseAmount: 40000, transitionDelay: 1000 })
         const current = activePlan()
 
-        fireEvent.pointerEnter(
-          widget().getByRole('region', { name: 'Options de paiement disponibles' }),
-          { pointerType: 'mouse' },
-        )
+        fireEvent.pointerEnter(widget().getByTestId('widget-container'), { pointerType: 'mouse' })
 
         await expectNoCycling(current)
       })

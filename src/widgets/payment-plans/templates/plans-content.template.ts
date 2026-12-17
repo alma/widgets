@@ -41,7 +41,7 @@ export interface PlansContentParams {
   // Without an eligible plan, the modal has nothing to show, so the link goes away.
   canOpenModal: boolean
   onOpenModal: (event: MouseEvent) => void
-  // The mouse or the focus enters the plans, on the current plan too.
+  // The mouse or the focus enters the badge, on the current plan too.
   onPlansEnter: () => void
   // Ineligible plans included.
   onPlanChange: PlanSelectorParams['onChange']
@@ -106,14 +106,15 @@ export const plansContentTemplate = (
   })
   const title = intl.formatMessage(plansContentMessages.sectionTitle)
   const logo = almaLogoPillTemplate({ monochrome: !!monochrome, size: 'md', testId: 'Alma-Logo' })
-  const widget = html`<div class=${rootClasses} data-testid="widget-container">
-    <div
-      role="region"
-      aria-labelledby="payment-plans-title"
-      class="primary-container"
-      @focusin=${onPlansEnter}
-      @pointerenter=${(event: PointerEvent) => event.pointerType === 'mouse' && onPlansEnter()}
-    >
+  // The whole badge stops the round: the link moves with the width of the info, and would slide
+  // from under the mouse.
+  const widget = html`<div
+    class=${rootClasses}
+    data-testid="widget-container"
+    @focusin=${onPlansEnter}
+    @pointerenter=${(event: PointerEvent) => event.pointerType === 'mouse' && onPlansEnter()}
+  >
+    <div role="region" aria-labelledby="payment-plans-title" class="primary-container">
       <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">${title}</div>
       ${logo}${plansTemplate(params, intl)}
     </div>
