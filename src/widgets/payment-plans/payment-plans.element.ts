@@ -305,9 +305,11 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     this.isOpen = false
   }
 
-  // The clicks the badge acts on stop here, so a clickable card around it doesn't react too.
+  // The clicks the badge acts on end here: a clickable card around it doesn't react, and a link
+  // around it doesn't open.
   private readonly handleOpenModal = (event: MouseEvent): void => {
     event.stopPropagation()
+    event.preventDefault()
     this.openModal()
   }
 
@@ -326,6 +328,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     this.cycling.choose(index)
     if (reason !== 'activate') return
     event.stopPropagation()
+    event.preventDefault()
     if (this.plansToDisplay[index]?.eligible) this.openModal()
   }
 }

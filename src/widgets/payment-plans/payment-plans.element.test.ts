@@ -367,6 +367,32 @@ describe('AlmaPaymentPlans behaviour', () => {
         expect(onCardClick).toHaveBeenCalledOnce()
       })
     })
+
+    // A merchant's product card that is a link to the product page. A link opens unless the
+    // click's default is prevented, even when its propagation stops.
+    describe('inside a link', () => {
+      const click = (target: HTMLElement) => {
+        const event = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true })
+        target.dispatchEvent(event)
+        return event
+      }
+
+      it.each([
+        ['an eligible plan', () => widget().getAllByRole('option')[1]],
+        ['a greyed plan', () => widget().getAllByRole('option')[3]],
+        ['the know-more link', () => widget().getByRole('button', { name: KNOW_MORE_NAME })],
+      ])('should keep a click on %s from opening the link', async (_name, target) => {
+        await mount()
+
+        expect(click(target()).defaultPrevented).toBe(true)
+      })
+
+      it('should let a click that the badge does not act on open the link', async () => {
+        await mount()
+
+        expect(click(widget().getByTestId('Alma-Logo')).defaultPrevented).toBe(false)
+      })
+    })
   })
 
   describe('suggested plan', () => {
