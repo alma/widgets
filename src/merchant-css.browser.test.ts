@@ -76,9 +76,12 @@ describe('merchant CSS on the PaymentPlans widget', () => {
       (element) => getComputedStyle(element).direction !== 'ltr',
     )
     expect(rightToLeft).toEqual([])
-    const knowMore = root.querySelector('.know-more')!.getBoundingClientRect()
+    const logo = root.querySelector('[data-testid="Alma-Logo"]')!.getBoundingClientRect()
     const firstPlan = root.querySelector('[role="option"]')!.getBoundingClientRect()
-    expect(knowMore.left).toBeLessThan(firstPlan.left)
+    const info = root.querySelector('.info')!.getBoundingClientRect()
+    const knowMore = root.querySelector('.know-more')!.getBoundingClientRect()
+    expect(logo.left).toBeLessThan(firstPlan.left)
+    expect(info.left).toBeLessThan(knowMore.left)
   })
 
   it('should hide the widget and block its clicks with a container that the page hides', async () => {

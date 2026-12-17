@@ -29,4 +29,18 @@ describe('almaLogoPillTemplate', () => {
       )
     },
   )
+
+  it('should set the test ID when given one', () => {
+    const container = renderTemplate(
+      almaLogoPillTemplate({ monochrome: true, size: 'md', testId: 'Alma-Logo' }),
+    )
+
+    expect(container.querySelector('svg')?.dataset.testid).toBe('Alma-Logo')
+  })
+
+  it('should set no test ID by default', () => {
+    const container = renderTemplate(almaLogoPillTemplate({ monochrome: true, size: 'md' }))
+
+    expect(container.querySelector('svg')?.hasAttribute('data-testid')).toBe(false)
+  })
 })

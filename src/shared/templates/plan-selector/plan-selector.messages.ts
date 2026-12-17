@@ -9,6 +9,10 @@ export const planSelectorMessages = defineMessages({
     id: 'accessibility.payment-plan.deferred-option.aria-label',
     defaultMessage: 'Option de paiement {planName}, payer en différé : {deferredTime}',
   },
+  payNow: {
+    id: 'payment-plan-strings.pay.now.button',
+    defaultMessage: 'Payer maintenant',
+  },
   deferredDays: {
     id: 'payment-plan-strings.deferred.days',
     defaultMessage: '{days, number} {days, plural, one {jour} other {jours}}',

@@ -362,14 +362,13 @@ describe('closing the modal', () => {
 
 describe('the modal opened from the PaymentPlans widget', () => {
   const knowMore = () =>
-    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>(
-      '[aria-label="Ouvrir les options de paiement Alma pour en savoir plus"]',
-    )!
+    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>('.know-more')!
 
   beforeEach(async () => {
     // The browser project has no msw server, so nothing must reach the network.
     vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
-    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    // Not monochrome, which keeps the link neutral, so its orange shows.
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000, monochrome: false })
     await vi.waitFor(() => expect(knowMore()).not.toBeNull())
     await userEvent.click(knowMore())
     await vi.waitFor(() =>
@@ -392,10 +391,41 @@ describe('the modal opened from the PaymentPlans widget', () => {
     await vi.waitFor(() => expect(document.querySelector(ELIGIBILITY_MODAL_TAG)).toBeNull())
     expect(deepActiveElement()).toBe(knowMore())
   })
+
+  // The link's colour fades, so each reading waits for its transition.
+  const settledColor = async () => {
+    const transitions = knowMore().getAnimations()
+    await Promise.all(transitions.map((transition) => transition.finished))
+    return window.getComputedStyle(knowMore()).color
+  }
+
+  it.each([
+    [
+      'the close button',
+      () =>
+        userEvent.click(
+          shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[data-testid="modal-close-button"]')!,
+        ),
+      false,
+    ],
+    ['Escape', () => userEvent.keyboard('{Escape}'), true],
+  ])(
+    'should colour the know-more button that gets the focus back after %s only for the keyboard',
+    async (_name, close, coloured) => {
+      await close()
+      await vi.waitFor(() => expect(deepActiveElement()).toBe(knowMore()))
+      await userEvent.unhover(knowMore())
+      const focusedColor = await settledColor()
+
+      knowMore().blur()
+
+      expect(focusedColor !== (await settledColor())).toBe(coloured)
+    },
+  )
 })
 
 describe('Tab through the PaymentPlans widget', () => {
-  it('should go from the page into the shadow root: the know-more button, then the first plan', async () => {
+  it('should go from the page into the shadow root: the selected plan, then the know-more link', async () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
     const pageButton = document.createElement('button')
     pageButton.type = 'button'
@@ -404,11 +434,15 @@ describe('Tab through the PaymentPlans widget', () => {
     const root = shadowRootOf(PAYMENT_PLANS_TAG)
     await vi.waitFor(() => expect(root.querySelector('[role="option"]')).not.toBeNull())
     pageButton.focus()
+    // One Tab stop for the plans, so tabbing past them doesn't select each one.
+    const tabStops = [
+      root.querySelector('[aria-selected="true"]'),
+      root.querySelector('.know-more'),
+    ]
 
-    await userEvent.tab()
-    expect(deepActiveElement()).toBe(root.querySelector('.know-more'))
-
-    await userEvent.tab()
-    expect(deepActiveElement()).toBe(root.querySelector('[role="option"]'))
+    for (const tabStop of tabStops) {
+      await userEvent.tab()
+      expect(deepActiveElement()).toBe(tabStop)
+    }
   })
 })

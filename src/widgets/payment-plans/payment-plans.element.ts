@@ -4,7 +4,6 @@ import { property, state } from 'lit/decorators.js'
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { ConfigPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { filterEligiblePlans } from '@/domain/utils/filter-plans'
-import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
 import { warnOnce } from '@/lib/errors'
 import { type ApiData, EligibilityController } from '@/shared/controllers/eligibility.controller'
 import { safeCustomElement } from '@/shared/custom-elements/safe-custom-element'
@@ -14,6 +13,7 @@ import { createIntl, isValidLocale } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { sharedStyles } from '@/shared/styles/shared-styles.const'
+import type { PlanSelectorChangeReason } from '@/shared/templates/plan-selector/plan-selector.template'
 // Registers <alma-eligibility-modal>, which renderModal() renders.
 import '@/widgets/eligibility-modal/eligibility-modal.element'
 import type { AlmaEligibilityModalProperties } from '@/widgets/eligibility-modal/eligibility-modal.element'
@@ -22,10 +22,7 @@ import { AnnounceController } from '@/widgets/payment-plans/controllers/announce
 import { PlanCyclingController } from '@/widgets/payment-plans/controllers/plan-cycling.controller'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
-import {
-  paymentPlanInfoTextStyles,
-  paymentPlanInfoTextTemplate,
-} from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
+import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
 import {
   plansContentStyles,
   plansLoadingTemplate,
@@ -37,7 +34,7 @@ import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-descripti
 const DEFAULT_TRANSITION_TIME = 5500
 const ANNOUNCE_DURATION_MS = 1000
 
-type OpenEvent = MouseEvent | KeyboardEvent
+type ModalCloseEvent = MouseEvent | KeyboardEvent
 
 interface PlanLists {
   eligiblePlans: EligibilityPlanToDisplay[]
@@ -66,7 +63,7 @@ export interface AlmaPaymentPlansProperties {
 
 @safeCustomElement(PAYMENT_PLANS_TAG)
 export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPlansProperties {
-  static override styles = [sharedStyles, plansContentStyles, paymentPlanInfoTextStyles]
+  static override styles = [sharedStyles, plansContentStyles]
 
   @property({ attribute: false }) purchaseAmount!: number
 
@@ -96,9 +93,6 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   @property({ attribute: false }) locale: string = Locale.en
 
-  // Stops the cycle for good, unlike a hover that the cycle resumes after.
-  @state() private hasUserInteracted = false
-
   @state() private isOpen = false
 
   private readonly eligibility = new EligibilityController(this)
@@ -112,7 +106,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   private readonly animationInstructions = new AnimationInstructionsController(this, () => ({
     status: this.eligibility.status,
-    hasUserInteracted: this.hasUserInteracted,
+    hasUserInteracted: this.cycling.hasChosen,
     eligiblePlansCount: this.eligiblePlans.length,
     transitionDelay: this.transitionDelay,
     intl: this.intl,
@@ -217,13 +211,12 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     if (status === this.previousStatus) return
     this.previousStatus = status
     if (status !== StatusResponse.SUCCESS || this.suggestedPaymentPlan === undefined) return
-    this.cycling.onHover(
+    this.cycling.startAt(
       getIndexOfActivePlan({
         eligibilityPlans: this.plansToDisplay,
         suggestedPaymentPlan: this.suggestedPaymentPlan ?? 0,
       }),
     )
-    this.cycling.onLeave()
   }
 
   protected override render(): TemplateResult | typeof nothing {
@@ -244,24 +237,21 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     ) {
       return nothing
     }
-    const { current } = this.cycling
+    const { current, isRoundEnd } = this.cycling
     const currentPlan: EligibilityPlanToDisplay | undefined = plansToDisplay[current]
-    const isInfoClickable =
-      eligiblePlans.length > 0 && !!currentPlan?.eligible && requiresLegalDisclosure(currentPlan)
     const content = plansContentTemplate(
       {
         plans: plansToDisplay,
         current,
         monochrome: this.monochrome,
         hideBorder: this.hideBorder,
-        isInfoClickable,
+        transition: isRoundEnd ? 'fade' : 'slide',
         info: this.renderInfo(currentPlan, intl),
         announceText: this.announcer.text,
+        canOpenModal: eligiblePlans.length > 0,
         onOpenModal: this.handleOpenModal,
-        onPlanHover: this.handleUserHover,
-        onPlanLeave: this.handleUserLeave,
-        onPlanKeyDown: this.handlePlanKeyDown,
-        onPlanClick: this.handlePlanClick,
+        onPlansEnter: this.handlePlansEnter,
+        onPlanChange: this.handlePlanChange,
       },
       intl,
     )
@@ -301,12 +291,12 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
   }
 
   // State first: the modal closes even if the callback throws.
-  private closeModal(event: OpenEvent): void {
+  private closeModal(event: ModalCloseEvent): void {
     this.isOpen = false
     this.onModalClose?.(event)
   }
 
-  private readonly handleModalClose = (event: OpenEvent): void => {
+  private readonly handleModalClose = (event: ModalCloseEvent): void => {
     this.closeModal(event)
   }
 
@@ -315,51 +305,33 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     this.isOpen = false
   }
 
-  private readonly handleOpenModal = (event: OpenEvent): void => {
-    event.preventDefault()
-    if (this.eligiblePlans.length > 0) {
-      this.openModal()
-    }
-  }
-
-  private readonly handleUserHover = (index: number): void => {
-    this.hasUserInteracted = true
-    this.cycling.onHover(index)
-  }
-
-  private readonly handleUserLeave = (): void => {
-    if (!this.hasUserInteracted) {
-      this.cycling.onLeave()
-    }
-  }
-
-  private readonly handlePlanClick = (event: MouseEvent, index: number): void => {
+  // The clicks the badge acts on end here: a clickable card around it doesn't react, and a link
+  // around it doesn't open. The round stops too: a tap doesn't stop it on its way, and the plans
+  // would move behind the modal.
+  private readonly handleOpenModal = (event: MouseEvent): void => {
     event.stopPropagation()
-    if (!this.plansToDisplay[index]?.eligible) return
-    this.cycling.onHover(index)
-    if (this.eligiblePlans.length > 0) {
-      this.openModal()
-    }
+    event.preventDefault()
+    this.cycling.choose(this.cycling.current)
+    this.openModal()
   }
 
-  private readonly handlePlanKeyDown = (event: KeyboardEvent, index: number): void => {
-    if (!this.plansToDisplay[index]?.eligible) return
-    const keys = this.eligiblePlanKeys
-    const position = keys.indexOf(index)
-    const targets: Record<string, number | undefined> = {
-      // No wrap: undefined past either end.
-      ArrowLeft: keys[position - 1],
-      ArrowRight: keys[position + 1],
-      Home: keys[0],
-      End: keys[keys.length - 1],
-    }
-    if (!(event.key in targets)) return
+  // The selector sends nothing for the current plan, so the round stops here too.
+  private readonly handlePlansEnter = (): void => {
+    this.cycling.choose(this.cycling.current)
+  }
+
+  // A click is stopped like the link's. A greyed plan shows why it's greyed, and the modal only
+  // shows eligible plans.
+  private readonly handlePlanChange = (
+    index: number,
+    reason: PlanSelectorChangeReason,
+    event: Event,
+  ): void => {
+    this.cycling.choose(index)
+    if (reason !== 'activate') return
+    event.stopPropagation()
     event.preventDefault()
-    const target = targets[event.key]
-    if (target === undefined) return
-    this.hasUserInteracted = true
-    this.cycling.onHover(target)
-    this.renderRoot.querySelectorAll<HTMLButtonElement>('[role="option"]')[target]?.focus()
+    if (this.plansToDisplay[index]?.eligible) this.openModal()
   }
 }
 

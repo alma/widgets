@@ -29,7 +29,8 @@ export interface PlanSelectorParams {
   // A listbox where hover and focus select, as the badge. Otherwise toggle buttons, as the modal.
   selectionFollowsFocus?: boolean
   // Hover and focus come only with selectionFollowsFocus, and never for the current plan.
-  onChange: (index: number, reason: PlanSelectorChangeReason) => void
+  // The event lets the parent stop a click.
+  onChange: (index: number, reason: PlanSelectorChangeReason, event: Event) => void
   // The end of the badge's round fades. Keep it until `current` changes again, or the fade stops.
   transition?: PlanSelectorTransition
 }
@@ -75,12 +76,17 @@ const getAriaLabel = (
   intl: IntlShape,
 ): string => {
   const deferredTime = getDeferredTime(plan, intl)
-  return deferredTime
-    ? intl.formatMessage(planSelectorMessages.deferredOptionAriaLabel, {
-        planName: shortName,
-        deferredTime,
-      })
-    : intl.formatMessage(planSelectorMessages.optionAriaLabel, { planDescription: shortName })
+  if (deferredTime) {
+    return intl.formatMessage(planSelectorMessages.deferredOptionAriaLabel, {
+      planName: shortName,
+      deferredTime,
+    })
+  }
+  // "P1X" alone doesn't say what the plan does.
+  const planDescription = isP1X(plan)
+    ? `${shortName}, ${intl.formatMessage(planSelectorMessages.payNow)}`
+    : shortName
+  return intl.formatMessage(planSelectorMessages.optionAriaLabel, { planDescription })
 }
 
 // No wrap: undefined past either end.
@@ -118,14 +124,14 @@ export const planSelectorTemplate = (
   } = params
   const slides = plans.length <= MAX_SLIDING_PLANS
 
-  const changeTo = (index: number, reason: PlanSelectorChangeReason) =>
-    index !== current && onChange(index, reason)
+  const changeTo = (index: number, reason: PlanSelectorChangeReason, event: Event) =>
+    index !== current && onChange(index, reason, event)
   const hoverListener = (index: number) =>
     selectionFollowsFocus
-      ? (event: PointerEvent) => isMouse(event) && changeTo(index, 'hover')
+      ? (event: PointerEvent) => isMouse(event) && changeTo(index, 'hover', event)
       : nothing
   const focusListener = (index: number) =>
-    selectionFollowsFocus ? () => changeTo(index, 'focus') : nothing
+    selectionFollowsFocus ? (event: FocusEvent) => changeTo(index, 'focus', event) : nothing
 
   // The keys only move the focus, which selects in a listbox.
   const handleKeyDown = (event: KeyboardEvent, index: number) => {
@@ -165,7 +171,7 @@ export const planSelectorTemplate = (
       @pointerenter=${hoverListener(index)}
       @focus=${focusListener(index)}
       @keydown=${(event: KeyboardEvent) => handleKeyDown(event, index)}
-      @click=${() => onChange(index, 'activate')}
+      @click=${(event: MouseEvent) => onChange(index, 'activate', event)}
     >${shortName}</button>`
   }
 

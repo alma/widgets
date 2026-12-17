@@ -18,6 +18,7 @@ const USAGE_COLORS = [
   { token: 'surface-page-background', primitive: 'gray-page' },
   { token: 'surface-strong', primitive: 'gray-600' },
   { token: 'border-focus', primitive: 'blue-600' },
+  { token: 'text-colored', primitive: 'orange-600' },
 ]
 
 // Figma names each token differently, so the story shows the mapping.

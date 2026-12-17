@@ -1,64 +1,125 @@
 .widget-container {
-  width: 368px;
-  max-width: 100%;
-  background-color: var(--alma-white);
-  border: 1px solid var(--alma-light-gray);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: 12px;
-  gap: 8px;
+  gap: var(--alma-spacing-xs);
+  width: 368px;
+  max-width: 100%;
+  padding: var(--alma-spacing-sm);
+  border: 1px solid var(--alma-border-default);
+  border-radius: var(--alma-border-radius-md);
+  background: var(--alma-surface-white);
+}
+
+.widget-container.hide-border {
+  border: none;
+}
+
+.pending {
+  align-items: center;
 }
 
 .primary-container {
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
+  gap: var(--alma-spacing-sm);
 }
 
-.payment-plans {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-  align-items: flex-start;
-  max-width: 310px;
-  flex-wrap: wrap;
+.primary-container > svg {
+  flex: none;
 }
 
-.hide-border {
-  border: none;
+/* The plan selector at 75 %. */
+.plan-selector.badge {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: calc(var(--alma-spacing-2xs) * 0.75);
+  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
+}
+
+.badge > .plan {
+  padding: 0 calc(var(--alma-spacing-xs) * 0.75);
+  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
+  font-size: calc(var(--alma-paragraph-sm-font-size) * 0.75);
+  line-height: calc(var(--alma-paragraph-sm-line-height) * 0.75);
+  letter-spacing: calc(var(--alma-paragraph-sm-letter-spacing) * 0.75);
+}
+
+.badge > .indicator {
+  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
+}
+
+/* The small shadow at 75 %. */
+.badge > .indicator,
+.badge.many-plans > .selected {
+  box-shadow: 0 1.5px 2.25px #00000014;
 }
 
 .info-container {
-  width: 100%;
-  flex-direction: column;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+}
+
+.info,
+.know-more {
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-xs-font-size);
+  line-height: var(--alma-paragraph-xs-line-height);
+  letter-spacing: var(--alma-paragraph-xs-letter-spacing);
 }
 
 .info {
-  font-family: 'Venn', sans-serif;
-  font-size: var(--alma-font-x-small);
-  line-height: 16px;
-  color: var(--alma-dark-gray);
-  text-align: center;
+  min-width: 0;
+  font-weight: var(--alma-font-weight-regular);
 }
 
 .info p {
   margin: 0;
-  padding: 0;
-  border: none;
-  background-color: transparent;
-  color: var(--alma-off-black);
 }
 
-@media screen and (min-width: 800px) {
-  .info-container {
-    align-items: start;
-  }
+/* Not a gap: a credit plan has no info, and the gap would push its link. */
+.info:not(:empty) {
+  margin-right: var(--alma-spacing-2xs);
+}
 
-  .info {
-    text-align: start;
+/* The Design System's link, in its tiny size. */
+.know-more {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-weight: var(--alma-font-weight-semi-bold);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+/* A sticky hover after a tap would keep the link orange. Keyboard focus too, as the a11y lint asks,
+   but not the focus that comes back after a click. Safari before 15.4 drops this rule.
+   Monochrome keeps the link neutral. */
+@media (hover: hover) {
+  .know-more:not(.monochrome):hover,
+  .know-more:not(.monochrome):focus-visible {
+    color: var(--alma-text-colored);
+  }
+}
+
+.know-more:focus {
+  outline: 2px solid var(--alma-border-focus);
+}
+
+/* A browser without :focus-visible drops this rule and keeps the ring on every focus. */
+.know-more:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .know-more {
+    transition: none;
   }
 }
 
@@ -73,49 +134,4 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.pending {
-  align-items: center;
-}
-
-.clickable {
-  cursor: pointer;
-}
-
-.know-more {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  background-color: transparent;
-  border: none;
-  margin: 0 12px 0 0;
-  padding: 3px;
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  box-shadow: none;
-  border-radius: 0;
-  cursor: pointer;
-}
-
-.know-more:hover {
-  background-color: transparent;
-  border: none;
-  text-decoration: none;
-  transform: scale(1.05);
-  box-shadow: none;
-}
-
-.know-more:focus,
-.know-more:focus-visible {
-  background-color: transparent;
-  border-radius: 4px;
-  outline: 1px solid var(--alma-orange);
-}
-
-.know-more.monochrome:focus,
-.know-more.monochrome:focus-visible {
-  background-color: transparent;
-  outline: 1px solid black;
 }

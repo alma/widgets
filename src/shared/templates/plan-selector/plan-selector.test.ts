@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { fireEvent, screen } from '@testing-library/dom'
+import { render } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
@@ -170,6 +171,28 @@ describe('planSelectorTemplate', () => {
     expect(track()).toHaveAttribute('id', 'payment-plans')
   })
 
+  it('should keep each button with its plan when the plans change', () => {
+    const [p1x, m1] = mockDisplayPlansAllEligible
+    const container = renderSelector({ plans: [p1x, m1] })
+    const [p1xButton, m1Button] = buttons()
+
+    render(
+      planSelectorTemplate(
+        {
+          plans: [m1, p1x],
+          current: 0,
+          label: 'Options de paiement disponibles',
+          onChange: vi.fn(),
+        },
+        createIntl(Locale.fr),
+      ),
+      container,
+    )
+
+    expect(buttons()[0]).toBe(m1Button)
+    expect(buttons()[1]).toBe(p1xButton)
+  })
+
   describe('events', () => {
     it.each([
       ['an eligible plan', 0],
@@ -181,7 +204,7 @@ describe('planSelectorTemplate', () => {
 
       fireEvent.click(buttons()[index])
 
-      expect(onChange).toHaveBeenCalledExactlyOnceWith(index, 'activate')
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(index, 'activate', expect.any(MouseEvent))
     })
 
     it.each([
@@ -198,7 +221,7 @@ describe('planSelectorTemplate', () => {
 
       fireEvent.pointerEnter(screen.getAllByRole('option')[index], { pointerType: 'mouse' })
 
-      expect(onChange).toHaveBeenCalledExactlyOnceWith(index, 'hover')
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(index, 'hover', expect.any(PointerEvent))
     })
 
     it('should ignore the mouse entering the current plan', () => {

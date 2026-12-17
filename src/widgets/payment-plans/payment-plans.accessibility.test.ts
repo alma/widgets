@@ -31,7 +31,7 @@ const widgetContainers = () =>
 
 type Options = Omit<PaymentPlanWidgetOptions, 'container'>
 
-const KNOW_MORE_NAME = 'Ouvrir les options de paiement Alma pour en savoir plus'
+const KNOW_MORE_NAME = 'En savoir plus'
 
 const NESTED_INTERACTIVE_ON = { rules: { 'nested-interactive': { enabled: true } } }
 
@@ -80,11 +80,6 @@ const keyDown = (element: Element, key: string) => fireEvent.keyDown(element, { 
 const infoLine = () =>
   shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text') as HTMLElement
 
-const getEligiblePlans = () =>
-  widget()
-    .getAllByRole('option')
-    .filter((plan) => plan.getAttribute('aria-disabled') !== 'true')
-
 describe('PaymentPlan Accessibility Tests', () => {
   beforeEach(() => {
     server.use(eligibilityPlans(mockButtonPlans))
@@ -123,12 +118,19 @@ describe('PaymentPlan Accessibility Tests', () => {
       ['monochrome: false', () => renderWithPlans(mockButtonPlans, { monochrome: false })],
       ['hideBorder: true', () => renderWithPlans(mockButtonPlans, { hideBorder: true })],
       [
-        'a clickable info line',
+        'a credit plan, which shows the link only',
         async () => {
           await renderWithPlans(mockButtonPlans, { suggestedPaymentPlan: 10 })
-          expect(
-            shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text'),
-          ).toHaveAttribute('role', 'button')
+          expect(infoLine()).toBeEmptyDOMElement()
+        },
+      ],
+      [
+        'a selected plan that is not eligible',
+        async () => {
+          const { host } = await mount()
+          fireEvent.click(widget().getAllByRole('option')[3])
+          await (host as AlmaPaymentPlans).updateComplete
+          expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'true')
         },
       ],
     ])('has no violation with %s', async (_state, setup) => {
@@ -153,7 +155,7 @@ describe('PaymentPlan Accessibility Tests', () => {
 
   describe('keyboard navigation', () => {
     describe('Tab order', () => {
-      it('lists the know-more button, then each eligible plan, as tab stops in DOM order', async () => {
+      it('lists the selected plan, then the link, as tab stops', async () => {
         await renderWithPlans(PLANS_WITH_INELIGIBLE_IN_THE_MIDDLE, { purchaseAmount: 45000 })
         // userEvent.tab() doesn't enter shadow roots in jsdom. The browser test presses Tab for real.
         const tabStops = [
@@ -161,11 +163,8 @@ describe('PaymentPlan Accessibility Tests', () => {
         ].filter((element) => element.tabIndex >= 0)
 
         expect(tabStops).toEqual([
+          widget().getByRole('option', { selected: true }),
           widget().getByRole('button', { name: KNOW_MORE_NAME }),
-          widget().getByRole('option', { name: /\b2x/ }),
-          widget().getByRole('option', { name: /10x/ }),
-          // 10x makes the info line clickable.
-          infoLine(),
         ])
       })
     })
@@ -175,128 +174,78 @@ describe('PaymentPlan Accessibility Tests', () => {
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
         try {
           const { host } = await renderWithPlans(mockButtonPlans, { transitionDelay: 1000 })
-          const eligiblePlans = getEligiblePlans()
+          const options = widget().getAllByRole('option')
 
           // No focus before the key, which would stop the cycle on its own.
-          fireEvent.keyDown(eligiblePlans[0], { key: 'ArrowRight' })
+          fireEvent.keyDown(options[0], { key: 'ArrowRight' })
           await (host as AlmaPaymentPlans).updateComplete
-          expect(eligiblePlans[1]).toHaveAttribute('aria-selected', 'true')
+          expect(options[1]).toHaveAttribute('aria-selected', 'true')
 
-          // Blur resumes a cycle that only a hover stopped.
-          eligiblePlans[1].blur()
+          // Nothing starts the round again, a blur included.
+          options[1].blur()
           vi.advanceTimersByTime(5000)
           await (host as AlmaPaymentPlans).updateComplete
 
-          expect(eligiblePlans[1]).toHaveAttribute('aria-selected', 'true')
+          expect(options[1]).toHaveAttribute('aria-selected', 'true')
         } finally {
           vi.useRealTimers()
         }
       })
 
-      it('should move the focus and the selection to the next and previous eligible plans without wrapping', async () => {
+      // Lit renders between two real key presses, so the test waits for it too.
+      it('should move the focus and the selection to the adjacent plans, greyed ones included, without wrapping', async () => {
         const { host } = await mount(PLANS_WITH_INELIGIBLE_IN_THE_MIDDLE)
-        const [first, , last] = widget().getAllByRole('option')
+        const [first, middle, last] = widget().getAllByRole('option')
         first.focus()
 
         expect(keyDown(first, 'ArrowLeft')).toBe(false)
         expect(deepActiveElement()).toBe(first)
         expect(keyDown(first, 'ArrowRight')).toBe(false)
-        expect(deepActiveElement()).toBe(last)
+        expect(deepActiveElement()).toBe(middle)
         await (host as AlmaPaymentPlans).updateComplete
-        expect(last).toHaveAttribute('aria-selected', 'true')
+        expect(middle).toHaveAttribute('aria-selected', 'true')
+        keyDown(middle, 'ArrowRight')
+        await (host as AlmaPaymentPlans).updateComplete
         expect(keyDown(last, 'ArrowRight')).toBe(false)
         expect(deepActiveElement()).toBe(last)
         keyDown(last, 'ArrowLeft')
-        expect(deepActiveElement()).toBe(first)
+        expect(deepActiveElement()).toBe(middle)
         await (host as AlmaPaymentPlans).updateComplete
-        expect(first).toHaveAttribute('aria-selected', 'true')
+        expect(middle).toHaveAttribute('aria-selected', 'true')
       })
 
-      it('should move the focus to the first and last eligible plans with Home and End', async () => {
-        await mount()
-        const [first, second, third] = widget().getAllByRole('option')
+      // Tab lands on the selected plan, for which the selector sends nothing.
+      it('stops the cycling when the focus lands on the selected plan', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        try {
+          const { host } = await renderWithPlans(mockButtonPlans, { transitionDelay: 1000 })
+          const selected = widget().getByRole('option', { selected: true })
 
-        expect(keyDown(second, 'End')).toBe(false)
-        expect(deepActiveElement()).toBe(third)
-        expect(keyDown(third, 'Home')).toBe(false)
-        expect(deepActiveElement()).toBe(first)
+          selected.focus()
+          vi.advanceTimersByTime(5000)
+          await (host as AlmaPaymentPlans).updateComplete
+
+          expect(selected).toHaveAttribute('aria-selected', 'true')
+        } finally {
+          vi.useRealTimers()
+        }
       })
 
-      it('should ignore the keys on a plan that is not eligible, and other keys', async () => {
+      it('should move the focus to the first and last plans with Home and End', async () => {
         await mount()
         const options = widget().getAllByRole('option')
 
-        expect(keyDown(options[3], 'ArrowLeft')).toBe(true)
-        expect(keyDown(options[0], 'a')).toBe(true)
+        expect(keyDown(options[1], 'End')).toBe(false)
+        expect(deepActiveElement()).toBe(options[3])
+        expect(keyDown(options[3], 'Home')).toBe(false)
+        expect(deepActiveElement()).toBe(options[0])
       })
-    })
-  })
 
-  describe('clickable info line', () => {
-    const mountWithConfigPlans = async () => {
-      server.use(eligibilityPlans(mockButtonPlans))
-      await mountWidget('PaymentPlans', {
-        purchaseAmount: 40000,
-        plans: [
-          {
-            installmentsCount: 1,
-            minAmount: 100,
-            maxAmount: 100000,
-          },
-          {
-            installmentsCount: 2,
-            minAmount: 100,
-            maxAmount: 100000,
-          },
-          {
-            installmentsCount: 1,
-            deferredDays: 30,
-            minAmount: 100,
-            maxAmount: 100000,
-          },
-          {
-            installmentsCount: 3,
-            minAmount: 100,
-            maxAmount: 100000,
-          },
-          {
-            installmentsCount: 10,
-            minAmount: 100,
-            maxAmount: 100000,
-          },
-        ],
+      it('should ignore other keys', async () => {
+        await mount()
+
+        expect(keyDown(widget().getAllByRole('option')[0], 'a')).toBe(true)
       })
-      await widget().findByTestId('widget-container')
-    }
-
-    it('should make the info line a button for a credit plan', async () => {
-      await mountWithConfigPlans()
-
-      await userEvent.hover(widget().getByText('10x'))
-
-      expect(infoLine()).toHaveAttribute('role', 'button')
-    })
-
-    it('should not make the info line a button for a non-deferred P1X plan', async () => {
-      await mountWithConfigPlans()
-
-      await userEvent.hover(widget().getByText('Payer maintenant'))
-
-      expect(infoLine()).not.toHaveAttribute('role', 'button')
-    })
-
-    it('should not be clickable when the current plan is not eligible', async () => {
-      const { host } = await mount()
-      const info = shadowRootOf(PAYMENT_PLANS_TAG).getElementById(
-        'payment-info-text',
-      ) as HTMLElement
-      expect(info).toHaveAttribute('role', 'button')
-
-      fireEvent.mouseEnter(widget().getAllByRole('option')[3])
-      await (host as AlmaPaymentPlans).updateComplete
-
-      expect(widget().getAllByRole('option')[3]).toHaveAttribute('aria-selected', 'true')
-      expect(info).not.toHaveAttribute('role')
     })
   })
 

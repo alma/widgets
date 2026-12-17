@@ -32,8 +32,8 @@ const renderAsParent = (params: PlanSelectorParams, locale: string): HTMLElement
   let current = params.current
   let transition = chosenTransition
 
-  const onChange: PlanSelectorParams['onChange'] = (index, reason) => {
-    params.onChange(index, reason)
+  const onChange: PlanSelectorParams['onChange'] = (index, reason, event) => {
+    params.onChange(index, reason, event)
     if (index === current) return
     if (chosenTransition === 'fade') {
       // The fade only plays again once its class has left and come back.

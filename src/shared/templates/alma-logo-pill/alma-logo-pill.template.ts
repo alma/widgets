@@ -1,10 +1,13 @@
 import { html, type TemplateResult } from 'lit'
+import { ifDefined } from 'lit/directives/if-defined.js'
 
 export type AlmaLogoPillSize = 'sm' | 'md' | 'lg'
 
 export interface AlmaLogoPillParams {
   monochrome: boolean
   size: AlmaLogoPillSize
+  // A hook that merchants' tests already use on the badge's logo.
+  testId?: string
 }
 
 // Figma sizes: inline, badge, modal header.
@@ -15,9 +18,14 @@ const PILL_SIZES: Record<AlmaLogoPillSize, { width: number; height: number }> = 
 }
 
 // Same label in every language, so no Crowdin key.
-export const almaLogoPillTemplate = ({ monochrome, size }: AlmaLogoPillParams): TemplateResult => {
+export const almaLogoPillTemplate = ({
+  monochrome,
+  size,
+  testId,
+}: AlmaLogoPillParams): TemplateResult => {
   const { width, height } = PILL_SIZES[size]
   return html`<svg
+    data-testid=${ifDefined(testId)}
     width=${width}
     height=${height}
     viewBox="0 0 60 30"

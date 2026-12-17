@@ -18,7 +18,7 @@ import {
 const LABEL = 'Options de paiement disponibles'
 
 const NAMES = [
-  'Option de paiement P1X',
+  'Option de paiement P1X, Payer maintenant',
   'Option de paiement M+1, payer en différé : 1 mois',
   'Option de paiement 2x',
   'Option de paiement 3x',
@@ -185,7 +185,7 @@ describe('planSelectorTemplate', () => {
 
       fireEvent.focus(options()[index])
 
-      expect(onChange).toHaveBeenCalledExactlyOnceWith(index, 'focus')
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(index, 'focus', expect.any(FocusEvent))
     })
 
     it('should ignore the focus coming back to the current plan', () => {
@@ -212,7 +212,7 @@ describe('planSelectorTemplate', () => {
 
         expect(notPrevented).toBe(false)
         expect(options()[to]).toHaveFocus()
-        expect(onChange).toHaveBeenCalledExactlyOnceWith(to, 'focus')
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(to, 'focus', expect.any(FocusEvent))
         expect(options()[to]).toHaveAttribute('aria-selected', 'true')
         expect(options()[to]).toHaveAttribute('tabindex', '0')
       },
