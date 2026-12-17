@@ -512,6 +512,16 @@ describe('AlmaPaymentPlans behaviour', () => {
         await expectNoCycling(current)
       })
 
+      // A tap fires no pointerenter or focusin on its way to the link, unlike the mouse.
+      it('should stop cycling when a tap on the link opens the modal', async () => {
+        await renderWidget({ purchaseAmount: 40000, transitionDelay: 1000 })
+        const current = activePlan()
+
+        widget().getByRole('button', { name: KNOW_MORE_NAME }).click()
+
+        await expectNoCycling(current)
+      })
+
       it.each([0, null])(
         'should keep the suggested plan and not cycle with a transitionDelay of %s',
         async (transitionDelay) => {
