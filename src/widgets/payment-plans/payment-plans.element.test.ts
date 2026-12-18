@@ -18,9 +18,11 @@ import {
 import {
   ELIGIBILITY_ENDPOINT,
   eligibilityError,
+  eligibilityPending,
   eligibilityPlans,
 } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
+import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { mountWidget } from '@/test/utils/mount-widget'
 import {
   allShadowScreens,
@@ -75,6 +77,7 @@ describe('AlmaPaymentPlans', () => {
       'customerShippingCountry',
       'hideBorder',
       'hideIfNotEligible',
+      'inline',
       'locale',
       'merchantCoversAllFees',
       'monochrome',
@@ -105,8 +108,13 @@ describe('AlmaPaymentPlans', () => {
   it('should keep the defaults', () => {
     const element = new AlmaPaymentPlans()
 
-    expect({ hideBorder: element.hideBorder, locale: element.locale }).toEqual({
+    expect({
+      hideBorder: element.hideBorder,
+      inline: element.inline,
+      locale: element.locale,
+    }).toEqual({
       hideBorder: false,
+      inline: false,
       locale: 'en',
     })
   })
@@ -203,6 +211,16 @@ describe('AlmaPaymentPlans behaviour', () => {
         shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text'),
       ).toBeEmptyDOMElement()
       expect(widget().getByText('En savoir plus')).toBeInTheDocument()
+    })
+
+    it('should show the maximum of the API on a plan that is not eligible, without the plans option', async () => {
+      await mount([mockP2XEligiblePlan, mockP4XIneligiblePlan])
+
+      await userEvent.hover(widget().getByText('4x'))
+
+      expect(shadowRootOf(PAYMENT_PLANS_TAG).getElementById('payment-info-text')).toHaveTextContent(
+        "Jusqu'à 200€",
+      )
     })
 
     it('should render the plans with hideIfNotEligible when a plan is eligible', async () => {
@@ -841,6 +859,177 @@ describe('AlmaPaymentPlans behaviour', () => {
 
       expect(portals()).toHaveLength(0)
     })
+  })
+
+  describe('inline', () => {
+    const mountInline = async (
+      plans: EligibilityPlan[] = plansWithIneligibleLast,
+      options: Partial<PaymentPlanWidgetOptions> = {},
+    ) => {
+      server.use(eligibilityPlans(plans))
+      const { host } = await mountWidget('PaymentPlans', {
+        purchaseAmount: 45000,
+        transitionDelay: -1,
+        inline: true,
+        ...options,
+      })
+      // The inline has no badge container to wait for.
+      await widget().findByRole('region')
+      return host as AlmaPaymentPlans
+    }
+
+    // Each step schedules the next one once the host has rendered.
+    const advanceSeconds = async (host: AlmaPaymentPlans, seconds: number) => {
+      for (let second = 0; second < seconds; second += 1) {
+        vi.advanceTimersByTime(1000)
+        await host.updateComplete
+      }
+    }
+
+    const sentence = () =>
+      shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.sentence:not(.ghost)')?.textContent?.trim()
+
+    const planButton = () => widget().getByRole('button', { name: /^Option de paiement/ })
+
+    const modalPlan = () =>
+      shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[aria-pressed="true"]')?.textContent
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('should render one line instead of the badge, on the first eligible plan', async () => {
+      await mountInline()
+
+      expect(widget().queryByTestId('widget-container')).not.toBeInTheDocument()
+      expect(widget().queryByRole('listbox')).not.toBeInTheDocument()
+      expect(sentence()).toBe('Payez en 2x sans frais avec')
+    })
+
+    it('should leave the plans that are not eligible out of the rotation', async () => {
+      await mountInline()
+
+      expect(shadowRootOf(PAYMENT_PLANS_TAG).querySelectorAll('.ghost')).toHaveLength(3)
+    })
+
+    it('should render the loader on one line while the request runs', async () => {
+      server.use(eligibilityPending())
+
+      await mountWidget('PaymentPlans', { purchaseAmount: 45000, inline: true })
+
+      expect(shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.plans-inline.pending')).not.toBeNull()
+      expect(widget().getByTestId('loader').children).toHaveLength(1)
+    })
+
+    it('should go to the next eligible plan after the delay', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+      vi.advanceTimersByTime(1000)
+      await host.updateComplete
+
+      expect(sentence()).toBe('Payez en 3x avec')
+    })
+
+    // Unlike the badge, which stops after one round.
+    it('should keep rotating after a full round on a computer', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+      await advanceSeconds(host, 3)
+      expect(sentence()).toBe('Payez en 2x sans frais avec')
+
+      await advanceSeconds(host, 1)
+      expect(sentence()).toBe('Payez en 3x avec')
+    })
+
+    describe('on a touch screen', () => {
+      useFakeMatchMedia(['(hover: none)'])
+
+      it('should stop after one round, back on the first plan', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+        await advanceSeconds(host, 3)
+        expect(sentence()).toBe('Payez en 2x sans frais avec')
+
+        await advanceSeconds(host, 5)
+        expect(sentence()).toBe('Payez en 2x sans frais avec')
+      })
+    })
+
+    it('should stop for good when the mouse enters the line, wherever it enters', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+      fireEvent.pointerEnter(
+        widget().getByRole('region', { name: 'Options de paiement disponibles' }),
+        { pointerType: 'mouse' },
+      )
+      vi.advanceTimersByTime(5000)
+      await host.updateComplete
+
+      expect(sentence()).toBe('Payez en 2x sans frais avec')
+    })
+
+    it('should open the modal on the plan clicked, and keep the click from reaching the card', async () => {
+      const host = await mountInline()
+      const onCardClick = vi.fn()
+      host.parentElement?.addEventListener('click', onCardClick)
+
+      await userEvent.click(planButton())
+
+      await vi.waitFor(() => expect(modalPlan()).toBe('2x'))
+      expect(onCardClick).not.toHaveBeenCalled()
+    })
+
+    it('should open the modal on the shown plan from the link', async () => {
+      const host = await mountInline()
+      fireEvent.keyDown(planButton(), { key: 'ArrowRight' })
+      await host.updateComplete
+
+      await userEvent.click(widget().getByRole('button', { name: KNOW_MORE_NAME }))
+
+      await vi.waitFor(() => expect(modalPlan()).toBe('3x'))
+    })
+
+    // A product card that is a link opens unless the click's default is prevented.
+    it.each([
+      ['the plan', () => planButton()],
+      ['the know-more link', () => widget().getByRole('button', { name: KNOW_MORE_NAME })],
+    ])('should keep a click on %s from opening a link around the line', async (_name, target) => {
+      await mountInline()
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true })
+
+      target().dispatchEvent(event)
+
+      expect(event.defaultPrevented).toBe(true)
+    })
+
+    // A tap fires no pointerenter or focusin on its way to the link, unlike the mouse.
+    it('should stop rotating when a tap on the link opens the modal', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+      widget().getByRole('button', { name: KNOW_MORE_NAME }).click()
+      vi.advanceTimersByTime(1000)
+      await host.updateComplete
+
+      expect(sentence()).toBe('Payez en 2x sans frais avec')
+    })
+
+    it.each([
+      [45000, 'Payez avec à partir de 900€'],
+      [200000, "Payez avec jusqu'à 1 350€"],
+    ])(
+      'should say the amount of the plans for a cart of %i, with no plan, link or modal',
+      async (purchaseAmount, text) => {
+        await mountInline([mockP4XIneligiblePlan, mockP10XIneligiblePlan], { purchaseAmount })
+
+        expect(shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.sentence')).toHaveTextContent(text)
+        expect(widget().queryAllByRole('button')).toHaveLength(0)
+      },
+    )
   })
 
   describe('PaymentPlans, several widgets on one page', () => {

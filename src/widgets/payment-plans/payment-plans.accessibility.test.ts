@@ -4,6 +4,7 @@ import { axe } from 'vitest-axe'
 
 import type { EligibilityPlan } from '@/domain/plans.types'
 import type { PaymentPlanWidgetOptions } from '@/public-api/public-api.types'
+import { createIntl } from '@/shared/i18n/create-intl'
 import {
   mockButtonPlans,
   mockP10XEligiblePlan,
@@ -23,6 +24,8 @@ import { deepActiveElement } from '@/widgets/eligibility-modal/utils/active-elem
 import { AnnounceController } from '@/widgets/payment-plans/controllers/announce.controller'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 import type { AlmaPaymentPlans } from '@/widgets/payment-plans/payment-plans.element'
+import { paymentPlansMessages } from '@/widgets/payment-plans/payment-plans.messages'
+import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-description'
 
 const widget = () => shadowScreen(PAYMENT_PLANS_TAG)
 
@@ -75,6 +78,22 @@ const mount = (plans: EligibilityPlan[] = PLANS_WITH_INELIGIBLE_LAST) =>
 
 const getContainer = () => document.querySelector(TEST_CONTAINER)!
 
+const mountInline = async (
+  plans: EligibilityPlan[] = PLANS_WITH_INELIGIBLE_LAST,
+  options: Partial<Options> = {},
+) => {
+  server.use(eligibilityPlans(plans))
+  const { host } = await mountWidget('PaymentPlans', {
+    purchaseAmount: 45000,
+    transitionDelay: -1,
+    inline: true,
+    ...options,
+  })
+  // The inline has no badge container to wait for.
+  await widget().findByRole('region')
+  return host as AlmaPaymentPlans
+}
+
 const keyDown = (element: Element, key: string) => fireEvent.keyDown(element, { key })
 
 const infoLine = () =>
@@ -122,6 +141,16 @@ describe('PaymentPlan Accessibility Tests', () => {
         async () => {
           await renderWithPlans(mockButtonPlans, { suggestedPaymentPlan: 10 })
           expect(infoLine()).toBeEmptyDOMElement()
+        },
+      ],
+      ['the inline format', () => mountInline(mockButtonPlans)],
+      ['the inline format without an eligible plan', () => mountInline(NO_ELIGIBLE_PLAN)],
+      [
+        'the inline format while loading',
+        async () => {
+          server.use(eligibilityPending())
+          await mountWidget('PaymentPlans', { purchaseAmount: 40000, inline: true })
+          expect(widget().getByTestId('loader')).toBeInTheDocument()
         },
       ],
       [
@@ -246,6 +275,80 @@ describe('PaymentPlan Accessibility Tests', () => {
 
         expect(keyDown(widget().getAllByRole('option')[0], 'a')).toBe(true)
       })
+    })
+  })
+
+  describe('inline keys', () => {
+    const announcement = (plan: EligibilityPlan) => {
+      const intl = createIntl('fr')
+      return intl.formatMessage(paymentPlansMessages.planSelectionChanged, {
+        planDescription: getPlanDescription(plan, intl),
+      })
+    }
+
+    const planButton = () => widget().getByRole('button', { name: /^Option de paiement/ })
+
+    it('should go through the eligible plans and wrap, keeping the focus and announcing each', async () => {
+      const host = await mountInline()
+      planButton().focus()
+
+      keyDown(planButton(), 'ArrowLeft')
+      await host.updateComplete
+
+      expect(planButton()).toHaveAccessibleName('Option de paiement 4x')
+      expect(deepActiveElement()).toBe(planButton())
+      await vi.waitFor(() =>
+        expect(widget().getByRole('alert')).toHaveTextContent(
+          announcement(mockP4XEligiblePlanWithFees),
+        ),
+      )
+
+      keyDown(planButton(), 'ArrowDown')
+      await host.updateComplete
+
+      expect(planButton()).toHaveAccessibleName('Option de paiement 2x')
+      expect(deepActiveElement()).toBe(planButton())
+    })
+
+    // A page can't tell whether a screen reader runs, so this applies to everyone.
+    it('should announce the automatic changes of the first round only, then the choices', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      try {
+        const host = await mountInline(PLANS_WITH_INELIGIBLE_LAST, { transitionDelay: 1000 })
+        const announce = vi.spyOn(AnnounceController.prototype, 'announce')
+        const step = async () => {
+          vi.advanceTimersByTime(1000)
+          await host.updateComplete
+        }
+
+        // 3x, 4x, back to 2x, then 3x and 4x again in silence.
+        for (let index = 0; index < 5; index += 1) await step()
+        keyDown(planButton(), 'ArrowRight')
+        await host.updateComplete
+
+        // The instructions have their own announcer.
+        const planAnnouncements = announce.mock.calls
+          .map(([text]) => text)
+          .filter((text) => !text.includes('Animation automatique'))
+        expect(planAnnouncements).toEqual([
+          announcement(mockP3XEligiblePlanWithFees),
+          announcement(mockP4XEligiblePlanWithFees),
+          announcement(mockP2XEligiblePlan),
+          announcement(mockP2XEligiblePlan),
+        ])
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('should list the plan, then the link, as tab stops', async () => {
+      await mountInline()
+
+      const tabStops = [...shadowRootOf(PAYMENT_PLANS_TAG).querySelectorAll('button')]
+      expect(tabStops).toEqual([
+        planButton(),
+        widget().getByRole('button', { name: KNOW_MORE_NAME }),
+      ])
     })
   })
 

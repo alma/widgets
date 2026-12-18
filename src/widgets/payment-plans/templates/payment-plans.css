@@ -4,13 +4,16 @@
   gap: var(--alma-spacing-xs);
   width: 368px;
   max-width: 100%;
-  padding: var(--alma-spacing-sm);
+
+  /* The mockups draw the border inside the padding. */
+  padding: calc(var(--alma-spacing-sm) - 1px);
   border: 1px solid var(--alma-border-default);
   border-radius: var(--alma-border-radius-md);
   background: var(--alma-surface-white);
 }
 
 .widget-container.hide-border {
+  padding: var(--alma-spacing-sm);
   border: none;
 }
 
@@ -38,7 +41,8 @@
 }
 
 .badge > .plan {
-  padding: 0 calc(var(--alma-spacing-xs) * 0.75);
+  /* At 75 %, the text sits 1px high. 2px on top moves it down a whole pixel. */
+  padding: 2px calc(var(--alma-spacing-xs) * 0.75) 0;
   border-radius: calc(var(--alma-border-radius-xl) * 0.75);
   font-size: calc(var(--alma-paragraph-sm-font-size) * 0.75);
   line-height: calc(var(--alma-paragraph-sm-line-height) * 0.75);
@@ -60,18 +64,14 @@
   align-items: flex-start;
 }
 
-.info,
-.know-more {
+.info {
+  min-width: 0;
   color: var(--alma-text-default);
   font-family: var(--alma-font-family-inter);
   font-size: var(--alma-paragraph-xs-font-size);
+  font-weight: var(--alma-font-weight-regular);
   line-height: var(--alma-paragraph-xs-line-height);
   letter-spacing: var(--alma-paragraph-xs-letter-spacing);
-}
-
-.info {
-  min-width: 0;
-  font-weight: var(--alma-font-weight-regular);
 }
 
 .info p {
@@ -81,57 +81,4 @@
 /* Not a gap: a credit plan has no info, and the gap would push its link. */
 .info:not(:empty) {
   margin-right: var(--alma-spacing-2xs);
-}
-
-/* The Design System's link, in its tiny size. */
-.know-more {
-  flex: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-weight: var(--alma-font-weight-semi-bold);
-  text-decoration: underline;
-  text-decoration-skip-ink: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-/* A sticky hover after a tap would keep the link orange. Keyboard focus too, as the a11y lint asks,
-   but not the focus that comes back after a click. Safari before 15.4 drops this rule.
-   Monochrome keeps the link neutral. */
-@media (hover: hover) {
-  .know-more:not(.monochrome):hover,
-  .know-more:not(.monochrome):focus-visible {
-    color: var(--alma-text-colored);
-  }
-}
-
-.know-more:focus {
-  outline: 2px solid var(--alma-border-focus);
-}
-
-/* A browser without :focus-visible drops this rule and keeps the ring on every focus. */
-.know-more:focus:not(:focus-visible) {
-  outline-color: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .know-more {
-    transition: none;
-  }
-}
-
-/* Live region for screen reader announcements */
-.announce-text {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }

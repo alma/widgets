@@ -1,10 +1,6 @@
 import { defineMessages } from '@/shared/i18n/define-messages'
 
 export const plansContentMessages = defineMessages({
-  knowMore: {
-    id: 'payment-plans.know-more',
-    defaultMessage: 'En savoir plus',
-  },
   listboxAriaLabel: {
     id: 'accessibility.payment-options.listbox.aria-label',
     defaultMessage: 'Options de paiement disponibles',

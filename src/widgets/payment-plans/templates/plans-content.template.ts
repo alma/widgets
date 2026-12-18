@@ -11,6 +11,14 @@ import {
   type PlanSelectorTransition,
 } from '@/shared/templates/plan-selector/plan-selector.template'
 import {
+  announcementStyles,
+  announcementTemplate,
+} from '@/widgets/payment-plans/templates/announcement/announcement.template'
+import {
+  knowMoreStyles,
+  knowMoreTemplate,
+} from '@/widgets/payment-plans/templates/know-more/know-more.template'
+import {
   loaderStyles,
   loaderTemplate,
 } from '@/widgets/payment-plans/templates/loader/loader.template'
@@ -20,6 +28,8 @@ import { plansContentMessages } from '@/widgets/payment-plans/templates/plans-co
 export const plansContentStyles: CSSResultGroup = [
   planSelectorStyles,
   loaderStyles,
+  knowMoreStyles,
+  announcementStyles,
   unsafeCSS(paymentPlansCss),
 ]
 
@@ -65,37 +75,20 @@ const plansTemplate = (
     intl,
   )
 
-// A button with the look of the Design System's link, since it opens the modal. No aria-label:
-// voice control users say the visible text, in every locale.
-const knowMoreTemplate = (
-  { monochrome, onOpenModal }: PlansContentParams,
-  intl: IntlShape,
-): TemplateResult =>
-  // No whitespace around the text, which Prettier would add.
-  // prettier-ignore
-  html`<button
-    type="button"
-    class=${classMap({ 'know-more': true, monochrome: !!monochrome })}
-    aria-haspopup="dialog"
-    aria-describedby=${INFO_ID}
-    @click=${onOpenModal}
-  >${intl.formatMessage(plansContentMessages.knowMore)}</button>`
-
 const infoTemplate = (params: PlansContentParams, intl: IntlShape): TemplateResult => {
-  const { info, canOpenModal } = params
+  const { info, canOpenModal, monochrome, onOpenModal } = params
   const title = intl.formatMessage(plansContentMessages.paymentInfoSectionTitle)
   // No whitespace around the info, which Prettier would add: its textContent has none.
   // prettier-ignore
   const infoLine = html`<div class="info" id=${INFO_ID}>${info}</div>`
+  const link = canOpenModal
+    ? knowMoreTemplate({ describedBy: INFO_ID, monochrome, onOpenModal }, intl)
+    : nothing
   return html`<div role="region" aria-labelledby="payment-info-title" class="info-container">
     <div id="payment-info-title" class="sr-only" role="heading" aria-level="2">${title}</div>
-    ${infoLine}${canOpenModal ? knowMoreTemplate(params, intl) : nothing}
+    ${infoLine}${link}
   </div>`
 }
-
-// On one line, so the region holds no whitespace between announcements.
-const announcementTemplate = (text: string) =>
-  html`<div role="alert" aria-live="assertive" class="root announce-text">${text}</div>`
 
 export const plansContentTemplate = (
   params: PlansContentParams,
@@ -124,5 +117,5 @@ export const plansContentTemplate = (
     ${infoTemplate(params, intl)}
   </div>`
   // One literal for both would put a text node between them.
-  return html`${widget}${announcementTemplate(announceText)}`
+  return html`${widget}${announcementTemplate({ text: announceText })}`
 }

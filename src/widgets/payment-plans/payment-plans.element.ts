@@ -1,9 +1,11 @@
 import { html, nothing, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
+import { createRef } from 'lit/directives/ref.js'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { ConfigPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { filterEligiblePlans } from '@/domain/utils/filter-plans'
+import { getIneligibleAmount } from '@/domain/utils/ineligible-amount'
 import { warnOnce } from '@/lib/errors'
 import { type ApiData, EligibilityController } from '@/shared/controllers/eligibility.controller'
 import { safeCustomElement } from '@/shared/custom-elements/safe-custom-element'
@@ -28,11 +30,21 @@ import {
   plansLoadingTemplate,
   plansContentTemplate,
 } from '@/widgets/payment-plans/templates/plans-content.template'
+import {
+  type PlansInlineChangeReason,
+  plansInlineLoadingTemplate,
+  plansInlineStyles,
+  plansInlineTemplate,
+} from '@/widgets/payment-plans/templates/plans-inline/plans-inline.template'
 import { getIndexOfActivePlan } from '@/widgets/payment-plans/utils/active-plan'
 import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-description'
 
 const DEFAULT_TRANSITION_TIME = 5500
 const ANNOUNCE_DURATION_MS = 1000
+
+// A touch screen has no hover to stop the inline, so it does one round, as the badge does. Read on
+// each update, as the cycling reads reduced motion: the widget keeps no listener.
+const isTouchScreen = (): boolean => window.matchMedia?.('(hover: none)')?.matches ?? false
 
 type ModalCloseEvent = MouseEvent | KeyboardEvent
 
@@ -59,11 +71,12 @@ export interface AlmaPaymentPlansProperties {
   hideBorder: boolean
   onModalClose?: (event: MouseEvent | KeyboardEvent) => void
   locale: string
+  inline?: boolean
 }
 
 @safeCustomElement(PAYMENT_PLANS_TAG)
 export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPlansProperties {
-  static override styles = [sharedStyles, plansContentStyles]
+  static override styles = [sharedStyles, plansContentStyles, plansInlineStyles]
 
   @property({ attribute: false }) purchaseAmount!: number
 
@@ -93,6 +106,9 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   @property({ attribute: false }) locale: string = Locale.en
 
+  // One line instead of the badge.
+  @property({ attribute: false }) inline = false
+
   @state() private isOpen = false
 
   private readonly eligibility = new EligibilityController(this)
@@ -100,9 +116,12 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
   private readonly cycling = new PlanCyclingController(this, () => ({
     iterateValues: this.eligiblePlanKeys,
     transitionDelay: this.realTransitionTime,
+    endless: this.inline && !isTouchScreen(),
   }))
 
   private readonly announcer = new AnnounceController(this)
+
+  private readonly inlinePlan = createRef<HTMLButtonElement>()
 
   private readonly animationInstructions = new AnimationInstructionsController(this, () => ({
     status: this.eligibility.status,
@@ -162,6 +181,11 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     return this.planLists.eligiblePlanKeys
   }
 
+  // The modal and the inline show eligible plans only: the first one when the cycle sits on another.
+  private get currentEligibleIndex(): number {
+    return Math.max(this.eligiblePlanKeys.indexOf(this.cycling.current), 0)
+  }
+
   // A suggested plan without a delay turns cycling off.
   private get realTransitionTime(): number {
     if (this.suggestedPaymentPlan !== undefined && !this.transitionDelay) {
@@ -193,7 +217,11 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     if (key === this.announced) return
     this.announced = key
     if (!this.hasValidLocale) return
-    const plan = this.plansToDisplay[current]
+    // After its first round, the inline rotates without a word: only the shopper's choices speak.
+    if (this.cycling.isPastFirstRound && !this.cycling.hasChosen) return
+    const plan = this.inline
+      ? this.eligiblePlans[this.currentEligibleIndex]
+      : this.plansToDisplay[current]
     if (!plan || status !== StatusResponse.SUCCESS) return
     const intl = this.intl
     this.announcer.announce(
@@ -227,7 +255,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     const { intl } = this
     const { status } = this.eligibility
     if (status === StatusResponse.PENDING) {
-      return plansLoadingTemplate()
+      return this.inline ? plansInlineLoadingTemplate() : plansLoadingTemplate()
     }
     const { eligiblePlans, plansToDisplay } = this
     if (
@@ -237,9 +265,29 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     ) {
       return nothing
     }
+    const content = this.inline ? this.renderInline(intl) : this.renderBadge(intl)
+    return html`${content}${this.renderModal()}`
+  }
+
+  // On the widget's plans, so the modal sends no request. Lit sets the properties before the
+  // element connects, which opens it on the current plan.
+  private renderModal(): TemplateResult | typeof nothing {
+    if (!this.isOpen) return nothing
+    return html`<alma-eligibility-modal
+      .plans=${this.eligiblePlans}
+      .initialPlanIndex=${this.currentEligibleIndex}
+      .cards=${this.cards}
+      .locale=${this.locale}
+      .onClose=${this.handleModalClose}
+      .onDismiss=${this.handleModalDismiss}
+    ></alma-eligibility-modal>`
+  }
+
+  private renderBadge(intl: IntlShape): TemplateResult {
+    const { eligiblePlans, plansToDisplay } = this
     const { current, isRoundEnd } = this.cycling
     const currentPlan: EligibilityPlanToDisplay | undefined = plansToDisplay[current]
-    const content = plansContentTemplate(
+    return plansContentTemplate(
       {
         plans: plansToDisplay,
         current,
@@ -255,21 +303,31 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
       },
       intl,
     )
-    return html`${content}${this.renderModal()}`
   }
 
-  // On the widget's plans, so the modal sends no request. Lit sets the properties before the
-  // element connects, which opens it on the current plan.
-  private renderModal(): TemplateResult | typeof nothing {
-    if (!this.isOpen) return nothing
-    return html`<alma-eligibility-modal
-      .plans=${this.eligiblePlans}
-      .initialPlanIndex=${Math.max(this.eligiblePlanKeys.indexOf(this.cycling.current), 0)}
-      .cards=${this.cards}
-      .locale=${this.locale}
-      .onClose=${this.handleModalClose}
-      .onDismiss=${this.handleModalDismiss}
-    ></alma-eligibility-modal>`
+  // Nothing when no plan is eligible and none gives an amount to show.
+  private renderInline(intl: IntlShape): TemplateResult | typeof nothing {
+    const { eligiblePlans } = this
+    const ineligibleAmount =
+      eligiblePlans.length > 0
+        ? undefined
+        : getIneligibleAmount(this.plansToDisplay, this.purchaseAmount)
+    if (eligiblePlans.length === 0 && !ineligibleAmount) return nothing
+    return plansInlineTemplate(
+      {
+        plans: eligiblePlans,
+        current: this.currentEligibleIndex,
+        monochrome: this.monochrome,
+        hideBorder: this.hideBorder,
+        announceText: this.announcer.text,
+        ineligibleAmount,
+        planRef: this.inlinePlan,
+        onOpenModal: this.handleOpenModal,
+        onLineEnter: this.handlePlansEnter,
+        onPlanChange: this.handleInlinePlanChange,
+      },
+      intl,
+    )
   }
 
   // The template throws, such as for an eligible plan without payment_plan. The error says why.
@@ -332,6 +390,28 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     event.stopPropagation()
     event.preventDefault()
     if (this.plansToDisplay[index]?.eligible) this.openModal()
+  }
+
+  // The inline's index counts eligible plans only.
+  private readonly handleInlinePlanChange = (
+    index: number,
+    reason: PlansInlineChangeReason,
+    event: Event,
+  ): void => {
+    const key = this.eligiblePlanKeys[index]
+    if (key === undefined) return
+    if (reason === 'activate') {
+      this.handlePlanChange(key, reason, event)
+      return
+    }
+    this.cycling.choose(key)
+    void this.keepInlinePlanFocused()
+  }
+
+  // Lit builds a new button when the next plan's sentence puts it elsewhere, as a translation may.
+  private async keepInlinePlanFocused(): Promise<void> {
+    await this.updateComplete
+    this.inlinePlan.value?.focus()
   }
 }
 

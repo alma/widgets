@@ -129,6 +129,8 @@ export const [mockP4XAboveMaxDisplayPlan] = toDisplay([mockP4XIneligiblePlan])
 // API minimum 900 €, over the merchant's 90 €.
 export const [mockP10XBelowMinDisplayPlan] = toDisplay([mockP10XIneligiblePlan])
 
+export const [mockPayLaterWithFeesDisplayPlan] = toDisplay([mockPayLater30DaysEligiblePlanWithFees])
+
 export const mockDisplayPlansNoneEligible: EligibilityPlanToDisplay[] = [
   mockP4XAboveMaxDisplayPlan,
   mockP10XBelowMinDisplayPlan,
