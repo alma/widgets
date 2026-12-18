@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/dom'
+import { render } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
@@ -85,6 +86,50 @@ describe('plansInlineTemplate', () => {
         'Payez dans M+1 sans frais avec',
       ])
       expect(container.querySelectorAll('.ghost button')).toHaveLength(0)
+    })
+  })
+
+  describe('fade', () => {
+    const rerender = (container: HTMLElement, overrides: Partial<PlansInlineParams>) =>
+      render(plansInlineTemplate(params(overrides), createIntl('fr')), container)
+
+    it('should fade nothing without a previous plan', () => {
+      const container = renderInline({ plans: [p2x, p3x], current: 1 })
+
+      expect(shownSentence(container)).not.toHaveClass('entering')
+      expect(container.querySelectorAll('.leaving')).toHaveLength(0)
+    })
+
+    it('should fade the previous plan out and the current one in', () => {
+      const container = renderInline({ plans: [p2x, p3x, payLater], current: 1, previous: 0 })
+
+      expect(shownSentence(container)).toHaveClass('entering')
+      expect(ghosts(container).map((ghost) => ghost.classList.contains('leaving'))).toEqual([
+        true,
+        false,
+        false,
+      ])
+    })
+
+    // Another animation name restarts the fade on the same line.
+    it('should switch the keyframes of the fade on each step', () => {
+      const container = renderInline({ plans: [p2x, p3x], current: 1, previous: 0, step: 1 })
+      expect(shownSentence(container)).toHaveClass('entering', 'odd-step')
+
+      rerender(container, { plans: [p2x, p3x], current: 0, previous: 1, step: 2 })
+      expect(shownSentence(container)).toHaveClass('entering')
+      expect(shownSentence(container)).not.toHaveClass('odd-step')
+    })
+
+    // A hover or a focus stops the fade where it is.
+    it('should end the fade when the previous plan goes', () => {
+      const container = renderInline({ plans: [p2x, p3x], current: 1, previous: 0, step: 1 })
+
+      rerender(container, { plans: [p2x, p3x], current: 1, step: 1 })
+
+      expect(shownSentence(container)).not.toHaveClass('entering')
+      expect(shownSentence(container)).not.toHaveClass('odd-step')
+      expect(container.querySelectorAll('.leaving')).toHaveLength(0)
     })
   })
 

@@ -43,6 +43,10 @@ export interface PlansInlineParams {
   // The eligible plans, in the order of the rotation.
   plans: EligibilityPlanToDisplay[]
   current: number
+  // The plan that the rotation just left. Its line fades out, then the current one fades in.
+  previous?: number
+  // Counts the rotation steps. Its parity replays the fade on the same nodes.
+  step?: number
   monochrome?: boolean
   hideBorder?: boolean
   announceText: string
@@ -105,9 +109,11 @@ const planButtonTemplate = (params: PlansInlineParams, intl: IntlShape): Templat
   >${shortName}</button>`
 }
 
-// The sentence of every plan, hidden, so the line keeps the height of the tallest.
+// The sentence of every plan, hidden, so the line keeps the height of the tallest. The one that
+// leaves shows while it fades out.
 const ghostSentenceTemplate = (
   plan: EligibilityPlanToDisplay,
+  leaving: boolean,
   params: PlansInlineParams,
   intl: IntlShape,
 ): TemplateResult => {
@@ -117,17 +123,26 @@ const ghostSentenceTemplate = (
     plan: pill,
     logo: logoTemplate(params),
   })
-  return html`<span class="sentence ghost" aria-hidden="true">${text}</span>`
+  const classes = classMap({ sentence: true, ghost: true, leaving })
+  return html`<span class=${classes} aria-hidden="true">${text}</span>`
 }
 
 const sentencesTemplate = (params: PlansInlineParams, intl: IntlShape): TemplateResult => {
-  const { plans, current } = params
+  const { plans, current, previous, step = 0 } = params
+  const fading = previous !== undefined
   const text = formatRichText(intl, sentenceMessage(plans[current]), {
     plan: planButtonTemplate(params, intl),
     logo: logoTemplate(params),
   })
-  const ghosts = plans.map((plan) => ghostSentenceTemplate(plan, params, intl))
-  return html`<div class="sentences">${ghosts}<span class="sentence">${text}</span></div>`
+  const ghosts = plans.map((plan, index) =>
+    ghostSentenceTemplate(plan, fading && index === previous, params, intl),
+  )
+  const classes = classMap({
+    sentence: true,
+    entering: fading,
+    'odd-step': fading && step % 2 === 1,
+  })
+  return html`<div class="sentences">${ghosts}<span class=${classes}>${text}</span></div>`
 }
 
 const ineligibleText = (limit: IneligibleAmount, logo: TemplateResult, intl: IntlShape) => {

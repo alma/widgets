@@ -313,10 +313,14 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
         ? undefined
         : getIneligibleAmount(this.plansToDisplay, this.purchaseAmount)
     if (eligiblePlans.length === 0 && !ineligibleAmount) return nothing
+    const { previous, stepCount } = this.cycling
+    const previousIndex = previous === undefined ? -1 : this.eligiblePlanKeys.indexOf(previous)
     return plansInlineTemplate(
       {
         plans: eligiblePlans,
         current: this.currentEligibleIndex,
+        previous: previousIndex < 0 ? undefined : previousIndex,
+        step: stepCount,
         monochrome: this.monochrome,
         hideBorder: this.hideBorder,
         announceText: this.announcer.text,

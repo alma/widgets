@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/dom'
+import { render } from 'lit'
 import { axe } from 'vitest-axe'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
@@ -107,6 +108,42 @@ describe('plansInlineTemplate', () => {
       fireEvent.focusIn(planButton())
 
       expect(onLineEnter).toHaveBeenCalledOnce()
+    })
+  })
+
+  // A screen reader resting on the line keeps its place, and a focus keeps its plan.
+  describe('rotation step', () => {
+    const rerender = (container: HTMLElement, overrides: Partial<PlansInlineParams>) =>
+      render(plansInlineTemplate(params(overrides), createIntl('fr')), container)
+
+    const shownSentence = (container: HTMLElement) =>
+      container.querySelector('.sentence:not(.ghost)') as HTMLElement
+
+    // The words after the plan, which change from one plan to the next.
+    const textAfterPlan = (sentence: HTMLElement) =>
+      [...sentence.childNodes].find((node) => node.textContent?.includes('avec'))
+
+    it('should keep the sentence, its text and the plan button across steps', () => {
+      const container = renderInline({ plans: [p2x, p3x], current: 1, previous: 0, step: 1 })
+      const sentence = shownSentence(container)
+      const text = textAfterPlan(sentence)
+      const button = planButton()
+
+      rerender(container, { plans: [p2x, p3x], current: 0, previous: 1, step: 2 })
+
+      expect(shownSentence(container)).toBe(sentence)
+      expect(textAfterPlan(sentence)).toBe(text)
+      expect(text?.textContent).toBe(' sans frais avec ')
+      expect(planButton()).toBe(button)
+    })
+
+    it('should keep the plan button when the fade stops', () => {
+      const container = renderInline({ plans: [p2x, p3x], current: 1, previous: 0, step: 1 })
+      const button = planButton()
+
+      rerender(container, { plans: [p2x, p3x], current: 1, step: 1 })
+
+      expect(planButton()).toBe(button)
     })
   })
 

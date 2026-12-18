@@ -35,6 +35,10 @@ export class PlanCyclingController implements ReactiveController {
 
   private roundEnd = false
 
+  private stepFrom: number | undefined
+
+  private steps = 0
+
   // Never reset, so a new start doesn't make the round longer.
   private iterationCount = 1
 
@@ -61,6 +65,16 @@ export class PlanCyclingController implements ReactiveController {
     return this.roundEnd
   }
 
+  // The value that the last step of the rotation replaced, until the value changes another way.
+  get previous(): number | undefined {
+    return this.stepFrom
+  }
+
+  // Counts the steps of the rotation only, so each one can play its animation again.
+  get stepCount(): number {
+    return this.steps
+  }
+
   // Past the step back to the start, which only an endless rotation reaches.
   get isPastFirstRound(): boolean {
     return this.iterationCount > this.getInputs().iterateValues.length + 1
@@ -69,6 +83,7 @@ export class PlanCyclingController implements ReactiveController {
   // The shopper's choice, which stops the round.
   choose(value: number): void {
     this.running = false
+    this.stepFrom = undefined
     this.stop()
     if (!this.chosen) {
       this.chosen = true
@@ -79,6 +94,7 @@ export class PlanCyclingController implements ReactiveController {
 
   // Shows the merchant's suggested plan, then goes on with the round.
   startAt(value: number): void {
+    this.stepFrom = undefined
     this.setValue(value)
     this.running = true
     this.sync()
@@ -149,14 +165,16 @@ export class PlanCyclingController implements ReactiveController {
       this.start()
       return
     }
-    this.setValue(next, this.iterationCount === iterateValues.length + 1)
+    this.steps += 1
+    this.setValue(next, this.iterationCount === iterateValues.length + 1, this.value)
     this.start()
   }
 
-  private setValue(value: number, roundEnd = false): void {
+  private setValue(value: number, roundEnd = false, stepFrom?: number): void {
     if (value !== this.value) {
       this.value = value
       this.roundEnd = roundEnd
+      this.stepFrom = stepFrom
       this.host.requestUpdate()
     }
   }

@@ -1,9 +1,18 @@
+import { adoptStyles, type CSSResultOrNative, render } from 'lit'
+import { cdp } from 'vitest/browser'
+
+import { createIntl } from '@/shared/i18n/create-intl'
+import { sharedStyles } from '@/shared/styles/shared-styles.const'
 import hostilePageCss from '@/test/fixtures/hostile-page.css?raw'
-import { mockButtonPlans } from '@/test/fixtures/plans'
+import { mockButtonPlans, mockDisplayPlansAllEligible } from '@/test/fixtures/plans'
 import { mountWidget } from '@/test/utils/mount-widget'
 import { shadowRootOf } from '@/test/utils/shadow-screen'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
+import {
+  plansInlineStyles,
+  plansInlineTemplate,
+} from '@/widgets/payment-plans/templates/plans-inline/plans-inline.template'
 
 // Else Chromium downloads the fonts from the CDN.
 vi.mock('@/shared/fonts/load-fonts', () => ({ loadFonts: vi.fn() }))
@@ -212,4 +221,100 @@ describe('merchant CSS on the modal of add(Modal)', () => {
       expect(computedStyles(root)).toEqual(before)
     },
   )
+})
+
+// jsdom runs no CSS animation, so the fade and reduced motion are checked here.
+describe('fade of the inline format', () => {
+  const setReducedMotion = (value: string) =>
+    cdp().send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value }],
+    })
+
+  // A step of the rotation, from the first plan to the second, then the next one back.
+  const renderStep = () => {
+    const host = document.createElement('div')
+    // eslint-disable-next-line no-restricted-syntax -- a template with its styles, as in its story
+    const root = host.attachShadow({ mode: 'open' })
+    const styles = ([sharedStyles, plansInlineStyles] as unknown[]).flat(Infinity)
+    adoptStyles(root, styles as CSSResultOrNative[])
+    document.body.append(host)
+    const params = {
+      plans: mockDisplayPlansAllEligible.slice(2, 4),
+      current: 1,
+      previous: 0,
+      step: 1,
+      announceText: '',
+      onOpenModal: () => {},
+      onLineEnter: () => {},
+      onPlanChange: () => {},
+    }
+    const entering = () => root.querySelector('.sentence.entering') as HTMLElement
+    render(plansInlineTemplate(params, createIntl('fr')), root)
+    return {
+      frame: root.querySelector('.plans-inline') as HTMLElement,
+      entering: entering(),
+      leaving: root.querySelector('.sentence.leaving') as HTMLElement,
+      nextStep: () => {
+        const next = { ...params, current: 0, previous: 1, step: 2 }
+        render(plansInlineTemplate(next, createIntl('fr')), root)
+        return entering()
+      },
+    }
+  }
+
+  // Each animation paused at a time, in ms.
+  const at = (element: HTMLElement, time: number) => {
+    const [animation] = element.getAnimations()
+    animation.pause()
+    animation.currentTime = time
+    const { opacity, transform, visibility } = getComputedStyle(element)
+    return { opacity: Number(opacity), y: new DOMMatrix(transform).m42, visibility }
+  }
+
+  afterEach(async () => {
+    await setReducedMotion('')
+  })
+
+  it('should fade the previous line out, then the current one in', () => {
+    const { entering, leaving } = renderStep()
+
+    expect(at(leaving, 0)).toEqual({ opacity: 1, y: 0, visibility: 'visible' })
+    expect(at(entering, 0)).toEqual({ opacity: 0, y: 8, visibility: 'visible' })
+    expect(at(leaving, 200)).toEqual({ opacity: 0, y: -8, visibility: 'hidden' })
+    expect(at(entering, 200)).toEqual({ opacity: 0, y: 8, visibility: 'visible' })
+    expect(at(entering, 400)).toEqual({ opacity: 1, y: 0, visibility: 'visible' })
+  })
+
+  // The line stays the same element, so only a new animation can replay the fade.
+  it('should replay the fade on the next step, on the same line', () => {
+    const { entering, nextStep } = renderStep()
+    const [first] = entering.getAnimations()
+    at(entering, 400)
+
+    expect(nextStep()).toBe(entering)
+    expect(entering.getAnimations()).not.toContain(first)
+    expect(at(entering, 0)).toEqual({ opacity: 0, y: 8, visibility: 'visible' })
+    expect(at(entering, 400)).toEqual({ opacity: 1, y: 0, visibility: 'visible' })
+  })
+
+  // Nothing clips the lines, so they must move less than the frame's padding.
+  it('should keep the moving lines inside the frame', () => {
+    const { frame, entering, leaving } = renderStep()
+    const { top, bottom } = frame.getBoundingClientRect()
+
+    at(leaving, 200)
+    at(entering, 0)
+
+    expect(leaving.getBoundingClientRect().top).toBeGreaterThanOrEqual(top + 1)
+    expect(entering.getBoundingClientRect().bottom).toBeLessThanOrEqual(bottom - 1)
+  })
+
+  it('should move nothing when the shopper asks for reduced motion', async () => {
+    await setReducedMotion('reduce')
+    const { entering, leaving } = renderStep()
+
+    expect(entering.getAnimations()).toEqual([])
+    expect(leaving.getAnimations()).toEqual([])
+    expect(getComputedStyle(leaving).visibility).toBe('hidden')
+  })
 })
