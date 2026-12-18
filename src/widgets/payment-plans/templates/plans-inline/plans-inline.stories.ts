@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 import { render } from 'lit'
 import { fn } from 'storybook/test'
 
+import filterEligibility from '@/domain/utils/filter-plans'
 import { createIntl } from '@/shared/i18n/create-intl'
+import { eligiblePlanBuilder } from '@/test/fixtures/plan-builders'
 import { mockDisplayPlansAllEligible, mockPayLaterWithFeesDisplayPlan } from '@/test/fixtures/plans'
 import {
   type PlansInlineParams,
@@ -36,9 +38,69 @@ const renderAsParent = (params: PlansInlineParams, locale: string): HTMLElement 
   return frame
 }
 
+const basePlan = eligiblePlanBuilder().withPurchaseAmount(45000)
+const [p3x, p4x, p4xWithFees, payLater15Days] = filterEligibility([
+  basePlan.withInstallmentsCount(3),
+  basePlan.withInstallmentsCount(4),
+  basePlan.withInstallmentsCount(4).withFees(1062),
+  basePlan.withInstallmentsCount(1).withDeferredDays(15),
+])
+
+const ROTATIONS = {
+  'Plan only': [p3x, p4x],
+  '"sans frais" goes': [p3x, p4xWithFees],
+  '"en" becomes "dans"': [p3x, payLater15Days],
+}
+
+// Shorter than the widget's 5.5 s, to see more changes.
+const ROTATION_DELAY_MS = 2000
+
+// Plays the element's rotation, which stops for good on a hover or a focus.
+const renderRotating = (params: PlansInlineParams, locale: string): HTMLElement => {
+  const intl = createIntl(locale)
+  const frame = document.createElement('div')
+  let current = 0
+  let previous: number | undefined
+  let step = 0
+
+  const timer = setInterval(() => {
+    // Storybook drops the frame when the story or its args change.
+    if (!frame.isConnected) {
+      clearInterval(timer)
+      return
+    }
+    previous = current
+    current = (current + 1) % params.plans.length
+    step += 1
+    draw()
+  }, ROTATION_DELAY_MS)
+
+  const onLineEnter = (): void => {
+    params.onLineEnter()
+    clearInterval(timer)
+    previous = undefined
+    draw()
+  }
+
+  const onPlanChange: PlansInlineParams['onPlanChange'] = (index, reason, event) => {
+    params.onPlanChange(index, reason, event)
+    if (reason !== 'key') return
+    current = index
+    draw()
+  }
+
+  const draw = (): void => {
+    const shown = { ...params, current, previous, step, onLineEnter, onPlanChange }
+    render(plansInlineTemplate(shown, intl), frame)
+  }
+
+  draw()
+  return frame
+}
+
 /**
- * The plans on one line, one plan at a time. The element rotates it; here the arrows, Home and End
- * move to another plan. The element's Playground shows the rotation.
+ * The plans on one line, one plan at a time. Here the arrows, Home and End move to another plan,
+ * and the Rotation story plays the element's rotation and its fade.
  */
 const meta: Meta<PlansInlineParams> = {
   parameters: { shadowStyles: plansInlineStyles },
@@ -100,4 +162,27 @@ export const AboveMaximum: Story = {
 
 export const HideBorder: Story = {
   args: { hideBorder: true },
+}
+
+type RotationArgs = PlansInlineParams & {
+  change: keyof typeof ROTATIONS
+}
+
+// The line fades from one plan to the next. Not snapshotted: a snapshot can't show a fade.
+export const Rotation: StoryObj<RotationArgs> = {
+  render: ({ change, ...args }, { globals }) =>
+    renderRotating({ ...args, plans: ROTATIONS[change] }, globals.locale),
+  args: { change: 'Plan only' },
+  argTypes: {
+    change: {
+      description: 'What changes in the sentence from one plan to the next.',
+      control: 'select',
+      options: Object.keys(ROTATIONS),
+    },
+    current: { table: { disable: true } },
+  },
+  parameters: {
+    shadowStyles: [plansInlineStyles],
+    chromatic: { disableSnapshot: true },
+  },
 }
