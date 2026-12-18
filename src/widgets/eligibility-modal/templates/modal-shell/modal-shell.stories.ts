@@ -2,9 +2,14 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 import { fn } from 'storybook/test'
 
 import { createIntl } from '@/shared/i18n/create-intl'
-import { loadingIndicatorTemplate } from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
+import { modalPortalStyles } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
+import {
+  loadingIndicatorStyles,
+  loadingIndicatorTemplate,
+} from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
 import {
   type ModalShellParams,
+  modalShellStyles,
   modalShellTemplate,
 } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
@@ -17,7 +22,10 @@ const meta: Meta<ModalShellArgs> = {
       children: loadingIndicatorTemplate(),
       intl: createIntl(globals.locale),
     }),
-  parameters: { modalContainer: 'frame' },
+  parameters: {
+    modalContainer: 'frame',
+    shadowStyles: [modalPortalStyles, modalShellStyles, loadingIndicatorStyles],
+  },
   args: { onClose: fn() },
 }
 

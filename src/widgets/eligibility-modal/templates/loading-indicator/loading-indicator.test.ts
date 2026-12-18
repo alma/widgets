@@ -14,7 +14,7 @@ describe('loadingIndicatorTemplate', () => {
     const svg = indicator.querySelector('svg')
 
     expect(indicator.tagName).toBe('DIV')
-    expect(indicator).toHaveClass('loadingIndicator', { exact: true })
+    expect(indicator).toHaveClass('loading-indicator', { exact: true })
     expect(indicator.children).toHaveLength(1)
     expect(svg?.namespaceURI).toBe('http://www.w3.org/2000/svg')
     expect(
@@ -42,10 +42,10 @@ describe('loadingIndicatorTemplate', () => {
   it('should add an extra class after its own', () => {
     const { indicator } = renderIndicator('custom-loader')
 
-    expect([...indicator.classList]).toEqual(['loadingIndicator', 'custom-loader'])
+    expect([...indicator.classList]).toEqual(['loading-indicator', 'custom-loader'])
   })
 
   it('should not add an empty class', () => {
-    expect(renderIndicator('').indicator).toHaveClass('loadingIndicator', { exact: true })
+    expect(renderIndicator('').indicator).toHaveClass('loading-indicator', { exact: true })
   })
 })

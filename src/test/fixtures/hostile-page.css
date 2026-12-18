@@ -1,0 +1,96 @@
+/*
+ * Page CSS that must not change the widget. Storybook's "With hostile merchant CSS" mode loads it,
+ * and src/merchant-css.browser.test.ts checks each rule against every computed style.
+ * The stories and the test render the widget in #alma-widget and the modal in #alma-modal.
+ * Stylelint skips this file: it breaks our rules on purpose.
+ */
+
+/* Bare elements, as a shop's base styles write them */
+body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  background-color: #edf6fd;
+}
+
+button,
+dialog {
+  color: red;
+  background: red;
+  padding: 10px;
+  border: 3px solid blue;
+  margin: 6px;
+}
+
+button:hover,
+button:focus {
+  background-color: #60d2df;
+}
+
+p {
+  margin-bottom: 16px;
+  border: 1px solid red;
+}
+
+span {
+  display: block;
+  margin-bottom: 10px;
+}
+
+/* The 4.x classes and IDs */
+.alma-payment-plans-container {
+  display: none;
+}
+
+#alma-widget .alma-payment-plans-eligibility-options .alma-payment-plans-active-option,
+.alma-eligibility-modal-eligibility-options > button.alma-eligibility-modal-active-option {
+  background-color: #db2777;
+  color: #fff;
+}
+
+.alma-eligibility-modal-title,
+.alma-eligibility-modal-schedule-details li {
+  color: #15803d;
+}
+
+#alma-widget-payment-plans-main-container,
+#alma-widget-modal-main-container {
+  padding: 40px;
+  font-family: serif;
+}
+
+/* Our custom properties */
+:root {
+  --alma-orange: red;
+  --alma-off-black: red;
+  --alma-blue: red;
+  --alma-weight-normal: 900;
+}
+
+/* Inherited properties on the containers */
+#alma-widget,
+#alma-modal {
+  color: red;
+  font-family: serif;
+  line-height: 3;
+  letter-spacing: 4px;
+}
+
+/* The root font size, which rem would read */
+html {
+  font-size: 62.5%;
+}
+
+/* The host tags and their descendants */
+alma-payment-plans,
+alma-eligibility-modal {
+  padding: 40px;
+  border: 4px solid red;
+  color: red;
+  font-size: 40px;
+}
+
+alma-payment-plans *,
+alma-eligibility-modal * {
+  color: red;
+  font-family: serif;
+}

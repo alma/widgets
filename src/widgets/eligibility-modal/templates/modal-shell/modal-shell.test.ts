@@ -21,7 +21,7 @@ describe('modalShellTemplate', () => {
     const button = screen.getByRole('button', { name: 'Fermer la fenêtre' })
     expect(button).toHaveAttribute('type', 'button')
     expect(button).toHaveAttribute('data-testid', 'modal-close-button')
-    expect(button).toHaveClass('closeButton alma-eligibility-modal-close-button', { exact: true })
+    expect(button).toHaveClass('close-button', { exact: true })
   })
 
   it('should call onClose with the click event', async () => {
@@ -43,7 +43,7 @@ describe('modalShellTemplate', () => {
   })
 
   it.each([
-    [true, 'content contentScrollable'],
+    [true, 'content content-scrollable'],
     [false, 'content'],
   ])('should render the content div with scrollable %s', (scrollable, classes) => {
     const container = renderShell({ scrollable })

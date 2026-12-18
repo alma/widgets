@@ -37,11 +37,12 @@ Add a button with the eligibles payment plans for the given purchase amount
 | transitionDelay          |                                                                    `number`                                                                     |  optional (default value is `5500`)  | The amount of time in between button animations in ms. If value is set to -1, then there is no loop.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | locale                   | `fr` or `es` or  `it` or `de` or `nl` or `pt`, or `en` or local-country format (e.g `fr-FR`, `de-DE`, `it-IT`)[more info below](#locale-option) | optional (default value is  `"en"`)  | Defines the language displayed on the widgets                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | hideIfNotEligible        |                                                                    `boolean`                                                                    | optional (default value is `false`)  | Totally hides the widget if set to true and no plan matches the purchase amount.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| monochrome               |                                                                    `boolean`                                                                    |  optional (default value is `true`)  | If set to `false`, Alma's logo and the active payments plan will be orange (#FA5022).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| monochrome               |                                                                    `boolean`                                                                    |  optional (default value is `true`)  | If set to `false`, Alma's logo will be orange (#FA5022), and so will the link that opens the modal, on hover and keyboard focus.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | suggestedPaymentPlan     |                                         `number`                                     or      `number[]`                                         |               optional               | Allow to choose which payment plan's tab will be displayed by default. It will have effect only if the selected plan is eligible. If an array is provided, it will select the first eligible plan from this array.<br /> ex: `suggestedPaymentPlan: [10, 4]` In this example, the 10 installments plan will be selected. If it's not eligible, the 4 installments plan will be selected. If the 4 installments plan is not eligible, it will select the first tab. When `suggestedPaymentPlan` is used, the transition is disable. Unless `transitionDelay` is specified. |
 | customerBillingCountry   |                    `string` (e.g `fr` or `es` or  `it` or `de` or `nl` or `pt`, or `en`)  [more info below](#locale-option)                     |               optional               | Allow to display fee plans specific for a country. Example: you're selling in France and Germany, the credit options are only available in France, so you can specify this option to 'fr' to show credits on the widget for french customers.Both options offer the same result, they allow to simplify the integration if there is no information about customer's shipping address.                                                                                                                                                                                     |
 | customerShippingCountry  |                  `string` (e.g `fr` or `es` or  `it` or `de` or `nl` or `pt`, or `en`)      [more info below](#locale-option)                   |               optional               | Allow to display fee plans specific for a country. Example: you're selling in France and Germany, the credit options are only available in France, so you can specify this option to 'fr' to show credits on the widget for french customers.Both options offer the same result, they allow to simplify the integration if there is no information about customer's shipping address.                                                                                                                                                                                     |
 | hideBorder               |                                                                    `boolean`                                                                    | optional  (default value is `false`) | Hide the border if set to true, set to false as default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| inline                   |                                                                    `boolean`                                                                    | optional  (default value is `false`) | If set to true, shows the plans on one line instead of the badge, one plan at a time. On a computer, the line goes through the eligible plans until the shopper hovers or focuses it. On a touch screen, it goes through them once. `transitionDelay` sets the pace.                                                                                                                                                                                                                                                                                                                                                                         |
 | cards                    |                                   `cb` and/or `visa` and/or `amex` and/or `mastercard` as an array of strings                                   |               optional               | Display card logos in the modal                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | onModalClose             |                                                                 (event) => void                                                                 |               optional               | Call back that will be called when the modal is closed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
@@ -91,13 +92,11 @@ You can customize the displayed plans with this parameter. You can hide a plan t
 
 By default, the widget will display all your available payment plans.
 
-## Customize CSS
+## Styles
 
-If you want to customize the look of the widget, you can edit all classes that start with `alma-`
+Each widget renders inside a custom element that it adds to your container. PaymentPlans uses `alma-payment-plans` and Modal uses `alma-eligibility-modal`. That element has `display: contents`, so it draws no box and doesn't change the layout.
 
-You can see the list by inspecting the element with your dev tools. Don't use the classes that have an unpronounceable name, they will change at each new version of the widget.
-
-Each widget renders inside a custom element that it adds to your container. PaymentPlans uses `alma-payment-plans` and Modal uses `alma-eligibility-modal`. That element has `display: contents`, so it draws no box and doesn't change the layout. It is still one more level in the DOM, so a child selector from your container, such as `#alma-widget > div`, no longer matches the widget. Use a descendant selector such as `#alma-widget div`, or an `alma-` class.
+The widget renders in a shadow root inside that element, with its own styles, so your page's CSS rules don't change it. To change how it looks, use the options of `add()`, such as `monochrome` and `hideBorder`.
 
 ## Locale option
 
@@ -165,7 +164,13 @@ If your page also loads another copy of Lit, that copy creates a policy with the
 Content-Security-Policy: require-trusted-types-for 'script'; trusted-types lit-html 'allow-duplicates'
 ```
 
-The widgets add no `<style>` element to your page. Their styles come from `widgets.css`, so they need no style nonce, and you don't need to set `window.litNonce`.
+The widgets add no `<style>` element to your page. Each widget keeps its styles inside its shadow root, where most browsers apply them without a `<style>` element. Safari before 16.4 and Firefox before 101 can't, so Lit adds a `<style>` element to the shadow root instead, and a `style-src` directive without `'unsafe-inline'` blocks it. If your policy has such a directive, give the nonce of your styles to Lit before the widgets' script loads:
+
+```html
+<script nonce="<YOUR SCRIPT NONCE>">
+  window.litNonce = '<YOUR STYLE NONCE>'
+</script>
+```
 
 ## Files
 
@@ -175,9 +180,12 @@ The package's `dist` folder, also served by jsDelivr, holds these files:
 |:--------------------|:------------------------------------------------------------------------------------------|
 | `widgets.umd.js`    | Load it with a `<script>` tag. It sets `window.Alma`.                                     |
 | `widgets.js`        | ES module, the package's `main` entry, for bundlers.                                      |
-| `widgets.css`       | The widgets' styles.                                                                      |
-| `widgets.min.css`   | The same styles, minified.                                                                |
 | `widgets-wc.umd.js` | Identical to `widgets.umd.js`. It stays in the package so existing integrations keep working. |
+| `types/index.d.ts`  | The TypeScript declarations of `widgets.js`. TypeScript finds them on its own.            |
+
+With a bundler, import the package itself. `import * as Alma from '@alma/widgets'` loads `widgets.js` and its types.
+
+`widgets.umd.js` and `widgets-wc.umd.js` are for `<script>` tags only. The package doesn't export them, so a bundler that imports them by package path stops with an error.
 
 # To go further
 
@@ -211,12 +219,14 @@ To handle a variable `purchaseAmount`, you can follow these steps:
    Below is an example of how to implement a widget with a variable `purchaseAmount`:
 
    ```typescript
+   import * as Alma from '@alma/widgets'
+
    let currentPurchaseAmount = 450 * 100; // Initial purchase amount in cents
    // Initialize the Alma widgets Controller
    const widgets = Alma.Widgets.initialize('11gKoO333vEXacMNMUMUSc4c4g68g2Les4', Alma.ApiMode.TEST)
 
    function updateWidget() {
-     const quantity = parseInt(document.getElementById('quantity')?.value || '1', 10);
+     const quantity = parseInt((document.getElementById('quantity') as HTMLInputElement | null)?.value || '1', 10);
      currentPurchaseAmount = 450 * 100 * quantity;
 
      widgets.add(Alma.Widgets.PaymentPlans, {

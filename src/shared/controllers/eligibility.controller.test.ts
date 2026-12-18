@@ -5,7 +5,7 @@ import { createKey } from '@/domain/api/eligibility-cache'
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { ConfigPlan, EligibilityPlan } from '@/domain/plans.types'
 import { EligibilityController } from '@/shared/controllers/eligibility.controller'
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import {
   configPlans,
   mockP1XEligiblePlan,
@@ -20,7 +20,7 @@ import {
 
 const SANDBOX = 'https://api.sandbox.getalma.eu'
 
-class TestEligibilityHost extends LightDomElement {
+class TestEligibilityHost extends ShadowDomElement {
   purchaseAmount = 45000
 
   apiData = { domain: SANDBOX, merchantId: 'test_id' }
@@ -101,7 +101,7 @@ describe('EligibilityController', () => {
       const host = mountHost({ merchantCoversAllFees: true })
 
       expect(host.eligibility.status).toBe(StatusResponse.PENDING)
-      expect(host.textContent).toBe('pending:0')
+      expect(host.shadowRoot?.textContent).toBe('pending:0')
       await vi.waitFor(() => expect(api.fetchMock).toHaveBeenCalledTimes(1))
 
       api.answer(mockPlansAllEligible)
@@ -117,7 +117,7 @@ describe('EligibilityController', () => {
         mockP10XEligiblePlan,
       ])
       await host.updateComplete
-      expect(host.textContent).toBe(`success:${host.eligibility.plans.length}`)
+      expect(host.shadowRoot?.textContent).toBe(`success:${host.eligibility.plans.length}`)
     })
 
     it('should returns a FAILED status if the API response contains `error_code`', async () => {
@@ -169,7 +169,7 @@ describe('EligibilityController', () => {
       await settled(host)
       await host.updateComplete
       expect(host.eligibility.status).toBe(StatusResponse.SUCCESS)
-      expect(host.textContent).toBe(`success:${host.eligibility.plans.length}`)
+      expect(host.shadowRoot?.textContent).toBe(`success:${host.eligibility.plans.length}`)
       expect(api.fetchMock).toHaveBeenCalledTimes(1)
     })
 
@@ -262,7 +262,7 @@ describe('EligibilityController', () => {
       await host.updateComplete
 
       expect(host.eligibility.status).toBe(StatusResponse.FAILED)
-      expect(host.textContent).toBe('failed:0')
+      expect(host.shadowRoot?.textContent).toBe('failed:0')
       expect(api.fetchMock).not.toHaveBeenCalled()
       expect(warn).toHaveBeenCalledTimes(1)
     })

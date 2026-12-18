@@ -12,6 +12,12 @@ export const isSomePlanDeferred = (plans: EligibilityPlanToDisplay[]): boolean =
 export const isPayLater = (plan: EligibilityPlanToDisplay): boolean =>
   plan.installments_count === 1 && isDeferred(plan)
 
+export const isPayLaterInDays = (plan: EligibilityPlanToDisplay): boolean =>
+  plan.installments_count === 1 && plan.deferred_days > 0
+
+export const isPayLaterInMonths = (plan: EligibilityPlanToDisplay): boolean =>
+  plan.installments_count === 1 && plan.deferred_months > 0
+
 export const isPNX = (plan: EligibilityPlanToDisplay): boolean =>
   plan.installments_count > 1 && plan.installments_count <= 4
 

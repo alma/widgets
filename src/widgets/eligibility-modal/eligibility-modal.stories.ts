@@ -26,11 +26,7 @@ import {
   eligibilityPending,
   eligibilityPlans,
 } from '@/test/msw/eligibility-handlers'
-import {
-  MERCHANT_CSS_MODES,
-  MOBILE_MERCHANT_CSS_MODES,
-  MOBILE_MODES,
-} from '@/test/storybook/storybook-modes.const'
+import { MOBILE_MODES } from '@/test/storybook/storybook-modes.const'
 
 // Only the public API, as merchants use it.
 
@@ -67,33 +63,32 @@ const OPEN_BUTTON_ID = 'alma-modal-open'
 const container = document.createElement('div')
 container.id = CONTAINER_ID
 
-// The modal opens in a portal at the end of the body
-const isModalOpen = () => !!document.querySelector('[data-testid="modal-close-button"]')
+const queryModal = <E extends Element = Element>(selector: string) =>
+  document.querySelector('alma-eligibility-modal')?.shadowRoot?.querySelector<E>(selector)
+
+const isModalOpen = () => !!queryModal('[data-testid="modal-close-button"]')
 
 const waitForModal = () =>
   waitFor(() => {
-    if (!isModalOpen() || document.querySelector('[data-testid="loader"]')) {
+    if (!isModalOpen() || queryModal('[data-testid="loader"]')) {
       throw new Error('Still loading')
     }
   })
 
 const selectPlan = (label: string) => async () => {
   await waitForModal()
-  const planButtons = document.querySelector<HTMLElement>(
-    '.alma-eligibility-modal-eligibility-options',
-  )
+  const planButtons = queryModal<HTMLElement>('[role="group"]')
   if (!planButtons) throw new Error('No plan buttons in the modal')
   await userEvent.click(within(planButtons).getByText(label))
 }
 
 const meta = {
-  title: 'Widgets/EligibilityModal',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,
     plans: MERCHANT_PLANS,
   },
-  parameters: { msw: { handlers: [eligibilityPlans(mockPlansAllEligible)] } },
+  parameters: { msw: { handlers: [eligibilityPlans(mockPlansAllEligible)] }, fullViewport: true },
   render: ({ plan, transactionCountry, ...options }) => {
     const openButton = document.createElement('button')
     openButton.id = OPEN_BUTTON_ID
@@ -146,7 +141,6 @@ export const PayNow: Story = {
 }
 
 export const ThreeTimesWithFees: Story = {
-  parameters: { chromatic: { modes: { ...MERCHANT_CSS_MODES, ...MOBILE_MERCHANT_CSS_MODES } } },
   play: selectPlan('3x'),
 }
 
