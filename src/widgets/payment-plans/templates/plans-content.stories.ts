@@ -2,33 +2,30 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 import { nothing } from 'lit'
 import { fn } from 'storybook/test'
 
-import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
-import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
 import { createIntl } from '@/shared/i18n/create-intl'
-import { mockDisplayPlansAllEligible } from '@/test/fixtures/plans'
+import { mockDisplayPlansAllEligible, mockDisplayPlansNoneEligible } from '@/test/fixtures/plans'
+import { MOBILE_MODES } from '@/test/storybook/storybook-modes.const'
 import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
 import {
+  plansContentStyles,
   plansLoadingTemplate,
   type PlansContentParams,
   plansContentTemplate,
 } from '@/widgets/payment-plans/templates/plans-content.template'
 
-// The info line and its clickable state come from the current plan, as in the element.
-type Args = Omit<PlansContentParams, 'info' | 'isInfoClickable'>
+// The info line comes from the current plan, as in the element.
+type Args = Omit<PlansContentParams, 'info'>
 
 const P2X_INDEX = 2
 
-const isClickable = (plan: EligibilityPlanToDisplay | undefined) =>
-  !!plan?.eligible && requiresLegalDisclosure(plan)
-
 const meta: Meta<Args> = {
+  parameters: { shadowStyles: plansContentStyles },
   render: (args, { globals }) => {
     const intl = createIntl(globals.locale)
     const plan = args.plans[args.current]
     return plansContentTemplate(
       {
         ...args,
-        isInfoClickable: isClickable(plan),
         info: plan ? paymentPlanInfoTextTemplate({ plan, intl }) : nothing,
       },
       intl,
@@ -40,11 +37,10 @@ const meta: Meta<Args> = {
     monochrome: true,
     hideBorder: false,
     announceText: '',
+    canOpenModal: true,
     onOpenModal: fn(),
-    onPlanHover: fn(),
-    onPlanLeave: fn(),
-    onPlanKeyDown: fn(),
-    onPlanClick: fn(),
+    onPlansEnter: fn(),
+    onPlanChange: fn(),
   },
 }
 
@@ -52,9 +48,19 @@ export default meta
 
 type Story = StoryObj<Args>
 
-// The stories in payment-plans.stories.ts cover the other states and options through add().
 export const Pending: Story = {
   render: () => plansLoadingTemplate(),
 }
 
-export const SeveralPlans: Story = {}
+export const SeveralPlans: Story = {
+  parameters: { chromatic: { modes: MOBILE_MODES } },
+}
+
+export const HideBorder: Story = {
+  args: { hideBorder: true },
+}
+
+// Without an eligible plan, the modal has nothing to show.
+export const WithoutLink: Story = {
+  args: { plans: mockDisplayPlansNoneEligible, current: 0, canOpenModal: false },
+}

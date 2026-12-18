@@ -1,12 +1,13 @@
-import { html, type TemplateResult } from 'lit'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
 
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { crossTemplate } from '@/shared/templates/icons/cross.template'
 import { withClassName } from '@/shared/utils/class-name'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
+import modalShellCss from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.css?inline'
 import { modalShellMessages } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.messages'
-import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
+
+export const modalShellStyles: CSSResult = unsafeCSS(modalShellCss)
 
 export interface ModalShellParams {
   children?: unknown
@@ -23,20 +24,16 @@ export const modalShellTemplate = ({
   scrollable = false,
   intl,
 }: ModalShellParams): TemplateResult => {
-  const closeButtonClasses = classMap({
-    [styles.closeButton]: true,
-    [STATIC_CUSTOMISATION_CLASSES.closeButton]: true,
-  })
   const contentClasses = classMap({
-    ...withClassName(styles.content, contentClassName),
-    [styles.contentScrollable]: scrollable,
+    ...withClassName('content', contentClassName),
+    'content-scrollable': scrollable,
   })
   const closeLabel = intl.formatMessage(modalShellMessages.closeButtonAriaLabel)
-  return html`<div class=${classMap({ [styles.header]: true })}>
+  return html`<div class="header">
       <button
         type="button"
         @click=${onClose}
-        class=${closeButtonClasses}
+        class="close-button"
         data-testid="modal-close-button"
         aria-label=${closeLabel}
       >

@@ -1,5 +1,4 @@
-import { html, type TemplateResult } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isP1X } from '@/domain/utils/plan-kind'
@@ -10,9 +9,10 @@ import {
 } from '@/domain/utils/regulatory-figures'
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
+import totalBlockCss from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.css?inline'
 import { totalBlockMessages } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.messages'
-import styles from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.module.css'
+
+export const totalBlockStyles: CSSResult = unsafeCSS(totalBlockCss)
 
 export interface TotalBlockParams {
   currentPlan: EligibilityPlanToDisplay
@@ -21,26 +21,19 @@ export interface TotalBlockParams {
 
 const EUR: Intl.NumberFormatOptions = { style: 'currency', currency: 'EUR' }
 
-type ClassInfo = ReturnType<typeof classMap>
-
-const p1xFeesTemplate = (label: string, cost: string, costClasses: ClassInfo) =>
-  html`<span>${label}</span><span class=${costClasses}>${cost}</span>`
+const p1xFeesTemplate = (label: string, cost: string) =>
+  html`<span>${label}</span><span class="credit-cost">${cost}</span>`
 
 // Unlike the P1X label, the credit label is a bare text node, with no <span>.
-const creditFeesTemplate = (label: string, cost: string, costClasses: ClassInfo) =>
-  html`${label}<span class=${costClasses}>${cost}</span>`
+const creditFeesTemplate = (label: string, cost: string) =>
+  html`${label}<span class="credit-cost">${cost}</span>`
 
 export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): TemplateResult => {
   const total = priceFromCents(getTotalPurchaseAmount(currentPlan))
   const creditCost = intl.formatNumber(priceFromCents(getTotalCreditCost(currentPlan)), EUR)
-  const creditCostClasses = classMap({ [styles.creditCost]: true })
 
   const fees = isP1X(currentPlan)
-    ? p1xFeesTemplate(
-        intl.formatMessage(totalBlockMessages.totalFees),
-        creditCost,
-        creditCostClasses,
-      )
+    ? p1xFeesTemplate(intl.formatMessage(totalBlockMessages.totalFees), creditCost)
     : creditFeesTemplate(
         intl.formatMessage(totalBlockMessages.totalCreditCost),
         intl.formatMessage(totalBlockMessages.creditCostDisplay, {
@@ -51,26 +44,13 @@ export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): Tem
             maximumFractionDigits: 2,
           }),
         }),
-        creditCostClasses,
       )
 
-  const containerClasses = classMap({
-    [styles.container]: true,
-    [STATIC_CUSTOMISATION_CLASSES.summary]: true,
-  })
-  const totalClasses = classMap({
-    [styles.total]: true,
-    [STATIC_CUSTOMISATION_CLASSES.scheduleTotal]: true,
-  })
-  const feesClasses = classMap({
-    [styles.fees]: true,
-    [STATIC_CUSTOMISATION_CLASSES.scheduleCredit]: true,
-  })
   const totalLabel = intl.formatMessage(totalBlockMessages.totalAmount)
   const totalAmount = intl.formatNumber(total || 0, EUR)
-  const totalLine = html`<p class=${totalClasses}><span>${totalLabel}</span>${totalAmount}</p>`
-  const feesLine = html`<p class=${feesClasses}>${fees}</p>`
+  const totalLine = html`<p class="total"><span>${totalLabel}</span>${totalAmount}</p>`
+  const feesLine = html`<p class="fees">${fees}</p>`
   // No whitespace between the lines, which Prettier would add: the textContent has none.
   // prettier-ignore
-  return html`<div class=${containerClasses} data-testid="modal-summary">${totalLine}${feesLine}</div>`
+  return html`<div class="total-block" data-testid="modal-summary">${totalLine}${feesLine}</div>`
 }

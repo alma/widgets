@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite'
+import { html } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
@@ -8,17 +9,22 @@ import {
   mockP3XEligiblePlanWithFees,
   mockP4XAboveMaxDisplayPlan,
   mockP10XBelowMinDisplayPlan,
-  mockP10XEligiblePlan,
   mockPayLater30DaysEligiblePlan,
   mockPayLater30DaysEligiblePlanWithFees,
 } from '@/test/fixtures/plans'
 import { paymentPlanInfoTextTemplate } from '@/widgets/payment-plans/templates/payment-plan-info-text/payment-plan-info-text.template'
+import { plansContentStyles } from '@/widgets/payment-plans/templates/plans-content.template'
 
 type InfoTextArgs = { plan: EligibilityPlanToDisplay }
 
+// The badge's CSS gives the text its look.
 const meta: Meta<InfoTextArgs> = {
-  render: ({ plan }, { globals }) =>
-    paymentPlanInfoTextTemplate({ plan, intl: createIntl(globals.locale) }),
+  parameters: { shadowStyles: plansContentStyles },
+  // The root class gives it the reset and the custom properties.
+  render: ({ plan }, { globals }) => {
+    const infoText = paymentPlanInfoTextTemplate({ plan, intl: createIntl(globals.locale) })
+    return html`<div class="root"><div class="info">${infoText}</div></div>`
+  },
 }
 
 export default meta
@@ -34,8 +40,6 @@ export const PayLater: Story = { args: { plan: mockPayLater30DaysEligiblePlan } 
 export const PayLaterWithFees: Story = { args: { plan: mockPayLater30DaysEligiblePlanWithFees } }
 
 export const PayNow: Story = { args: { plan: mockP1XEligiblePlan } }
-
-export const Credit: Story = { args: { plan: mockP10XEligiblePlan } }
 
 export const SameAmountInstallments: Story = { args: { plan: mockP2XEligiblePlan } }
 

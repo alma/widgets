@@ -5,10 +5,6 @@ export const paymentPlanInfoTextMessages = defineMessages({
     id: 'payment-plan-strings.no-fee',
     defaultMessage: '(sans frais)',
   },
-  credit: {
-    id: 'payment-plan-strings.credit',
-    defaultMessage: 'Cliquez pour en savoir plus',
-  },
   ineligibleGreaterThanMax: {
     id: 'payment-plan-strings.ineligible-greater-than-max',
     defaultMessage: "Jusqu'à {maxAmount}",
@@ -21,9 +17,9 @@ export const paymentPlanInfoTextMessages = defineMessages({
     id: 'payment-plan-strings.deferred',
     defaultMessage: '{totalAmount} à payer le {dueDate}',
   },
-  payNow: {
-    id: 'payment-plan-strings.pay-now',
-    defaultMessage: 'Payer maintenant {totalAmount}',
+  payAmountNow: {
+    id: 'payment-plan-strings.pay-amount-now',
+    defaultMessage: 'Payer {totalAmount} maintenant',
   },
   multipleInstallmentsSameAmount: {
     id: 'payment-plan-strings.multiple-installments-same-amount',

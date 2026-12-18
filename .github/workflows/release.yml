@@ -100,8 +100,6 @@ jobs:
           files: |
             ./dist/widgets.umd.js
             ./dist/widgets.js
-            ./dist/widgets.css
-            ./dist/widgets.min.css
             ./dist/widgets-wc.umd.js
 
   # Send changelog to Slack

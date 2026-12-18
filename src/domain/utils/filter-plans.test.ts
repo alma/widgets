@@ -10,6 +10,7 @@ import {
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockP4XEligiblePlanWithFees,
+  mockP4XIneligiblePlan,
   mockPayLater30DaysEligiblePlan,
   mockPayLaterOneMonthEligiblePlan,
   mockPlansAllEligible,
@@ -57,6 +58,25 @@ describe('filterEligibility', () => {
 
     it('should return an empty list when there is no plan', () => {
       expect(filterEligibility([])).toEqual([])
+    })
+
+    it('should take the amounts of an ineligible plan from the constraints of the API', () => {
+      const [plan] = filterEligibility([mockP4XIneligiblePlan])
+
+      expect(plan).toMatchObject({ eligible: false, minAmount: 9000, maxAmount: 20000 })
+    })
+
+    it('should hide an ineligible plan without constraints', () => {
+      const result = filterEligibility(mockEligibilityWithHiddenPlan)
+
+      expect(findByInstallments(result, 4)).toMatchObject({ eligible: false, hidden: true })
+      expect(findByInstallments(result, 4)).not.toHaveProperty('minAmount')
+    })
+
+    it('should keep an ineligible plan with constraints visible', () => {
+      const [plan] = filterEligibility([mockP4XIneligiblePlan])
+
+      expect(plan).not.toHaveProperty('hidden')
     })
   })
 

@@ -3,6 +3,8 @@ import {
   isDeferred,
   isP1X,
   isPayLater,
+  isPayLaterInDays,
+  isPayLaterInMonths,
   isPNX,
   isSomePlanDeferred,
   requiresLegalDisclosure,
@@ -13,7 +15,16 @@ import {
   mockPlansWithoutDeferred,
 } from '@/test/fixtures/plans'
 
-const predicates = { isP1X, isDeferred, isPayLater, isPNX, isCredit, requiresLegalDisclosure }
+const predicates = {
+  isP1X,
+  isDeferred,
+  isPayLater,
+  isPayLaterInDays,
+  isPayLaterInMonths,
+  isPNX,
+  isCredit,
+  requiresLegalDisclosure,
+}
 
 const buildPlan = (installmentsCount: number, deferredMonths = 0, deferredDays = 0) => ({
   ...mockP1XEligiblePlan,
@@ -36,8 +47,21 @@ describe('planKind', () => {
   // The predicates that return true for each plan.
   it.each([
     ['P1X', buildPlan(1), 'isP1X'],
-    ['Pay Later by months', buildPlan(1, 1), 'isDeferred isPayLater requiresLegalDisclosure'],
-    ['Pay Later by days', buildPlan(1, 0, 30), 'isDeferred isPayLater requiresLegalDisclosure'],
+    [
+      'Pay Later by months',
+      buildPlan(1, 1),
+      'isDeferred isPayLater isPayLaterInMonths requiresLegalDisclosure',
+    ],
+    [
+      'Pay Later by days',
+      buildPlan(1, 0, 30),
+      'isDeferred isPayLater isPayLaterInDays requiresLegalDisclosure',
+    ],
+    [
+      'Pay Later by days and months',
+      buildPlan(1, 1, 30),
+      'isDeferred isPayLater isPayLaterInDays isPayLaterInMonths requiresLegalDisclosure',
+    ],
     ['2x', buildPlan(2), 'isPNX requiresLegalDisclosure'],
     ['4x', buildPlan(4), 'isPNX requiresLegalDisclosure'],
     ['deferred 2x', buildPlan(2, 1), 'isDeferred isPNX requiresLegalDisclosure'],

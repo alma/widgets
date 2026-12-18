@@ -1,0 +1,11 @@
+.warning {
+  /* Limit impact on p custom css from external css file */
+  border: none;
+  margin: 0;
+  padding: 4px;
+  text-decoration: none;
+  font-size: var(--alma-font-x-small);
+  font-family: 'Venn', sans-serif;
+  font-weight: var(--alma-weight-normal);
+  color: var(--alma-dark-gray);
+}

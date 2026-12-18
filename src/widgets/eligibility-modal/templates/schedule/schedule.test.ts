@@ -111,7 +111,7 @@ describe('scheduleTemplate', () => {
   it('should keep an empty warning container for an unmapped country', () => {
     const container = renderSchedule(mockP2XEligiblePlan.withCountry('ZZ'))
 
-    const warningContainer = container.querySelector('.warningContainer')
+    const warningContainer = container.querySelector('.warning-container')
     expect(warningContainer).toBeInTheDocument()
     expect(warningContainer?.children).toHaveLength(0)
     expect(warningContainer?.textContent?.trim()).toBe('')

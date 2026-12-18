@@ -1,19 +1,22 @@
 import { html } from 'lit'
 
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { PlanCyclingController } from '@/widgets/payment-plans/controllers/plan-cycling.controller'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
-class TestPlanCyclingHost extends LightDomElement {
+class TestPlanCyclingHost extends ShadowDomElement {
   iterateValues: number[] = []
 
   transitionDelay = 1000
 
+  endless = false
+
   readonly cycling = new PlanCyclingController(this, () => ({
     iterateValues: this.iterateValues,
     transitionDelay: this.transitionDelay,
+    endless: this.endless,
   }))
 
   protected override render() {
@@ -22,10 +25,15 @@ class TestPlanCyclingHost extends LightDomElement {
 }
 customElements.define('test-plan-cycling-host', TestPlanCyclingHost)
 
-const appendHost = (iterateValues: number[], transitionDelay: number): TestPlanCyclingHost => {
+const appendHost = (
+  iterateValues: number[],
+  transitionDelay: number,
+  endless = false,
+): TestPlanCyclingHost => {
   const host = document.createElement('test-plan-cycling-host') as TestPlanCyclingHost
   host.iterateValues = iterateValues
   host.transitionDelay = transitionDelay
+  host.endless = endless
   document.body.append(host)
   return host
 }
@@ -44,8 +52,7 @@ describe('PlanCyclingController', () => {
       const host = appendHost([100, 200, 300], 1000)
 
       expect(host.cycling.current).toBe(100)
-      expect(typeof host.cycling.onHover).toBe('function')
-      expect(typeof host.cycling.onLeave).toBe('function')
+      expect(host.cycling.hasChosen).toBe(false)
     })
 
     it('should initialize with 0 when iterateValues is empty', () => {
@@ -85,6 +92,161 @@ describe('PlanCyclingController', () => {
       const currentValue = host.cycling.current
       await vi.advanceTimersByTimeAsync(2000)
       expect(host.cycling.current).toBe(currentValue)
+    })
+  })
+
+  describe('isRoundEnd', () => {
+    it('should be true only on the step back to the start', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      expect(host.cycling.isRoundEnd).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(host.cycling.current).toBe(300)
+      expect(host.cycling.isRoundEnd).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(100)
+      expect(host.cycling.isRoundEnd).toBe(true)
+    })
+
+    it('should stay true while the value stays the same', async () => {
+      const host = appendHost([100, 200], 1000)
+      await vi.advanceTimersByTimeAsync(2000)
+
+      host.cycling.choose(100)
+
+      expect(host.cycling.isRoundEnd).toBe(true)
+    })
+
+    it('should be false again once the shopper chooses another value', async () => {
+      const host = appendHost([100, 200], 1000)
+      await vi.advanceTimersByTimeAsync(2000)
+
+      host.cycling.choose(200)
+
+      expect(host.cycling.isRoundEnd).toBe(false)
+    })
+  })
+
+  describe('previous and stepCount', () => {
+    it('should have no previous value and no step before the first step', () => {
+      const host = appendHost([100, 200, 300], 1000)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(0)
+    })
+
+    it('should give the value that each step left, and count the steps', async () => {
+      const host = appendHost([100, 200], 1000)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.previous).toBe(100)
+      expect(host.cycling.stepCount).toBe(1)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.previous).toBe(200)
+      expect(host.cycling.stepCount).toBe(2)
+    })
+
+    it('should forget the previous value on a choice of the current value, and keep the count', async () => {
+      const host = appendHost([100, 200], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.cycling.choose(200)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(1)
+    })
+
+    it('should forget the previous value on a choice of another value', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.cycling.choose(300)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(1)
+    })
+
+    it('should forget the previous value on a new start', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.cycling.startAt(300)
+
+      expect(host.cycling.previous).toBeUndefined()
+    })
+
+    it('should count no step with one value', async () => {
+      const host = appendHost([100], 1000)
+
+      await vi.advanceTimersByTimeAsync(3000)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(0)
+    })
+  })
+
+  describe('endless', () => {
+    it('should go on after the first round', async () => {
+      const host = appendHost([100, 200], 1000, true)
+
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(host.cycling.current).toBe(100)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(200)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(100)
+    })
+
+    it('should be past the first round only after the step back to the start', async () => {
+      const host = appendHost([100, 200, 300], 1000, true)
+
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(host.cycling.current).toBe(100)
+      expect(host.cycling.isPastFirstRound).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.isPastFirstRound).toBe(true)
+    })
+
+    it('should never be past the first round when it stops after one', async () => {
+      const host = appendHost([100, 200], 1000)
+
+      await vi.advanceTimersByTimeAsync(5000)
+
+      expect(host.cycling.isPastFirstRound).toBe(false)
+    })
+
+    it('should stop at the first choice', async () => {
+      const host = appendHost([100, 200, 300], 1000, true)
+
+      host.cycling.choose(300)
+      await vi.advanceTimersByTimeAsync(5000)
+
+      expect(host.cycling.current).toBe(300)
+    })
+
+    it('should leave no timer with one value', async () => {
+      appendHost([100], 1000, true)
+
+      await vi.advanceTimersByTimeAsync(1000)
+
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('should stop at once when it turns off after the first round', async () => {
+      const host = appendHost([100, 200], 1000, true)
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(host.cycling.current).toBe(200)
+
+      host.endless = false
+      host.requestUpdate()
+      await vi.advanceTimersByTimeAsync(5000)
+
+      expect(host.cycling.current).toBe(200)
     })
   })
 
@@ -144,28 +306,68 @@ describe('PlanCyclingController', () => {
     })
   })
 
-  describe('Hover functionality', () => {
-    it('should set current value and stop animation on hover', async () => {
+  describe('choose', () => {
+    it('should show the chosen value and stop the round', async () => {
       const host = appendHost([100, 200, 300], 1000)
 
-      expect(host.cycling.current).toBe(100)
-
-      host.cycling.onHover(200)
+      host.cycling.choose(200)
       expect(host.cycling.current).toBe(200)
+      expect(host.cycling.hasChosen).toBe(true)
 
-      await vi.advanceTimersByTimeAsync(2000)
+      await vi.advanceTimersByTimeAsync(5000)
       expect(host.cycling.current).toBe(200)
+      expect(vi.getTimerCount()).toBe(0)
     })
 
-    it('should restart animation on leave', async () => {
+    // The host reads hasChosen on its update, even when the value stays the same.
+    it('should update the host when the shopper chooses the current value', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await host.updateComplete
+      const update = vi.spyOn(host, 'requestUpdate')
+
+      host.cycling.choose(100)
+
+      expect(update).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('startAt', () => {
+    it('should show the value, then go on with the round', async () => {
       const host = appendHost([100, 200, 300], 1000)
 
-      host.cycling.onHover(200)
-
-      host.cycling.onLeave()
+      host.cycling.startAt(200)
+      expect(host.cycling.current).toBe(200)
 
       await vi.advanceTimersByTimeAsync(1000)
       expect(host.cycling.current).toBe(300)
+      expect(host.cycling.hasChosen).toBe(false)
+    })
+
+    it('should start the round again after a choice, and keep the choice', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      host.cycling.choose(300)
+
+      host.cycling.startAt(100)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      expect(host.cycling.current).toBe(200)
+      expect(host.cycling.hasChosen).toBe(true)
+    })
+
+    it('should go to the first value when the value is not in the list', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+
+      host.cycling.startAt(150)
+
+      expect(host.cycling.current).toBe(100)
+    })
+
+    it('should stay on a value that is not in the list when cycling is off', () => {
+      const host = appendHost([100, 200, 300], -1)
+
+      host.cycling.startAt(150)
+
+      expect(host.cycling.current).toBe(150)
     })
   })
 
@@ -182,16 +384,15 @@ describe('PlanCyclingController', () => {
       expect(host.cycling.current).toBe(initialValue)
     })
 
-    it('should still allow manual hover/leave when reduced motion is enabled', async () => {
+    it('should still show the chosen and the suggested values', async () => {
       const host = appendHost([100, 200, 300], 1000)
 
-      host.cycling.onHover(200)
+      host.cycling.choose(200)
       expect(host.cycling.current).toBe(200)
 
-      host.cycling.onLeave()
-
+      host.cycling.startAt(300)
       await vi.advanceTimersByTimeAsync(2000)
-      expect(host.cycling.current).toBe(200)
+      expect(host.cycling.current).toBe(300)
     })
   })
 
@@ -287,19 +488,16 @@ describe('PlanCyclingController', () => {
       expect(host.cycling.current).toBe(200)
     })
 
-    it('should stay paused after a reconnect until the next leave', async () => {
+    it('should stay on the chosen value after a reconnect', async () => {
       const host = appendHost([100, 200, 300], 1000)
-      host.cycling.onHover(200)
+      host.cycling.choose(200)
       host.remove()
 
       document.body.append(host)
       await vi.advanceTimersByTimeAsync(5000)
+
       expect(host.cycling.current).toBe(200)
       expect(vi.getTimerCount()).toBe(0)
-
-      host.cycling.onLeave()
-      await vi.advanceTimersByTimeAsync(1000)
-      expect(host.cycling.current).toBe(300)
     })
 
     it('should not start again after a reconnect once the cycle has ended', async () => {
@@ -318,12 +516,12 @@ describe('PlanCyclingController', () => {
   describe('Host updates', () => {
     it('should render each step', async () => {
       const host = appendHost([100, 200, 300], 1000)
-      expect(host).toHaveTextContent('100')
+      expect(host.shadowRoot?.textContent).toContain('100')
 
       await vi.advanceTimersByTimeAsync(1000)
       await host.updateComplete
 
-      expect(host).toHaveTextContent('200')
+      expect(host.shadowRoot?.textContent).toContain('200')
     })
 
     // Such as an announcement of the element, which empties itself 1000 ms later.
@@ -355,27 +553,15 @@ describe('PlanCyclingController', () => {
       await vi.advanceTimersByTimeAsync(1)
       expect(host.cycling.current).toBe(200)
     })
-
-    // A leave that changes no state renders nothing, so the countdown doesn't restart.
-    it('should keep the countdown on a leave without a hover', async () => {
-      const host = appendHost([100, 200, 300], 1000)
-      await vi.advanceTimersByTimeAsync(600)
-
-      host.cycling.onLeave()
-
-      await vi.advanceTimersByTimeAsync(400)
-      expect(host.cycling.current).toBe(200)
-    })
   })
 
-  // Quirks that the contract tests pin.
+  // Known quirks, which only these tests pin.
   describe('Quirks', () => {
-    it('should end after one cycle of steps in total, even after a hover', async () => {
+    it('should end after one round of steps in total, even after a new start', async () => {
       const host = appendHost([100, 200, 300], 1000)
       await vi.advanceTimersByTimeAsync(1000)
 
-      host.cycling.onHover(300)
-      host.cycling.onLeave()
+      host.cycling.startAt(300)
 
       await vi.advanceTimersByTimeAsync(1000)
       expect(host.cycling.current).toBe(100)

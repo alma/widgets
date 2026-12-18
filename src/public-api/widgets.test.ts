@@ -2,13 +2,12 @@ import { html } from 'lit'
 import type { MockInstance } from 'vitest'
 
 import { ApiMode, Widgets } from '@/index'
-import type { ModalHandle } from '@/public-api/modal-handle'
 import type {
+  ModalHandle,
   ModalOptions,
   PaymentPlanWidgetOptions,
-  WidgetOptions,
 } from '@/public-api/public-api.types'
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { TEST_CONTAINER, TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
 import { closeModalOf } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
@@ -24,7 +23,7 @@ vi.mock('@/widgets/eligibility-modal/controllers/modal-portal.controller', () =>
 }))
 
 // Stands in for the real elements, which the facade tests leave out.
-class PlaceholderHost extends LightDomElement {
+class PlaceholderHost extends ShadowDomElement {
   firstRender?: Record<string, unknown>
 
   disconnections = 0
@@ -62,7 +61,7 @@ const addModal = (options: Partial<ModalOptions> = {}) =>
     clickableSelector: '#open-modal',
     purchaseAmount: 45000,
     ...options,
-  }) as ModalHandle
+  })
 
 const createContainer = (): HTMLElement => {
   const container = document.createElement('div')
@@ -104,11 +103,12 @@ describe('WidgetsController', () => {
         purchaseAmount: 45000,
         configPlans: undefined,
         hideBorder: false,
+        inline: false,
         monochrome: true,
         locale: Locale.en,
       })
       // Rendered before add() returned.
-      expect(host.querySelector('[data-testid="placeholder"]')).not.toBeNull()
+      expect(host.shadowRoot?.querySelector('[data-testid="placeholder"]')).not.toBeNull()
     })
 
     it('should empty the container in a browser without replaceChildren', () => {
@@ -133,6 +133,7 @@ describe('WidgetsController', () => {
         transitionDelay: 2000,
         hideIfNotEligible: true,
         hideBorder: true,
+        inline: true,
         monochrome: false,
         suggestedPaymentPlan: [3, 4],
         customerBillingCountry: 'FR',
@@ -157,10 +158,14 @@ describe('WidgetsController', () => {
     })
 
     it('should keep null, since only a missing option gets its default', () => {
-      addPaymentPlans({ hideBorder: null, monochrome: null } as unknown as PaymentPlanWidgetOptions)
+      addPaymentPlans({
+        hideBorder: null,
+        inline: null,
+        monochrome: null,
+      } as unknown as PaymentPlanWidgetOptions)
 
       const [host] = hostsIn(container)
-      expect(host.firstRender).toMatchObject({ hideBorder: null, monochrome: null })
+      expect(host.firstRender).toMatchObject({ hideBorder: null, inline: null, monochrome: null })
     })
 
     it('should give each host the locale of its own add()', () => {
@@ -276,7 +281,7 @@ describe('WidgetsController', () => {
         onClose: handle.close,
       })
       // Rendered before open() returned.
-      expect(host.querySelector('[data-testid="placeholder"]')).not.toBeNull()
+      expect(host.shadowRoot?.querySelector('[data-testid="placeholder"]')).not.toBeNull()
     })
 
     it('should give the modal host every option from its first render', () => {
@@ -326,7 +331,7 @@ describe('WidgetsController', () => {
         clickableSelector: '#open',
         purchaseAmount: 45000,
       }
-      const handle = widgets().add(Widgets.Modal, options) as ModalHandle
+      const handle = widgets().add(Widgets.Modal, options)
       options.purchaseAmount = 90000
 
       handle.open()
@@ -423,7 +428,7 @@ describe('WidgetsController', () => {
     it.each(misconfigurations)(
       'should warn once for $name, throw nothing and return undefined for PaymentPlans',
       ({ options, warning }) => {
-        const add = () => widgets().add(Widgets.PaymentPlans, options as WidgetOptions)
+        const add = () => widgets().add(Widgets.PaymentPlans, options as PaymentPlanWidgetOptions)
 
         expect([add(), add()]).toEqual([undefined, undefined])
 
@@ -446,6 +451,31 @@ describe('WidgetsController', () => {
       expect(onClose).not.toHaveBeenCalled()
       expect(warn).toHaveBeenCalledOnce()
       expect(warn).toHaveBeenCalledWith('[Alma widgets] add() found no container for "#missing".')
+    })
+  })
+
+  // The typecheck is the assertion: nothing here calls add().
+  describe('add() types', () => {
+    const widgets = Widgets.initialize(TEST_MERCHANT_ID, ApiMode.TEST)
+    const options = { container: TEST_CONTAINER, purchaseAmount: 45000 }
+
+    it('should return ModalHandle for Modal and undefined for PaymentPlans', () => {
+      expectTypeOf(() => widgets.add(Widgets.Modal, options)).returns.toEqualTypeOf<ModalHandle>()
+      expectTypeOf(() =>
+        widgets.add(Widgets.PaymentPlans, options),
+      ).returns.toEqualTypeOf<undefined>()
+      expectTypeOf<ModalHandle['close']>().toBeCallableWith()
+    })
+
+    it('should reject an option that the widget does not take', () => {
+      expectTypeOf(() => {
+        // @ts-expect-error: not an option
+        widgets.add(Widgets.PaymentPlans, { ...options, unknownOption: true })
+        // @ts-expect-error: not a locale
+        widgets.add(Widgets.Modal, { ...options, locale: 'xx' })
+        // @ts-expect-error: a Modal option only
+        widgets.add(Widgets.PaymentPlans, { ...options, clickableSelector: '#open-modal' })
+      }).toBeFunction()
     })
   })
 })

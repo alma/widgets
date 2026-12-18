@@ -13,13 +13,7 @@ type MessageFixture = {
 }
 
 const { locales }: MessageFixture = JSON.parse(
-  readFileSync(
-    resolve(
-      __dirname,
-      '../../../../../../tests/integration/contract/fixtures/messages.output.json',
-    ),
-    'utf8',
-  ),
+  readFileSync(resolve(__dirname, '../../../../../test/fixtures/messages.output.json'), 'utf8'),
 )
 
 // Whether Intl puts U+202F, U+00A0 or a space depends on the ICU version.
@@ -48,7 +42,7 @@ describe('installmentTemplate', () => {
     const container = renderInstallment(dueToday, 0)
 
     const [date, amount] = container.firstElementChild!.children
-    expect(date.firstElementChild).toHaveClass('dot isCurrent', { exact: true })
+    expect(date.firstElementChild).toHaveClass('dot is-current', { exact: true })
     expect(amount).toHaveClass('bold', { exact: true })
   })
 

@@ -1,0 +1,7 @@
+.loading-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--alma-spacing-xs);
+  width: 100%;
+}

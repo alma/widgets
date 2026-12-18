@@ -1,176 +1,121 @@
-import { html, nothing, type TemplateResult } from 'lit'
+import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
-import { ifDefined } from 'lit/directives/if-defined.js'
-import { repeat } from 'lit/directives/repeat.js'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
-import { almaLogoTemplate } from '@/shared/templates/alma-logo/alma-logo.template'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/payment-plans/payment-plans.const'
-import { loaderTemplate } from '@/widgets/payment-plans/templates/loader/loader.template'
-import styles from '@/widgets/payment-plans/templates/payment-plans.module.css'
-import { planButtonTemplate } from '@/widgets/payment-plans/templates/plan-button/plan-button.template'
+import { almaLogoPillTemplate } from '@/shared/templates/alma-logo-pill/alma-logo-pill.template'
+import {
+  type PlanSelectorParams,
+  planSelectorStyles,
+  planSelectorTemplate,
+  type PlanSelectorTransition,
+} from '@/shared/templates/plan-selector/plan-selector.template'
+import {
+  announcementStyles,
+  announcementTemplate,
+} from '@/widgets/payment-plans/templates/announcement/announcement.template'
+import {
+  knowMoreStyles,
+  knowMoreTemplate,
+} from '@/widgets/payment-plans/templates/know-more/know-more.template'
+import {
+  loaderStyles,
+  loaderTemplate,
+} from '@/widgets/payment-plans/templates/loader/loader.template'
+import paymentPlansCss from '@/widgets/payment-plans/templates/payment-plans.css?inline'
 import { plansContentMessages } from '@/widgets/payment-plans/templates/plans-content.messages'
 
-type OpenEvent = MouseEvent | KeyboardEvent
+export const plansContentStyles: CSSResultGroup = [
+  planSelectorStyles,
+  loaderStyles,
+  knowMoreStyles,
+  announcementStyles,
+  unsafeCSS(paymentPlansCss),
+]
 
-const isEnterOrSpace = (event: KeyboardEvent) => event.key === 'Enter' || event.key === ' '
+const INFO_ID = 'payment-info-text'
 
 // No ID, no alma-* class, no hideBorder and no alert region.
-export const plansLoadingTemplate = (): TemplateResult => {
-  const classes = classMap({ [styles.widgetContainer]: true, [styles.pending]: true })
-  return html`<div class=${classes}>${loaderTemplate()}</div>`
-}
+export const plansLoadingTemplate = (): TemplateResult =>
+  html`<div class="root widget-container pending">${loaderTemplate()}</div>`
 
 export interface PlansContentParams {
   plans: EligibilityPlanToDisplay[]
   current: number
   monochrome?: boolean
   hideBorder?: boolean
-  // The info line is a button that opens the modal.
-  isInfoClickable: boolean
+  // The end of the automatic round fades.
+  transition?: PlanSelectorTransition
   info: TemplateResult | typeof nothing
   announceText: string
-  // The know-more button, and the info line when clickable.
-  onOpenModal: (event: OpenEvent) => void
-  onPlanHover: (index: number) => void
-  onPlanLeave: () => void
-  onPlanKeyDown: (event: KeyboardEvent, index: number) => void
-  onPlanClick: (event: MouseEvent, index: number) => void
+  // Without an eligible plan, the modal has nothing to show, so the link goes away.
+  canOpenModal: boolean
+  onOpenModal: (event: MouseEvent) => void
+  // The mouse or the focus enters the badge, on the current plan too.
+  onPlansEnter: () => void
+  // Ineligible plans included.
+  onPlanChange: PlanSelectorParams['onChange']
 }
 
-const knowMoreTemplate = (
-  { monochrome, onOpenModal }: PlansContentParams,
+const plansTemplate = (
+  { plans, current, transition, onPlanChange }: PlansContentParams,
   intl: IntlShape,
-): TemplateResult => {
-  const classes = classMap({
-    [styles.knowMore]: true,
-    [styles.clickable]: true,
-    [styles.monochrome]: !!monochrome,
-    [STATIC_CUSTOMISATION_CLASSES.knowMoreAction]: true,
-  })
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (isEnterOrSpace(event)) {
-      event.preventDefault()
-      onOpenModal(event)
-    }
-  }
-  return html`<button
-    type="button"
-    class=${classes}
-    aria-label=${intl.formatMessage(plansContentMessages.openButtonAriaLabel)}
-    aria-haspopup="dialog"
-    aria-describedby="payment-info-text"
-    @click=${onOpenModal}
-    @keydown=${onKeyDown}
-  >
-    ${almaLogoTemplate({
-      testId: 'Alma-Logo',
-      className: styles.logo,
-      color: monochrome ? 'var(--off-black)' : undefined,
-    })}
-  </button>`
-}
-
-const plansTemplate = (params: PlansContentParams, intl: IntlShape): TemplateResult => {
-  const { plans, current, monochrome, onPlanHover, onPlanLeave, onPlanKeyDown, onPlanClick } =
-    params
-  const classes = classMap({
-    [styles.paymentPlans]: true,
-    [STATIC_CUSTOMISATION_CLASSES.eligibilityOptions]: true,
-  })
-  // Keyed, so a button follows its plan when the list changes.
-  return html`<div
-    class=${classes}
-    role="listbox"
-    aria-label=${intl.formatMessage(plansContentMessages.listboxAriaLabel)}
-  >
-    ${repeat(
+): TemplateResult =>
+  planSelectorTemplate(
+    {
       plans,
-      (plan) => `p${plan.installments_count}x-d+${plan.deferred_days}-m+${plan.deferred_months}`,
-      (plan, index) =>
-        planButtonTemplate(
-          {
-            plan,
-            isCurrent: index === current,
-            monochrome,
-            onHover: () => onPlanHover(index),
-            onLeave: onPlanLeave,
-            onKeyDown: (event) => onPlanKeyDown(event, index),
-            onClick: (event) => onPlanClick(event, index),
-          },
-          intl,
-        ),
-    )}
-  </div>`
-}
+      current,
+      transition,
+      label: intl.formatMessage(plansContentMessages.listboxAriaLabel),
+      describedBy: INFO_ID,
+      className: 'badge',
+      selectionFollowsFocus: true,
+      onChange: onPlanChange,
+    },
+    intl,
+  )
 
-const infoTemplate = (
-  { plans, current, isInfoClickable, info, onOpenModal }: PlansContentParams,
-  intl: IntlShape,
-): TemplateResult => {
-  const notEligible = !plans[current]?.eligible
-  const classes = classMap({
-    [styles.info]: true,
-    [styles.notEligible]: notEligible,
-    [STATIC_CUSTOMISATION_CLASSES.notEligibleOption]: notEligible,
-    [styles.clickable]: isInfoClickable,
-    [STATIC_CUSTOMISATION_CLASSES.paymentInfo]: true,
-  })
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (isEnterOrSpace(event)) {
-      onOpenModal(event)
-    }
-  }
+const infoTemplate = (params: PlansContentParams, intl: IntlShape): TemplateResult => {
+  const { info, canOpenModal, monochrome, onOpenModal } = params
   const title = intl.formatMessage(plansContentMessages.paymentInfoSectionTitle)
   // No whitespace around the info, which Prettier would add: its textContent has none.
   // prettier-ignore
-  const infoLine = html`<div
-    class=${classes}
-    id="payment-info-text"
-    role=${ifDefined(isInfoClickable ? 'button' : undefined)}
-    tabindex=${ifDefined(isInfoClickable ? '0' : undefined)}
-    aria-haspopup=${ifDefined(isInfoClickable ? 'dialog' : undefined)}
-    @click=${isInfoClickable ? onOpenModal : nothing}
-    @keydown=${isInfoClickable ? onKeyDown : nothing}
-  >${info}</div>`
-  return html`<div role="region" aria-labelledby="payment-info-title" class=${styles.infoContainer}>
+  const infoLine = html`<div class="info" id=${INFO_ID}>${info}</div>`
+  const link = canOpenModal
+    ? knowMoreTemplate({ describedBy: INFO_ID, monochrome, onOpenModal }, intl)
+    : nothing
+  return html`<div role="region" aria-labelledby="payment-info-title" class="info-container">
     <div id="payment-info-title" class="sr-only" role="heading" aria-level="2">${title}</div>
-    ${infoLine}
+    ${infoLine}${link}
   </div>`
 }
-
-// On one line, so the region holds no whitespace between announcements.
-const announcementTemplate = (text: string) =>
-  html`<div role="alert" aria-live="assertive" class=${styles.announceText}>${text}</div>`
 
 export const plansContentTemplate = (
   params: PlansContentParams,
   intl: IntlShape,
 ): TemplateResult => {
-  const { monochrome, hideBorder, announceText } = params
+  const { monochrome, hideBorder, announceText, onPlansEnter } = params
   const rootClasses = classMap({
-    [styles.widgetContainer]: true,
-    [styles.hideBorder]: !!hideBorder,
-    [styles.monochrome]: !!monochrome,
-    [STATIC_CUSTOMISATION_CLASSES.container]: true,
-  })
-  const lineClasses = classMap({
-    [styles.primaryContainer]: true,
-    [STATIC_CUSTOMISATION_CLASSES.eligibilityLine]: true,
+    root: true,
+    'widget-container': true,
+    'hide-border': !!hideBorder,
   })
   const title = intl.formatMessage(plansContentMessages.sectionTitle)
+  const logo = almaLogoPillTemplate({ monochrome: !!monochrome, size: 'md', testId: 'Alma-Logo' })
+  // The whole badge stops the round: the link moves with the width of the info, and would slide
+  // from under the mouse.
   const widget = html`<div
-    id="alma-widget-payment-plans-main-container"
     class=${rootClasses}
     data-testid="widget-container"
+    @focusin=${onPlansEnter}
+    @pointerenter=${(event: PointerEvent) => event.pointerType === 'mouse' && onPlansEnter()}
   >
-    <div role="region" aria-labelledby="payment-plans-title" class=${lineClasses}>
+    <div role="region" aria-labelledby="payment-plans-title" class="primary-container">
       <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">${title}</div>
-      ${knowMoreTemplate(params, intl)}${plansTemplate(params, intl)}
+      ${logo}${plansTemplate(params, intl)}
     </div>
     ${infoTemplate(params, intl)}
   </div>`
   // One literal for both would put a text node between them.
-  return html`${widget}${announcementTemplate(announceText)}`
+  return html`${widget}${announcementTemplate({ text: announceText })}`
 }

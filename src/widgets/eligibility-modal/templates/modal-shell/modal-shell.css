@@ -1,0 +1,51 @@
+.content {
+  padding: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.content-scrollable {
+  overflow-y: auto;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  justify-content: flex-end;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+}
+
+.close-button {
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--alma-off-black);
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 4px;
+  margin: 0;
+}
+
+.close-button:hover,
+.close-button:focus,
+.close-button:focus-visible {
+  background-color: var(--alma-off-black);
+  outline: 1px solid var(--alma-orange);
+  outline-offset: 2px;
+}
+
+@media screen and (min-width: 800px) {
+  .content-scrollable {
+    max-height: 100vh;
+    overflow: hidden;
+  }
+
+  .content {
+    padding: 32px;
+  }
+}

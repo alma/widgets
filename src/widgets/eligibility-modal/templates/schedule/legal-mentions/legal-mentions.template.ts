@@ -1,5 +1,4 @@
-import { html, type TemplateResult } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { isCredit, isPayLater } from '@/domain/utils/plan-kind'
@@ -16,8 +15,10 @@ import { secondsToMilliseconds } from '@/lib/date'
 import { priceFromCents } from '@/lib/price'
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
+import legalMentionsCss from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.css?inline'
 import { legalMentionsMessages } from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.messages'
-import styles from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.module.css'
+
+export const legalMentionsStyles: CSSResult = unsafeCSS(legalMentionsCss)
 
 export interface LegalMentionsParams {
   currentPlan: EligibilityPlanToDisplay
@@ -34,14 +35,12 @@ const link = (chunks: RichText) =>
     href="https://almapay.com"
     target="_blank"
     rel="noopener noreferrer"
-    class=${classMap({ [styles.disclaimerLink]: true })}
+    class="disclaimer-link"
     >${chunks}</a
   >`
 
 const mail = (chunks: RichText) =>
-  html`<a href="mailto:support@almapay.com" class=${classMap({ [styles.disclaimerLink]: true })}
-    >${chunks}</a
-  >`
+  html`<a href="mailto:support@almapay.com" class="disclaimer-link">${chunks}</a>`
 
 const disclaimer = (currentPlan: EligibilityPlanToDisplay, intl: IntlShape): RichText => {
   const isFrenchTransaction = currentPlan.transaction_country?.toUpperCase() === 'FR'
@@ -129,6 +128,5 @@ export const legalMentionsTemplate = ({
 }: LegalMentionsParams): TemplateResult => {
   const { message, values } = legalMention(currentPlan, intl)
   const text = formatRichText(intl, message, values)
-  const classes = classMap({ [styles.legalMentions]: true })
-  return html`<div class=${classes} data-testid="legal-mentions">${text}</div>`
+  return html`<div class="legal-mentions" data-testid="legal-mentions">${text}</div>`
 }

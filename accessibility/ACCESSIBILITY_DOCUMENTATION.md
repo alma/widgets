@@ -322,7 +322,8 @@ describe('Widget HTML safety', () => {
 ```html
 <!-- The custom element has display: contents, so it adds no box to the host page -->
 <alma-payment-plans>
-  <div id="alma-widget-payment-plans-main-container" data-testid="widget-container">
+  #shadow-root (open)
+  <div class="root widget-container" data-testid="widget-container">
     <!-- All content uses ARIA roles instead of semantic HTML -->
     <div role="region" aria-labelledby="payment-plans-title">
       <!-- Widget content -->

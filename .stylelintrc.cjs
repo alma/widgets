@@ -13,22 +13,20 @@ module.exports = {
     'a11y/no-text-align-justify': true,
     'a11y/selector-pseudo-class-focus': true,
     'selector-class-pattern': null,
-    // Keeps the widget easy to override. master's ID-scoped .sr-only rules are exempt.
-    'selector-max-specificity': [
-      '0,3,0',
-      {
-        ignoreSelectors: [
-          '#alma-widget-payment-plans-main-container',
-          '#alma-widget-modal-main-container',
-        ],
-      },
-    ],
+    // An !important rule wins over every later rule of ours, so no state or variant can change it.
+    'declaration-no-important': true,
+    // Low, even weights let a state or a variant override a rule of ours.
+    'selector-max-specificity': '0,3,0',
     // Bans bare type selectors such as `p`.
     'selector-max-type': [0, { ignore: ['descendant', 'child', 'compounded', 'next-sibling'] }],
-    // Cascade layers and :where() change override order. The widget has no Shadow DOM.
+    // Cascade layers and :where() change override order. A page rule on the host wins over :host.
     'at-rule-disallowed-list': ['layer'],
     'selector-pseudo-class-disallowed-list': ['where', 'host', 'host-context'],
     'selector-pseudo-element-disallowed-list': ['part', 'slotted'],
+    // The --alma- prefix keeps our names apart from the page's.
+    'custom-property-pattern': '^alma-',
+    // rem reads the font size of the page's <html> through the shadow boundary.
+    'unit-disallowed-list': ['rem'],
   },
   ignoreFiles: [
     '**/*.js',
@@ -38,5 +36,7 @@ module.exports = {
     'node_modules/**',
     'build/**',
     'dist/**',
+    // Hostile page CSS for the tests and Storybook, which breaks these rules on purpose.
+    'src/test/fixtures/hostile-page.css',
   ],
 }

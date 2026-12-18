@@ -1,0 +1,15 @@
+.legal-mentions {
+  /* Limit impact on p custom css from external css file */
+  border: none;
+  padding: 4px;
+  text-decoration: none;
+  font-size: var(--alma-font-tiny);
+  font-family: 'Venn', sans-serif;
+  font-weight: var(--alma-weight-normal);
+  color: var(--alma-dark-gray);
+}
+
+.disclaimer-link {
+  color: inherit;
+  text-decoration: none;
+}

@@ -1,5 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from '@storybook/web-components-vite'
-import { userEvent, waitFor } from 'storybook/test'
+import { waitFor } from 'storybook/test'
 
 import type { EligibilityPlan } from '@/domain/plans.types'
 import { ApiMode, Widgets } from '@/index'
@@ -17,7 +17,6 @@ import {
   eligibilityPending,
   eligibilityPlans,
 } from '@/test/msw/eligibility-handlers'
-import { MERCHANT_CSS_MODES, MOBILE_MODES } from '@/test/storybook/storybook-modes.const'
 
 // The stories only use the public API, so they render the same way after the Lit migration
 
@@ -49,12 +48,9 @@ const waitForEligibility = ({ canvasElement }: StoryContext) =>
   })
 
 const meta = {
-  title: 'Widgets/PaymentPlans',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,
-    // No plan cycling, so the snapshots are stable
-    transitionDelay: -1,
   },
   parameters: { msw: { handlers: [eligibilityPlans(mockPlansAllEligible)] } },
   render: ({ apiResponse, transactionCountry, ...options }) => {
@@ -76,61 +72,10 @@ export default meta
 
 type Story = StoryObj<Args>
 
-export const Loading: Story = {
-  parameters: { msw: { handlers: [eligibilityPending()] } },
-  play: async () => {},
-}
-
-export const AllPlansEligible: Story = {
-  parameters: { chromatic: { modes: MOBILE_MODES } },
-}
-
-export const ApiError: Story = {
-  parameters: { msw: { handlers: [eligibilityError()] } },
-}
-
-export const HiddenWhenNotEligible: Story = {
-  args: { plans: configPlans, hideIfNotEligible: true },
-  parameters: { msw: { handlers: [eligibilityPlans(NO_ELIGIBLE_PLAN)] } },
-}
-
-// P1X only shows when the merchant configures it
-export const PayNowActive: Story = {
-  args: { plans: configPlans, suggestedPaymentPlan: 1 },
-}
-
-export const CreditActive: Story = {
-  args: { suggestedPaymentPlan: 10 },
-}
-
-export const IneligiblePlanGrayedOut: Story = {
-  args: { plans: configPlans },
-  parameters: {
-    msw: { handlers: [eligibilityPlans(mockEligibilityWithGrayedOutPlan)] },
-    chromatic: { modes: MERCHANT_CSS_MODES },
-  },
-}
-
-export const NoEligiblePlan: Story = {
-  args: { plans: configPlans },
-  parameters: { msw: { handlers: [eligibilityPlans(NO_ELIGIBLE_PLAN)] } },
-}
-
-export const NotMonochrome: Story = {
-  args: { monochrome: false },
-}
-
-export const HideBorder: Story = {
-  args: { hideBorder: true },
-}
-
-export const KeyboardFocusOnPlan: Story = {
-  play: async (context) => {
-    await waitForEligibility(context)
-    // The Alma logo comes first, then the first plan
-    await userEvent.tab()
-    await userEvent.tab()
-  },
+// The fade at the end of the round, which a snapshot can't catch.
+export const RoundEnd: Story = {
+  args: { transitionDelay: 1000 },
+  parameters: { chromatic: { disableSnapshot: true } },
 }
 
 // Not snapshotted
@@ -142,6 +87,7 @@ export const Playground: Story = {
     transitionDelay: 5500,
     monochrome: true,
     hideBorder: false,
+    inline: false,
     hideIfNotEligible: false,
     suggestedPaymentPlan: 1,
     cards: ['cb', 'visa', 'mastercard', 'amex'],
@@ -158,6 +104,10 @@ export const Playground: Story = {
       options: ['FR', 'BE', 'LU', 'NL', 'IT', 'DE', 'PT', 'ES', 'GB'],
     },
     locale: { control: 'select', options: Object.values(Locale) },
+    inline: {
+      description: 'One line instead of the badge. It rotates until a hover or a focus.',
+      control: 'boolean',
+    },
     cards: {
       description: 'Card logos shown in the modal',
       control: 'check',
