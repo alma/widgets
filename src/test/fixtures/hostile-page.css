@@ -60,10 +60,10 @@ span {
 
 /* Our custom properties */
 :root {
-  --alma-orange: red;
-  --alma-off-black: red;
-  --alma-blue: red;
-  --alma-weight-normal: 900;
+  --alma-orange-alma: red;
+  --alma-text-default: red;
+  --alma-spacing-lg: 100px;
+  --alma-font-weight-regular: 900;
 }
 
 /* Inherited properties on the containers */

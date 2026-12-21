@@ -58,13 +58,6 @@ export const mockPlansAllEligible: EligibilityPlan[] = [
   mockP10XEligiblePlan,
 ]
 
-export const mockPlansWithoutDeferred: EligibilityPlan[] = [
-  mockP2XEligiblePlan,
-  mockP3XEligiblePlanWithFees,
-  mockP4XEligiblePlanWithFees,
-  mockP10XEligiblePlan,
-]
-
 export const mockButtonPlans: EligibilityPlan[] = [
   mockPayLaterOneMonthEligiblePlan,
   mockP1XEligiblePlan,
@@ -127,11 +120,6 @@ export const configPlans: ConfigPlan[] = mockPlansAllEligible.map((plan) => ({
 // Countries with a WarningMessage sentence. UK uses GB's.
 export const warningMessageCountries = ['FR', 'LU', 'BE', 'NL', 'IT', 'DE', 'PT', 'ES', 'GB', 'UK']
 
-// No WarningMessage sentence.
-export const unmappedWarningMessageCountry = 'US'
-
-export const mockP10XEligiblePlanIn = (country: string) => mockP10XEligiblePlan.withCountry(country)
-
 // The plans as the templates receive them.
 const toDisplay = (plans: EligibilityPlan[]): EligibilityPlanToDisplay[] =>
   filterEligibility(plans, configPlans)
@@ -149,9 +137,7 @@ export const mockDisplayPlansNoneEligible: EligibilityPlanToDisplay[] = [
   mockP10XBelowMinDisplayPlan,
 ]
 
-export const mockDisplayPlansSingle: EligibilityPlanToDisplay[] = toDisplay([
-  mockP3XEligiblePlanWithFees,
-])
+const mockDisplayPlansSingle: EligibilityPlanToDisplay[] = toDisplay([mockP3XEligiblePlanWithFees])
 
 export const mockDisplayPlansOneEligible: EligibilityPlanToDisplay[] = [
   ...mockDisplayPlansSingle,

@@ -41,8 +41,7 @@ describe('installmentTemplate', () => {
   it('should make the amount of the first row bold', () => {
     const container = renderInstallment(dueToday, 0)
 
-    const [date, amount] = container.firstElementChild!.children
-    expect(date).toHaveClass('date', { exact: true })
+    const [, amount] = container.firstElementChild!.children
     expect(amount).toHaveClass('amount bold', { exact: true })
   })
 
@@ -57,8 +56,7 @@ describe('installmentTemplate', () => {
   it('should leave the amount of the other rows regular', () => {
     const container = renderInstallment(dueToday, 1)
 
-    const [date, amount] = container.firstElementChild!.children
-    expect(date).toHaveClass('date', { exact: true })
+    const [, amount] = container.firstElementChild!.children
     expect(amount).toHaveClass('amount', { exact: true })
   })
 

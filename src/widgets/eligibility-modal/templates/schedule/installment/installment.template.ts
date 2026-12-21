@@ -29,7 +29,7 @@ export const installmentTemplate = ({
   // No whitespace between the tags, which Prettier would add:
   // the textContent has none, such as "Aujourd'hui151,35 €".
   // prettier-ignore
-  const dateBlock = html`<div class="date">${date}</div>`
+  const dateBlock = html`<div>${date}</div>`
   const amountBlock = html`<div class=${amountClasses}>${amount}</div>`
   // prettier-ignore
   return html`<div class="installment" data-testid="installment-${index}">${dateBlock}${amountBlock}</div>`

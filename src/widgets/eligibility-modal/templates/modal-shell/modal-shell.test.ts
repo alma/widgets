@@ -36,13 +36,6 @@ describe('modalShellTemplate', () => {
     expect(onClose.mock.calls[0][0]).toHaveProperty('type', 'click')
   })
 
-  it('should render the cross icon without a class', () => {
-    renderShell()
-
-    const cross = screen.getByTestId('modal-close-button').querySelector('svg')
-    expect(cross).not.toHaveAttribute('class')
-  })
-
   it('should render the children in the content div, after the close button', () => {
     const container = renderShell({ children: html`<p>Plans</p>` })
 

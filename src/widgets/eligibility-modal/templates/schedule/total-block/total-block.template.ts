@@ -20,11 +20,10 @@ export interface TotalBlockParams {
 }
 
 const p1xFeesTemplate = (label: string, cost: string) =>
-  html`<span>${label}</span><span class="credit-cost">${cost}</span>`
+  html`<span>${label}</span><span>${cost}</span>`
 
 // Unlike the P1X label, the credit label is a bare text node, with no <span>.
-const creditFeesTemplate = (label: string, cost: string) =>
-  html`${label}<span class="credit-cost">${cost}</span>`
+const creditFeesTemplate = (label: string, cost: string) => html`${label}<span>${cost}</span>`
 
 export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): TemplateResult => {
   const creditCost = formatPrice(intl, getTotalCreditCost(currentPlan))
