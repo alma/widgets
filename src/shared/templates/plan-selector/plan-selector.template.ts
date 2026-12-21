@@ -8,6 +8,7 @@ import { isP1X, isPayLaterInDays, isPayLaterInMonths } from '@/domain/utils/plan
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import planSelectorCss from '@/shared/templates/plan-selector/plan-selector.css?inline'
 import { planSelectorMessages } from '@/shared/templates/plan-selector/plan-selector.messages'
+import { cssVars } from '@/shared/utils/css-vars'
 
 export const planSelectorStyles: CSSResult = unsafeCSS(planSelectorCss)
 
@@ -36,9 +37,6 @@ export interface PlanSelectorParams {
 }
 
 const NAVIGATION_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
-
-// The CSS places the indicator for up to 12 plans.
-const MAX_SLIDING_PLANS = 12
 
 // The inline's plan button shows the same name.
 export const getPlanShortName = (plan: EligibilityPlanToDisplay, intl: IntlShape): string => {
@@ -123,7 +121,6 @@ export const planSelectorTemplate = (
     onChange,
     transition = 'slide',
   } = params
-  const slides = plans.length <= MAX_SLIDING_PLANS
 
   const changeTo = (index: number, reason: PlanSelectorChangeReason, event: Event) =>
     index !== current && onChange(index, reason, event)
@@ -179,21 +176,18 @@ export const planSelectorTemplate = (
   const trackClasses = classMap({
     'plan-selector': true,
     ...(className ? { [className]: true } : {}),
-    [`count-${plans.length}`]: slides,
-    [`at-${current}`]: slides,
-    fade: slides && transition === 'fade',
-    'many-plans': !slides,
+    fade: transition === 'fade',
   })
+  const trackVars = cssVars({ '--alma-plan-count': plans.length, '--alma-plan-at': current })
   // The white pill under the selected plan, which slides from one plan to the next.
-  // Past 12 plans, the selected plan takes its look instead.
-  const indicator = slides ? html`<span class="indicator" aria-hidden="true"></span>` : nothing
   return html`<div
     id=${ifDefined(id)}
     class=${trackClasses}
+    ${trackVars}
     role=${selectionFollowsFocus ? 'listbox' : 'group'}
     aria-orientation=${ifDefined(selectionFollowsFocus ? 'horizontal' : undefined)}
     aria-label=${label}
   >
-    ${indicator}${repeat(plans, planKey, planTemplate)}
+    <span class="indicator" aria-hidden="true"></span>${repeat(plans, planKey, planTemplate)}
   </div>`
 }
