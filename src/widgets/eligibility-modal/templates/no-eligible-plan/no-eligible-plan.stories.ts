@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import {
-  type NoEligiblePlanReason,
+  type NoEligiblePlanParams,
   noEligiblePlanStyles,
   noEligiblePlanTemplate,
 } from '@/widgets/eligibility-modal/templates/no-eligible-plan/no-eligible-plan.template'
 
-type NoEligiblePlanArgs = NoEligiblePlanReason
+type NoEligiblePlanArgs = Omit<NoEligiblePlanParams, 'intl'>
 
 const meta: Meta<NoEligiblePlanArgs> = {
   render: (args, { globals }) =>
@@ -20,9 +20,9 @@ export default meta
 type Story = StoryObj<NoEligiblePlanArgs>
 
 // The cart is below a plan's minimum.
-export const MinimumAmount: Story = { args: { minAmount: 50_00 } }
+export const MinimumAmount: Story = { args: { reason: { minAmount: 50_00 } } }
 
 // No plan has a minimum above the cart, such as when the cart is above every maximum.
-export const NoPlan: Story = { args: {} }
+export const NoPlan: Story = { args: { reason: {} } }
 
-export const Failed: Story = { args: { failed: true } }
+export const Failed: Story = { args: { reason: { failed: true } } }

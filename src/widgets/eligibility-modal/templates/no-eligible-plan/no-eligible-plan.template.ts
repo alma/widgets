@@ -15,7 +15,10 @@ export type NoEligiblePlanReason =
   // In cents: the smallest minimum above the cart, when a plan has one.
   | { failed?: false; minAmount?: number }
 
-export type NoEligiblePlanParams = NoEligiblePlanReason & { intl: IntlShape }
+export interface NoEligiblePlanParams {
+  reason: NoEligiblePlanReason
+  intl: IntlShape
+}
 
 const strong = (chunks: RichText) => html`<strong>${chunks}</strong>`
 
@@ -106,10 +109,9 @@ const crossIllustration = html`${withSvgId(
     </svg>`,
 )}`
 
-const textOf = (params: NoEligiblePlanParams): RichText | string => {
-  const { intl } = params
-  if (params.failed) return intl.formatMessage(noEligiblePlanMessages.failed)
-  const { minAmount } = params
+const textOf = ({ reason, intl }: NoEligiblePlanParams): RichText | string => {
+  if (reason.failed) return intl.formatMessage(noEligiblePlanMessages.failed)
+  const { minAmount } = reason
   if (minAmount === undefined) {
     return formatRichText(intl, noEligiblePlanMessages.other, { strong })
   }

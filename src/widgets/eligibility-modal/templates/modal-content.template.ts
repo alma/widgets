@@ -125,8 +125,10 @@ export const modalContentTemplate = ({
     })
 
   if (status === StatusResponse.PENDING) return shell(modalSkeletonTemplate())
-  if (status === StatusResponse.FAILED) return shell(noEligiblePlanTemplate({ failed: true, intl }))
-  if (eligiblePlans.length === 0) return shell(noEligiblePlanTemplate({ minAmount, intl }))
+  if (status === StatusResponse.FAILED)
+    return shell(noEligiblePlanTemplate({ reason: { failed: true }, intl }))
+  if (eligiblePlans.length === 0)
+    return shell(noEligiblePlanTemplate({ reason: { minAmount }, intl }))
 
   // An index out of range falls back to the first plan: the schedule would read a missing plan.
   const planIndex = currentPlanIndex < eligiblePlans.length ? currentPlanIndex : 0

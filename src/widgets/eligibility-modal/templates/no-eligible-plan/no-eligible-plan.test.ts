@@ -12,8 +12,8 @@ import {
 // Whether Intl puts U+202F, U+00A0 or a space depends on the ICU version.
 const normalize = (text: string | null) => (text ?? '').replace(/[\u202f\u00a0]/g, ' ')
 
-const renderScreen = (params: NoEligiblePlanReason = {}) =>
-  renderTemplate(noEligiblePlanTemplate({ ...params, intl: createIntl(Locale.fr) }))
+const renderScreen = (reason: NoEligiblePlanReason = {}) =>
+  renderTemplate(noEligiblePlanTemplate({ reason, intl: createIntl(Locale.fr) }))
 
 const sentence = () => screen.getByRole('alert')
 
@@ -59,8 +59,8 @@ describe('noEligiblePlanTemplate', () => {
 
   it('should point each gradient and filter reference inside its own cross', () => {
     const container = renderTemplate(
-      html`${noEligiblePlanTemplate({ intl: createIntl(Locale.fr) })}
-      ${noEligiblePlanTemplate({ intl: createIntl(Locale.fr) })}`,
+      html`${noEligiblePlanTemplate({ reason: {}, intl: createIntl(Locale.fr) })}
+      ${noEligiblePlanTemplate({ reason: {}, intl: createIntl(Locale.fr) })}`,
     )
 
     const crosses = container.querySelectorAll('svg')

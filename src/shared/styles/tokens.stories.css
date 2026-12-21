@@ -171,3 +171,11 @@
 .spacing-lg {
   width: var(--alma-spacing-lg);
 }
+
+.spacing-xl {
+  width: var(--alma-spacing-xl);
+}
+
+.spacing-2xl {
+  width: var(--alma-spacing-2xl);
+}

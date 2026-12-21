@@ -9,8 +9,8 @@ import {
   noEligiblePlanTemplate,
 } from '@/widgets/eligibility-modal/templates/no-eligible-plan/no-eligible-plan.template'
 
-const renderScreen = (params: NoEligiblePlanReason) =>
-  renderTemplate(noEligiblePlanTemplate({ ...params, intl: createIntl(Locale.fr) }))
+const renderScreen = (reason: NoEligiblePlanReason) =>
+  renderTemplate(noEligiblePlanTemplate({ reason, intl: createIntl(Locale.fr) }))
 
 describe('noEligiblePlanTemplate', () => {
   it.each([

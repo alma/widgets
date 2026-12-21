@@ -66,11 +66,6 @@ export const Pending: Story = {
 // Opened on 4x with fees, as in the mockups.
 export const SeveralPlans: Story = { args: { currentPlanIndex: 3 } }
 
-// P1X has no legal text, so the modal has no footer.
-export const PayNow: Story = {
-  args: { eligiblePlans: mockDisplayPlansAllEligible, currentPlanIndex: 0 },
-}
-
 // No skip links and no footer. The failed request shows the same screen, with its own text.
 export const NoEligiblePlan: Story = {
   args: { eligiblePlans: [], minAmount: 50_00 },
