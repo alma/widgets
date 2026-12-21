@@ -969,6 +969,25 @@ describe('AlmaPaymentPlans behaviour', () => {
         expect(sentence()).toBe('Payez en 3x avec')
       })
 
+      // A browser plays the animations of a line put back in the page again.
+      it('should not fade again when the widget moves in the page', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+        await advanceSeconds(host, 1)
+        const parent = host.parentElement as HTMLElement
+
+        host.remove()
+        parent.append(host)
+        await host.updateComplete
+
+        expect(entering()).toBeNull()
+        expect(leavingGhost()).toBeUndefined()
+        expect(sentence()).toBe('Payez en 3x avec')
+
+        await advanceSeconds(host, 1)
+        expect(entering()).not.toBeNull()
+      })
+
       it('should change the line at once on a key', async () => {
         const host = await mountInline()
 

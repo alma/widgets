@@ -177,6 +177,38 @@ describe('PlanCyclingController', () => {
       expect(host.cycling.previous).toBeUndefined()
     })
 
+    it('should forget the previous value on a reconnect, and keep the count', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+      host.remove()
+
+      document.body.append(host)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(1)
+    })
+
+    it('should forget the previous value when the values change', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.iterateValues = []
+      host.requestUpdate()
+      await host.updateComplete
+
+      expect(host.cycling.previous).toBeUndefined()
+    })
+
+    it('should keep the previous value through an update that changes nothing', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.requestUpdate()
+      await host.updateComplete
+
+      expect(host.cycling.previous).toBe(100)
+    })
+
     it('should count no step with one value', async () => {
       const host = appendHost([100], 1000)
 

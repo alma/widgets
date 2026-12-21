@@ -123,7 +123,12 @@ export class PlanCyclingController implements ReactiveController {
     return [iterateValues.join(), transitionDelay, endless, prefersReducedMotion()].join('|')
   }
 
+  // A reconnect or a reload builds the line again, which would replay a fade that already ran.
   private sync(): void {
+    if (this.stepFrom !== undefined) {
+      this.stepFrom = undefined
+      this.host.requestUpdate()
+    }
     this.stop()
     this.start()
     this.lastSyncKey = this.syncKey()
