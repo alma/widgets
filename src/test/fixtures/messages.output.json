@@ -714,13 +714,13 @@
         "accessibility.visa-card.aria-label": "Visa card accepted",
         "credit-features.credit-cost-display": "[creditCost] (APR [annualPercentageRate])",
         "credit-features.total-credit-cost": "Of which cost of credit (incl. VAT)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] installments</strong> of [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] installments</strong>",
         "eligibility-modal.no-eligibility": "Oops, looks like the simulation didn't work.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "No plan can be proposed; the minimum amount must be <strong>greater than [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "This product is not eligible for <strong>any financing plan</strong>.",
+        "eligibility-modal.subtitle": "When it's time to pay, choose Alma and enjoy fast payment processing and flexible payment terms.",
+        "eligibility-modal.title": "Pay at your own <em>pace</em> with Alma",
         "installments.today": "Today",
         "installments.total-amount": "Total",
         "installments.total-fees": "Of which costs (incl. VAT)",
@@ -850,9 +850,7 @@
     },
     "fr-FR": {
       "catalogue": "fr",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "Carte American Express acceptée",
         "accessibility.animation-control-instructions": "Animation automatique des plans de paiement active. Survolez ou naviguez avec les flèches pour arrêter l'animation.",
@@ -1006,9 +1004,7 @@
     },
     "fr": {
       "catalogue": "fr",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "Carte American Express acceptée",
         "accessibility.animation-control-instructions": "Animation automatique des plans de paiement active. Survolez ou naviguez avec les flèches pour arrêter l'animation.",
@@ -1162,9 +1158,7 @@
     },
     "de-DE": {
       "catalogue": "de",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express-Karte akzeptiert",
         "accessibility.animation-control-instructions": "Automatische Animation der Zahlungspläne aktiv. Bewegen Sie den Mauszeiger über oder navigieren Sie mit den Pfeiltasten, um die Animation zu stoppen.",
@@ -1182,13 +1176,13 @@
         "accessibility.visa-card.aria-label": "Visa-Karte wird akzeptiert",
         "credit-features.credit-cost-display": "[creditCost] (effektiver Jahreszins [annualPercentageRate])",
         "credit-features.total-credit-cost": "Davon Kreditkosten",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] Raten</strong> zu je [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] Raten</strong>",
         "eligibility-modal.no-eligibility": "Ups, die Prüfung hat anscheinend nicht funktioniert.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Es kann kein Plan vorgeschlagen werden, da der Mindestbetrag <strong>über [minAmount]</strong> liegen muss.",
+        "eligibility-modal.no-eligibility-other": "Für dieses Produkt gibt es <strong>keine Finanzierungsmöglichkeiten</strong>.",
+        "eligibility-modal.subtitle": "Entscheiden Sie sich beim Bezahlen für Alma und profitieren Sie von einer schnellen Zahlung und flexiblen Zahlungsfristen.",
+        "eligibility-modal.title": "Bezahlen Sie in Ihrem eigenen <em>Tempo</em> mit Alma",
         "installments.today": "Heute",
         "installments.total-amount": "Gesamtsumme",
         "installments.total-fees": "Davon Kosten",
@@ -1318,9 +1312,7 @@
     },
     "de": {
       "catalogue": "de",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express-Karte akzeptiert",
         "accessibility.animation-control-instructions": "Automatische Animation der Zahlungspläne aktiv. Bewegen Sie den Mauszeiger über oder navigieren Sie mit den Pfeiltasten, um die Animation zu stoppen.",
@@ -1338,13 +1330,13 @@
         "accessibility.visa-card.aria-label": "Visa-Karte wird akzeptiert",
         "credit-features.credit-cost-display": "[creditCost] (effektiver Jahreszins [annualPercentageRate])",
         "credit-features.total-credit-cost": "Davon Kreditkosten",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] Raten</strong> zu je [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] Raten</strong>",
         "eligibility-modal.no-eligibility": "Ups, die Prüfung hat anscheinend nicht funktioniert.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Es kann kein Plan vorgeschlagen werden, da der Mindestbetrag <strong>über [minAmount]</strong> liegen muss.",
+        "eligibility-modal.no-eligibility-other": "Für dieses Produkt gibt es <strong>keine Finanzierungsmöglichkeiten</strong>.",
+        "eligibility-modal.subtitle": "Entscheiden Sie sich beim Bezahlen für Alma und profitieren Sie von einer schnellen Zahlung und flexiblen Zahlungsfristen.",
+        "eligibility-modal.title": "Bezahlen Sie in Ihrem eigenen <em>Tempo</em> mit Alma",
         "installments.today": "Heute",
         "installments.total-amount": "Gesamtsumme",
         "installments.total-fees": "Davon Kosten",
@@ -1474,9 +1466,7 @@
     },
     "it": {
       "catalogue": "it",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "Carta American Express accettata",
         "accessibility.animation-control-instructions": "L'animazione automatica dei piani di pagamento è attiva. Passare il mouse sopra o navigare con le frecce per fermare l'animazione.",
@@ -1494,13 +1484,13 @@
         "accessibility.visa-card.aria-label": "Carta Visa accettata",
         "credit-features.credit-cost-display": "[creditCost] (TAEG [annualPercentageRate])",
         "credit-features.total-credit-cost": "Di cui costo del credito (IVA inclusa)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] scadenze</strong> di [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] scadenze</strong>",
         "eligibility-modal.no-eligibility": "Ops, sembra che qualcosa non abbia funzionato.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Non è possibile proporre alcun piano: l'importo minimo deve essere <strong>superiore a [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Questo prodotto non è idoneo per <strong>alcun piano di finanziamento</strong>.",
+        "eligibility-modal.subtitle": "Al momento del pagamento, scegli Alma e approfitta di un pagamento veloce e di scadenze flessibili.",
+        "eligibility-modal.title": "Paga secondo i tuoi <em>ritmi</em> con Alma",
         "installments.today": "Oggi",
         "installments.total-amount": "Totale",
         "installments.total-fees": "Di cui commissioni",
@@ -1630,9 +1620,7 @@
     },
     "it-IT": {
       "catalogue": "it",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "Carta American Express accettata",
         "accessibility.animation-control-instructions": "L'animazione automatica dei piani di pagamento è attiva. Passare il mouse sopra o navigare con le frecce per fermare l'animazione.",
@@ -1650,13 +1638,13 @@
         "accessibility.visa-card.aria-label": "Carta Visa accettata",
         "credit-features.credit-cost-display": "[creditCost] (TAEG [annualPercentageRate])",
         "credit-features.total-credit-cost": "Di cui costo del credito (IVA inclusa)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] scadenze</strong> di [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] scadenze</strong>",
         "eligibility-modal.no-eligibility": "Ops, sembra che qualcosa non abbia funzionato.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Non è possibile proporre alcun piano: l'importo minimo deve essere <strong>superiore a [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Questo prodotto non è idoneo per <strong>alcun piano di finanziamento</strong>.",
+        "eligibility-modal.subtitle": "Al momento del pagamento, scegli Alma e approfitta di un pagamento veloce e di scadenze flessibili.",
+        "eligibility-modal.title": "Paga secondo i tuoi <em>ritmi</em> con Alma",
         "installments.today": "Oggi",
         "installments.total-amount": "Totale",
         "installments.total-fees": "Di cui commissioni",
@@ -1786,9 +1774,7 @@
     },
     "es": {
       "catalogue": "es",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "Se acepta la tarjeta American Express",
         "accessibility.animation-control-instructions": "La animación automática de los planes de pago está activa. Pase el ratón por encima o desplácese con las flechas para detener la animación.",
@@ -1806,13 +1792,13 @@
         "accessibility.visa-card.aria-label": "Se acepta tarjeta Visa",
         "credit-features.credit-cost-display": "[creditCost] (TAE [annualPercentageRate])",
         "credit-features.total-credit-cost": "Del cual, coste del crédito (IVA incluido)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] plazos</strong> de [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] plazos</strong>",
         "eligibility-modal.no-eligibility": "Uy, parece que la simulación no ha funcionado.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "No se puede proponer ningún plan; el importe mínimo debe ser <strong>superior a [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Este producto no puede acogerse a <strong>ningún plan de financiación</strong>.",
+        "eligibility-modal.subtitle": "A la hora de pagar, elige Alma y disfruta de un pago rápido y de plazos flexibles.",
+        "eligibility-modal.title": "Paga a tu <em>ritmo</em> con Alma",
         "installments.today": "Hoy",
         "installments.total-amount": "Total",
         "installments.total-fees": "De los cuales, costes administativos (IVA incluido)",
@@ -1942,9 +1928,7 @@
     },
     "es-ES": {
       "catalogue": "es",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "Se acepta la tarjeta American Express",
         "accessibility.animation-control-instructions": "La animación automática de los planes de pago está activa. Pase el ratón por encima o desplácese con las flechas para detener la animación.",
@@ -1962,13 +1946,13 @@
         "accessibility.visa-card.aria-label": "Se acepta tarjeta Visa",
         "credit-features.credit-cost-display": "[creditCost] (TAE [annualPercentageRate])",
         "credit-features.total-credit-cost": "Del cual, coste del crédito (IVA incluido)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] plazos</strong> de [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] plazos</strong>",
         "eligibility-modal.no-eligibility": "Uy, parece que la simulación no ha funcionado.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "No se puede proponer ningún plan; el importe mínimo debe ser <strong>superior a [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Este producto no puede acogerse a <strong>ningún plan de financiación</strong>.",
+        "eligibility-modal.subtitle": "A la hora de pagar, elige Alma y disfruta de un pago rápido y de plazos flexibles.",
+        "eligibility-modal.title": "Paga a tu <em>ritmo</em> con Alma",
         "installments.today": "Hoy",
         "installments.total-amount": "Total",
         "installments.total-fees": "De los cuales, costes administativos (IVA incluido)",
@@ -2098,9 +2082,7 @@
     },
     "pt": {
       "catalogue": "pt",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "Aceita cartão American Express",
         "accessibility.animation-control-instructions": "A animação automática dos planos de pagamento está ativa. Passe o rato por cima ou navegue com as setas para parar a animação.",
@@ -2118,13 +2100,13 @@
         "accessibility.visa-card.aria-label": "Aceita cartão Visa",
         "credit-features.credit-cost-display": "[creditCost] (TAEG [annualPercentageRate])",
         "credit-features.total-credit-cost": "Dos quais custo do crédito (incl. IVA)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] prestações</strong> de [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] prestações</strong>",
         "eligibility-modal.no-eligibility": "Ups, parece que a simulação não funcionou.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Não é possível propor nenhum plano; o montante mínimo deve ser <strong>superior a [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Este produto não é elegível para <strong>nenhum plano de financiamento</strong>.",
+        "eligibility-modal.subtitle": "Na hora de pagar, opte pela Alma e desfrute de um pagamento rápido e de prestações flexíveis.",
+        "eligibility-modal.title": "Pague ao seu <em>ritmo</em> com a Alma",
         "installments.today": "Hoje",
         "installments.total-amount": "Total",
         "installments.total-fees": "Das quais comissões (incl. IVA)",
@@ -2254,9 +2236,7 @@
     },
     "pt-PT": {
       "catalogue": "pt",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "Aceita cartão American Express",
         "accessibility.animation-control-instructions": "A animação automática dos planos de pagamento está ativa. Passe o rato por cima ou navegue com as setas para parar a animação.",
@@ -2274,13 +2254,13 @@
         "accessibility.visa-card.aria-label": "Aceita cartão Visa",
         "credit-features.credit-cost-display": "[creditCost] (TAEG [annualPercentageRate])",
         "credit-features.total-credit-cost": "Dos quais custo do crédito (incl. IVA)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] prestações</strong> de [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] prestações</strong>",
         "eligibility-modal.no-eligibility": "Ups, parece que a simulação não funcionou.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Não é possível propor nenhum plano; o montante mínimo deve ser <strong>superior a [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Este produto não é elegível para <strong>nenhum plano de financiamento</strong>.",
+        "eligibility-modal.subtitle": "Na hora de pagar, opte pela Alma e desfrute de um pagamento rápido e de prestações flexíveis.",
+        "eligibility-modal.title": "Pague ao seu <em>ritmo</em> com a Alma",
         "installments.today": "Hoje",
         "installments.total-amount": "Total",
         "installments.total-fees": "Das quais comissões (incl. IVA)",
@@ -2410,9 +2390,7 @@
     },
     "nl": {
       "catalogue": "nl",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express kaart geaccepteerd",
         "accessibility.animation-control-instructions": "Automatische animatie van betalingsplannen is actief. Beweeg erover of navigeer met de pijltjes om de animatie te stoppen.",
@@ -2430,13 +2408,13 @@
         "accessibility.visa-card.aria-label": "Visa-kaart geaccepteerd",
         "credit-features.credit-cost-display": "[creditCost] (JKP [annualPercentageRate])",
         "credit-features.total-credit-cost": "Waarvan kredietkosten (incl. BTW)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] termijnen</strong> van [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] termijnen</strong>",
         "eligibility-modal.no-eligibility": "Oeps, het lijkt erop dat de simulatie niet werkte.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Er kan geen plan worden voorgesteld; het minimumbedrag moet <strong>hoger zijn dan [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Voor dit product geldt <strong>geen enkele financieringsregeling</strong>.",
+        "eligibility-modal.subtitle": "Kies bij het afrekenen voor Alma en profiteer van een snelle betaling en flexibele termijnen.",
+        "eligibility-modal.title": "Betaal in je eigen <em>tempo</em> met Alma",
         "installments.today": "Vandaag",
         "installments.total-amount": "Totaal",
         "installments.total-fees": "Waarvan kosten (incl. BTW)",
@@ -2566,9 +2544,7 @@
     },
     "nl-NL": {
       "catalogue": "nl",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express kaart geaccepteerd",
         "accessibility.animation-control-instructions": "Automatische animatie van betalingsplannen is actief. Beweeg erover of navigeer met de pijltjes om de animatie te stoppen.",
@@ -2586,13 +2562,13 @@
         "accessibility.visa-card.aria-label": "Visa-kaart geaccepteerd",
         "credit-features.credit-cost-display": "[creditCost] (JKP [annualPercentageRate])",
         "credit-features.total-credit-cost": "Waarvan kredietkosten (incl. BTW)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] termijnen</strong> van [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] termijnen</strong>",
         "eligibility-modal.no-eligibility": "Oeps, het lijkt erop dat de simulatie niet werkte.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Er kan geen plan worden voorgesteld; het minimumbedrag moet <strong>hoger zijn dan [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Voor dit product geldt <strong>geen enkele financieringsregeling</strong>.",
+        "eligibility-modal.subtitle": "Kies bij het afrekenen voor Alma en profiteer van een snelle betaling en flexibele termijnen.",
+        "eligibility-modal.title": "Betaal in je eigen <em>tempo</em> met Alma",
         "installments.today": "Vandaag",
         "installments.total-amount": "Totaal",
         "installments.total-fees": "Waarvan kosten (incl. BTW)",
@@ -2722,9 +2698,7 @@
     },
     "nl-BE": {
       "catalogue": "nl",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express kaart geaccepteerd",
         "accessibility.animation-control-instructions": "Automatische animatie van betalingsplannen is actief. Beweeg erover of navigeer met de pijltjes om de animatie te stoppen.",
@@ -2742,13 +2716,13 @@
         "accessibility.visa-card.aria-label": "Visa-kaart geaccepteerd",
         "credit-features.credit-cost-display": "[creditCost] (JKP [annualPercentageRate])",
         "credit-features.total-credit-cost": "Waarvan kredietkosten (incl. BTW)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] termijnen</strong> van [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] termijnen</strong>",
         "eligibility-modal.no-eligibility": "Oeps, het lijkt erop dat de simulatie niet werkte.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "Er kan geen plan worden voorgesteld; het minimumbedrag moet <strong>hoger zijn dan [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "Voor dit product geldt <strong>geen enkele financieringsregeling</strong>.",
+        "eligibility-modal.subtitle": "Kies bij het afrekenen voor Alma en profiteer van een snelle betaling en flexibele termijnen.",
+        "eligibility-modal.title": "Betaal in je eigen <em>tempo</em> met Alma",
         "installments.today": "Vandaag",
         "installments.total-amount": "Totaal",
         "installments.total-fees": "Waarvan kosten (incl. BTW)",
@@ -2878,9 +2852,7 @@
     },
     "FR": {
       "catalogue": "en",
-      "errorCodes": [
-        "MISSING_TRANSLATION"
-      ],
+      "errorCodes": [],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express card accepted",
         "accessibility.animation-control-instructions": "Automatic animation of payment plans active. Hover or navigate with the arrows to stop animation.",
@@ -2898,13 +2870,13 @@
         "accessibility.visa-card.aria-label": "Visa card accepted",
         "credit-features.credit-cost-display": "[creditCost] (APR [annualPercentageRate])",
         "credit-features.total-credit-cost": "Of which cost of credit (incl. VAT)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] installments</strong> of [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] installments</strong>",
         "eligibility-modal.no-eligibility": "Oops, looks like the simulation didn't work.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "No plan can be proposed; the minimum amount must be <strong>greater than [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "This product is not eligible for <strong>any financing plan</strong>.",
+        "eligibility-modal.subtitle": "When it's time to pay, choose Alma and enjoy fast payment processing and flexible payment terms.",
+        "eligibility-modal.title": "Pay at your own <em>pace</em> with Alma",
         "installments.today": "Today",
         "installments.total-amount": "Total",
         "installments.total-fees": "Of which costs (incl. VAT)",
@@ -3040,8 +3012,7 @@
     "xx": {
       "catalogue": "en",
       "errorCodes": [
-        "MISSING_DATA",
-        "MISSING_TRANSLATION"
+        "MISSING_DATA"
       ],
       "messages": {
         "accessibility.amex-card.aria-label": "American Express card accepted",
@@ -3060,13 +3031,13 @@
         "accessibility.visa-card.aria-label": "Visa card accepted",
         "credit-features.credit-cost-display": "[creditCost] (APR [annualPercentageRate])",
         "credit-features.total-credit-cost": "Of which cost of credit (incl. VAT)",
-        "eligibility-modal.more-installments": "<strong>+ [count] échéances</strong> de [amount]",
-        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] échéances</strong>",
+        "eligibility-modal.more-installments": "<strong>+ [count] installments</strong> of [amount]",
+        "eligibility-modal.more-installments-no-amount": "<strong>+ [count] installments</strong>",
         "eligibility-modal.no-eligibility": "Oops, looks like the simulation didn't work.",
-        "eligibility-modal.no-eligibility-min-amount": "Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à [minAmount]</strong>.",
-        "eligibility-modal.no-eligibility-other": "Ce produit n'est éligible à <strong>aucun plan de financement</strong>.",
-        "eligibility-modal.subtitle": "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
-        "eligibility-modal.title": "Payez à votre <em>rythme</em> avec Alma",
+        "eligibility-modal.no-eligibility-min-amount": "No plan can be proposed; the minimum amount must be <strong>greater than [minAmount]</strong>.",
+        "eligibility-modal.no-eligibility-other": "This product is not eligible for <strong>any financing plan</strong>.",
+        "eligibility-modal.subtitle": "When it's time to pay, choose Alma and enjoy fast payment processing and flexible payment terms.",
+        "eligibility-modal.title": "Pay at your own <em>pace</em> with Alma",
         "installments.today": "Today",
         "installments.total-amount": "Total",
         "installments.total-fees": "Of which costs (incl. VAT)",
