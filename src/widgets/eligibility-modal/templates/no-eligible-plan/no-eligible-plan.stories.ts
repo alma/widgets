@@ -24,3 +24,5 @@ export const MinimumAmount: Story = { args: { minAmount: 50_00 } }
 
 // No plan has a minimum above the cart, such as when the cart is above every maximum.
 export const NoPlan: Story = { args: {} }
+
+export const Failed: Story = { args: { failed: true } }

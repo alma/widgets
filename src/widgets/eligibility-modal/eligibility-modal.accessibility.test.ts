@@ -62,7 +62,7 @@ type ModalState = {
   show: () => Promise<unknown>
 }
 
-// The states of modal-content.stories.ts, from the plans of the request.
+// The states of the modal, from the plans of the request.
 const STATES: ModalState[] = [
   {
     name: 'pending',

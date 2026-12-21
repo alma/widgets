@@ -71,10 +71,7 @@ export const PayNow: Story = {
   args: { eligiblePlans: mockDisplayPlansAllEligible, currentPlanIndex: 0 },
 }
 
+// No skip links and no footer. The failed request shows the same screen, with its own text.
 export const NoEligiblePlan: Story = {
   args: { eligiblePlans: [], minAmount: 50_00 },
-}
-
-export const Failed: Story = {
-  args: { eligiblePlans: [], status: StatusResponse.FAILED },
 }
