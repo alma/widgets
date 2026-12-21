@@ -52,7 +52,7 @@ const TAGS = [
 const CATALOGUE_NAMES = ['en', 'fr', 'es', 'it', 'de', 'pt', 'nl']
 const PLURAL_VALUES = [0, 1, 2]
 const TEXT_VALUE = (name) => `[${name}]`
-const RICH_TEXT_TAGS = ['strong', 'link', 'mail']
+const RICH_TEXT_TAGS = ['strong', 'em', 'link', 'mail']
 
 const CURRENCY = { style: 'currency', currency: 'EUR' }
 const PRECISE_CURRENCY = { minimumFractionDigits: 2, maximumFractionDigits: 2, ...CURRENCY }
