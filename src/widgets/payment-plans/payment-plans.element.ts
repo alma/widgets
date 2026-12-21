@@ -50,7 +50,6 @@ type ModalCloseEvent = MouseEvent | KeyboardEvent
 
 interface PlanLists {
   eligiblePlans: EligibilityPlanToDisplay[]
-  plansToDisplay: EligibilityPlanToDisplay[]
   eligiblePlanKeys: number[]
 }
 
@@ -152,14 +151,11 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
   private get planLists(): PlanLists {
     const { plans } = this.eligibility
     if (this.planListsCache?.plans !== plans) {
-      // filterEligibility hides the plans that are ineligible for another reason than the amount.
-      const plansToDisplay = plans.filter((plan) => !plan.hidden)
       this.planListsCache = {
         plans,
         lists: {
           eligiblePlans: filterEligiblePlans(plans),
-          plansToDisplay,
-          eligiblePlanKeys: plansToDisplay.reduce<number[]>(
+          eligiblePlanKeys: plans.reduce<number[]>(
             (keys, plan, index) => (plan.eligible ? [...keys, index] : keys),
             [],
           ),
@@ -174,7 +170,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
   }
 
   private get plansToDisplay(): EligibilityPlanToDisplay[] {
-    return this.planLists.plansToDisplay
+    return this.eligibility.plans
   }
 
   private get eligiblePlanKeys(): number[] {

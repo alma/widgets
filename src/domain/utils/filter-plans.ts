@@ -35,6 +35,11 @@ const findConfigPlan = (plan: EligibilityPlan, configPlans: ConfigPlan[]) =>
         deferredDaysOf(configPlan.deferredMonths, configPlan.deferredDays),
   )
 
+const getConfigAmountRange = (
+  plan: EligibilityPlan,
+  configPlans?: ConfigPlan[],
+): AmountRange | undefined => (configPlans ? findConfigPlan(plan, configPlans) : {})
+
 const isDisplayable = (plan: EligibilityPlan) =>
   plan.eligible || getConstraintsAmountRange(plan) !== undefined
 
@@ -54,15 +59,11 @@ const filterEligibility = (
   eligibilities: EligibilityPlan[],
   configPlans?: ConfigPlan[],
 ): EligibilityPlanToDisplay[] => {
-  if (!configPlans) {
-    return eligibilities
-      .filter((plan) => !isP1X(plan))
-      .map((plan) => (isDisplayable(plan) ? toDisplayPlan(plan, {}) : { ...plan, hidden: true }))
-  }
-  return eligibilities.map((plan) => {
-    const configPlan = findConfigPlan(plan, configPlans)
-    if (!configPlan) return { ...plan, eligible: false, hidden: true }
-    return { ...toDisplayPlan(plan, configPlan), hidden: !isDisplayable(plan) }
+  // Without the merchant's config plans, the widget offers every plan but P1X.
+  const candidatePlans = configPlans ? eligibilities : eligibilities.filter((plan) => !isP1X(plan))
+  return candidatePlans.filter(isDisplayable).flatMap((plan) => {
+    const configRange = getConfigAmountRange(plan, configPlans)
+    return configRange ? [toDisplayPlan(plan, configRange)] : []
   })
 }
 
