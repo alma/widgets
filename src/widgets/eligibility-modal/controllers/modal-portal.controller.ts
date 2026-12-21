@@ -43,6 +43,9 @@ export class ModalPortalController implements ReactiveController {
 
   private afterOpenFrame: number | null = null
 
+  // Null until hostConnected, which the element skips while its locale is invalid.
+  private clickRoot: HTMLElement | DocumentFragment | null = null
+
   // False after a press, release or click in the content; each backdrop click resets it. So only a
   // press and a release that are both on the backdrop close.
   private shouldClose: boolean | null = null
@@ -73,6 +76,8 @@ export class ModalPortalController implements ReactiveController {
   // Moving the host takes its open dialog out of the top layer,
   // even when it is back in the same task and keeps its modal open.
   hostConnected(): void {
+    this.clickRoot = this.host.renderRoot
+    this.clickRoot.addEventListener('click', this.keepClickInside)
     if (!this.opened) return
     this.dialog.close()
     if (!this.showAsModal()) {
@@ -83,6 +88,8 @@ export class ModalPortalController implements ReactiveController {
   }
 
   hostDisconnected(): void {
+    this.clickRoot?.removeEventListener('click', this.keepClickInside)
+    this.clickRoot = null
     // A host moved in the same task is connected again by then, and keeps its modal open.
     queueMicrotask(() => {
       if (!this.host.isConnected) {
@@ -181,6 +188,16 @@ export class ModalPortalController implements ReactiveController {
       return
     }
     this.focusDialog()
+  }
+
+  // The host can sit in a merchant's product card or link, so the dialog's clicks end here and only
+  // its own links open. On the render root, because a close removes the dialog's listeners mid-click.
+  private readonly keepClickInside = (event: Event): void => {
+    event.stopPropagation()
+    const isOwnLink = event
+      .composedPath()
+      .some((node) => node instanceof HTMLAnchorElement && this.dialog.contains(node))
+    if (!isOwnLink) event.preventDefault()
   }
 
   // One list for both directions, so a listener can't be added without being removed.
