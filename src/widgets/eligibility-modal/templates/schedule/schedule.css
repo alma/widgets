@@ -3,6 +3,11 @@
   outline-offset: -2px;
 }
 
+/* A click in the schedule focuses it too. */
+.schedule-container:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
+
 .schedule {
   margin: 0;
   padding: 0;

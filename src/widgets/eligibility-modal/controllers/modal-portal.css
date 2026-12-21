@@ -39,9 +39,14 @@
   height: 100%;
 }
 
-.modal:focus,
-.modal:focus-visible {
-  outline: 1px solid var(--alma-orange);
+.modal:focus {
+  outline: 2px solid var(--alma-border-focus);
+  outline-offset: -2px;
+}
+
+/* The modal focuses its dialog on open, so a mouse open would keep the ring. */
+.modal:focus:not(:focus-visible) {
+  outline-color: transparent;
 }
 
 /* The same height for every plan: the content scrolls when the legal text is long.

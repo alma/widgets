@@ -432,6 +432,38 @@ describe('the modal opened from the PaymentPlans widget', () => {
   )
 })
 
+describe('the focus ring of the dialog', () => {
+  const knowMore = () =>
+    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>('.know-more')!
+  const dialog = () => shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog')!
+
+  beforeEach(async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    await vi.waitFor(() => expect(knowMore()).not.toBeNull())
+  })
+
+  it.each([
+    ['a click', () => userEvent.click(knowMore()), false],
+    [
+      'the keyboard',
+      () => {
+        knowMore().focus()
+        return userEvent.keyboard('{Enter}')
+      },
+      true,
+    ],
+  ])(
+    'should show the ring of the dialog that %s opened only for the keyboard',
+    async (_name, open, shown) => {
+      await open()
+      await vi.waitFor(() => expect(deepActiveElement()).toBe(dialog()))
+
+      expect(window.getComputedStyle(dialog()).outlineColor !== 'rgba(0, 0, 0, 0)').toBe(shown)
+    },
+  )
+})
+
 describe('Tab through the PaymentPlans widget', () => {
   it('should go from the page into the shadow root: the selected plan, then the know-more link', async () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
