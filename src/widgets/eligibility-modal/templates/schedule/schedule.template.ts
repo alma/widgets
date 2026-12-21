@@ -1,5 +1,4 @@
 import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
-import { ifDefined } from 'lit/directives/if-defined.js'
 
 import type { EligibilityPlanToDisplay, PaymentPlan } from '@/domain/plans.types'
 import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
@@ -33,7 +32,6 @@ export const scheduleStyles: CSSResultGroup = [
 
 export interface ScheduleParams {
   currentPlan: EligibilityPlanToDisplay
-  id?: string
   intl: IntlShape
 }
 
@@ -56,7 +54,7 @@ const scheduleRows = (installments: PaymentPlan[], intl: IntlShape): TemplateRes
   ]
 }
 
-export const scheduleTemplate = ({ currentPlan, id, intl }: ScheduleParams): TemplateResult => {
+export const scheduleTemplate = ({ currentPlan, intl }: ScheduleParams): TemplateResult => {
   const installments = scheduleRows(currentPlan?.payment_plan || [], intl)
   // P1X has no warning. The legal mentions sit in the modal's footer.
   const warning = requiresLegalDisclosure(currentPlan)
@@ -64,7 +62,7 @@ export const scheduleTemplate = ({ currentPlan, id, intl }: ScheduleParams): Tem
     : nothing
   const title = intl.formatMessage(scheduleMessages.scheduleTitle)
   return html`<div
-    id=${ifDefined(id)}
+    id="payment-schedule"
     class="schedule-container"
     role="region"
     aria-labelledby="payment-schedule-title"

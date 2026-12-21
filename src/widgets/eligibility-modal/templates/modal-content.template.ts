@@ -1,4 +1,4 @@
-import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
+import { type CSSResultGroup, html, type TemplateResult, unsafeCSS } from 'lit'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
@@ -59,7 +59,6 @@ export interface ModalContentParams {
   // Among the eligible plans.
   currentPlanIndex: number
   setCurrentPlanIndex: (index: number) => void
-  // In cents: the smallest minimum above the cart, when no plan is eligible.
   minAmount?: number
   cards?: Card[]
   onClose: (event: MouseEvent) => void
@@ -67,23 +66,19 @@ export interface ModalContentParams {
 }
 
 type PlanCardParams = Pick<ModalContentParams, 'eligiblePlans' | 'setCurrentPlanIndex' | 'intl'> & {
-  currentPlan: EligibilityPlanToDisplay
   planIndex: number
 }
 
-const skipLinksOf = (intl: IntlShape): SkipLink[] =>
-  [
-    { href: '#payment-plans', message: modalContentMessages.skipToPaymentPlans },
-    { href: '#payment-schedule', message: modalContentMessages.skipToPaymentSchedule },
-  ].map(({ href, message }) => ({
-    href,
-    labelId: message.id,
-    defaultMessage: intl.formatMessage(message),
-  }))
+const skipLinksOf = (intl: IntlShape): SkipLink[] => [
+  { href: '#payment-plans', label: intl.formatMessage(modalContentMessages.skipToPaymentPlans) },
+  {
+    href: '#payment-schedule',
+    label: intl.formatMessage(modalContentMessages.skipToPaymentSchedule),
+  },
+]
 
 const planCardTemplate = ({
   eligiblePlans,
-  currentPlan,
   planIndex,
   setCurrentPlanIndex,
   intl,
@@ -106,7 +101,7 @@ const planCardTemplate = ({
       </div>
       ${planSelector}
     </div>
-    ${scheduleTemplate({ id: 'payment-schedule', currentPlan, intl })}
+    ${scheduleTemplate({ currentPlan: eligiblePlans[planIndex], intl })}
   </div>`
 }
 
@@ -120,42 +115,27 @@ export const modalContentTemplate = ({
   onClose,
   intl,
 }: ModalContentParams): TemplateResult => {
-  // An index out of range falls back to the first plan: the schedule would read a missing plan.
-  const planIndex = currentPlanIndex < eligiblePlans.length ? currentPlanIndex : 0
-  const currentPlan = eligiblePlans[planIndex] as EligibilityPlanToDisplay | undefined
-  const isLoaded = status === StatusResponse.SUCCESS
-
-  let statusContent: unknown = nothing
-  if (status === StatusResponse.PENDING) {
-    statusContent = modalSkeletonTemplate()
-  } else if (status === StatusResponse.FAILED) {
-    statusContent = noEligiblePlanTemplate({ failed: true, intl })
-  } else if (isLoaded && !currentPlan) {
-    statusContent = noEligiblePlanTemplate({ minAmount, intl })
-  } else if (isLoaded && currentPlan) {
-    statusContent = planCardTemplate({
-      eligiblePlans,
-      currentPlan,
-      planIndex,
-      setCurrentPlanIndex,
+  const header = modalHeaderTemplate({ cards, intl })
+  const shell = (content: TemplateResult, skipLinks?: TemplateResult, footer?: TemplateResult) =>
+    modalShellTemplate({
+      onClose,
+      children: html`${skipLinks} ${header} ${content}`,
+      footer,
       intl,
     })
-  }
 
-  // The skip links lead to the plans and the schedule, so they only come with them.
-  const skipLinks =
-    isLoaded && currentPlan ? skipLinksTemplate({ skipLinks: skipLinksOf(intl), intl }) : nothing
+  if (status === StatusResponse.PENDING) return shell(modalSkeletonTemplate())
+  if (status === StatusResponse.FAILED) return shell(noEligiblePlanTemplate({ failed: true, intl }))
+  if (eligiblePlans.length === 0) return shell(noEligiblePlanTemplate({ minAmount, intl }))
 
-  // P1X has no legal text, so no footer.
-  const footer =
-    isLoaded && currentPlan && requiresLegalDisclosure(currentPlan)
-      ? legalFooterTemplate({ currentPlan, intl })
-      : nothing
-
-  return modalShellTemplate({
-    onClose,
-    children: html`${skipLinks} ${modalHeaderTemplate({ cards, intl })} ${statusContent}`,
-    footer,
-    intl,
-  })
+  // An index out of range falls back to the first plan: the schedule would read a missing plan.
+  const planIndex = currentPlanIndex < eligiblePlans.length ? currentPlanIndex : 0
+  const currentPlan = eligiblePlans[planIndex]
+  return shell(
+    planCardTemplate({ eligiblePlans, planIndex, setCurrentPlanIndex, intl }),
+    // They lead to the plans and the schedule, so they only come with them.
+    skipLinksTemplate({ skipLinks: skipLinksOf(intl), intl }),
+    // P1X has no legal text, so no footer.
+    requiresLegalDisclosure(currentPlan) ? legalFooterTemplate({ currentPlan, intl }) : undefined,
+  )
 }

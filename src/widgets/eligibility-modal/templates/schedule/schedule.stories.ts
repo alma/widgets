@@ -17,7 +17,6 @@ type ScheduleArgs = Omit<ScheduleParams, 'intl'>
 
 const meta: Meta<ScheduleArgs> = {
   render: (args, { globals }) => scheduleTemplate({ ...args, intl: createIntl(globals.locale) }),
-  args: { id: 'payment-schedule' },
   parameters: { modalContainer: true, shadowStyles: scheduleStyles },
 }
 

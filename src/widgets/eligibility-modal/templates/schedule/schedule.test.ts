@@ -17,8 +17,8 @@ import { scheduleTemplate } from '@/widgets/eligibility-modal/templates/schedule
 
 const baseEligiblePlan = eligiblePlanBuilder().withPurchaseAmount(45000)
 
-const renderSchedule = (currentPlan: EligibilityPlanToDisplay, id?: string) =>
-  renderTemplate(scheduleTemplate({ currentPlan, id, intl: createIntl(Locale.fr) }))
+const renderSchedule = (currentPlan: EligibilityPlanToDisplay) =>
+  renderTemplate(scheduleTemplate({ currentPlan, intl: createIntl(Locale.fr) }))
 
 // Whether Intl puts U+202F, U+00A0 or a space depends on the ICU version.
 const normalize = (text: string | null) => (text ?? '').replace(/[\u202f\u00a0]/g, ' ')
@@ -114,7 +114,7 @@ describe('scheduleTemplate', () => {
   })
 
   it('should put the region, title and description IDs on divs', () => {
-    renderSchedule(mockP2XEligiblePlan, 'payment-schedule')
+    renderSchedule(mockP2XEligiblePlan)
 
     const ids = ['payment-schedule', 'payment-schedule-title', 'payment-schedule-description']
     expect(ids.map((id) => document.getElementById(id)?.localName)).toEqual(['div', 'div', 'div'])

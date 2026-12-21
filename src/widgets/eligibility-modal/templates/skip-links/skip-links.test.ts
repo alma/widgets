@@ -13,15 +13,10 @@ import {
 const intl = createIntl(Locale.fr)
 
 const mockSkipLinks = [
-  {
-    href: '#payment-plans',
-    labelId: modalContentMessages.skipToPaymentPlans.id,
-    defaultMessage: modalContentMessages.skipToPaymentPlans.defaultMessage,
-  },
+  { href: '#payment-plans', label: intl.formatMessage(modalContentMessages.skipToPaymentPlans) },
   {
     href: '#payment-schedule',
-    labelId: modalContentMessages.skipToPaymentSchedule.id,
-    defaultMessage: modalContentMessages.skipToPaymentSchedule.defaultMessage,
+    label: intl.formatMessage(modalContentMessages.skipToPaymentSchedule),
   },
 ]
 
@@ -40,13 +35,6 @@ describe('SkipLinks', () => {
       'href',
       '#payment-schedule',
     )
-  })
-
-  it('should add the custom class to the navigation', () => {
-    const container = renderSkipLinks({ className: 'custom-class' })
-
-    const navigation = container.querySelector('[role="navigation"]')
-    expect(navigation).toHaveClass('custom-class')
   })
 
   it('should leave the focus on the skip link when its target does not exist', async () => {

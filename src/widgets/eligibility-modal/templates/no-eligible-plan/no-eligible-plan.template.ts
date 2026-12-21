@@ -9,13 +9,13 @@ import { noEligiblePlanMessages } from '@/widgets/eligibility-modal/templates/no
 
 export const noEligiblePlanStyles: CSSResult = unsafeCSS(noEligiblePlanCss)
 
-export interface NoEligiblePlanParams {
-  // The request failed, so there is no plan to explain.
-  failed?: boolean
+// A union on `failed`, so a failed request can't come with an amount.
+export type NoEligiblePlanReason =
+  | { failed: true }
   // In cents: the smallest minimum above the cart, when a plan has one.
-  minAmount?: number
-  intl: IntlShape
-}
+  | { failed?: false; minAmount?: number }
+
+export type NoEligiblePlanParams = NoEligiblePlanReason & { intl: IntlShape }
 
 const strong = (chunks: RichText) => html`<strong>${chunks}</strong>`
 
@@ -106,8 +106,10 @@ const crossIllustration = html`${withSvgId(
     </svg>`,
 )}`
 
-const textOf = ({ failed, minAmount, intl }: NoEligiblePlanParams): RichText | string => {
-  if (failed) return intl.formatMessage(noEligiblePlanMessages.failed)
+const textOf = (params: NoEligiblePlanParams): RichText | string => {
+  const { intl } = params
+  if (params.failed) return intl.formatMessage(noEligiblePlanMessages.failed)
+  const { minAmount } = params
   if (minAmount === undefined) {
     return formatRichText(intl, noEligiblePlanMessages.other, { strong })
   }

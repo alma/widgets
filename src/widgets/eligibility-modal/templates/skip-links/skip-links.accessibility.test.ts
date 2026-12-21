@@ -17,19 +17,14 @@ import {
 
 const intl = createIntl(Locale.fr)
 
-const renderSkipLinks = (params: Pick<SkipLinksParams, 'skipLinks' | 'className'>) =>
+const renderSkipLinks = (params: Pick<SkipLinksParams, 'skipLinks'>) =>
   renderTemplate(skipLinksTemplate({ ...params, intl }))
 
 const mockSkipLinks = [
-  {
-    href: '#payment-plans',
-    labelId: modalContentMessages.skipToPaymentPlans.id,
-    defaultMessage: modalContentMessages.skipToPaymentPlans.defaultMessage,
-  },
+  { href: '#payment-plans', label: intl.formatMessage(modalContentMessages.skipToPaymentPlans) },
   {
     href: '#payment-schedule',
-    labelId: modalContentMessages.skipToPaymentSchedule.id,
-    defaultMessage: modalContentMessages.skipToPaymentSchedule.defaultMessage,
+    label: intl.formatMessage(modalContentMessages.skipToPaymentSchedule),
   },
 ]
 
@@ -37,14 +32,9 @@ describe('SkipLinks Accessibility Tests', () => {
   const skipLinksData = [
     {
       href: '#main-content',
-      labelId: modalContentMessages.skipToPaymentSchedule.id,
-      defaultMessage: modalContentMessages.skipToPaymentSchedule.defaultMessage,
+      label: intl.formatMessage(modalContentMessages.skipToPaymentSchedule),
     },
-    {
-      href: '#navigation',
-      labelId: skipLinksMessages.navigationAriaLabel.id,
-      defaultMessage: skipLinksMessages.navigationAriaLabel.defaultMessage,
-    },
+    { href: '#navigation', label: intl.formatMessage(skipLinksMessages.navigationAriaLabel) },
   ]
 
   it('should not have any accessibility violations', async () => {

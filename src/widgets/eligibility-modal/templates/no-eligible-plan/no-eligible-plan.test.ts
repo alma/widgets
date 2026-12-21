@@ -5,14 +5,14 @@ import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { renderTemplate } from '@/test/utils/render-template'
 import {
-  type NoEligiblePlanParams,
+  type NoEligiblePlanReason,
   noEligiblePlanTemplate,
 } from '@/widgets/eligibility-modal/templates/no-eligible-plan/no-eligible-plan.template'
 
 // Whether Intl puts U+202F, U+00A0 or a space depends on the ICU version.
 const normalize = (text: string | null) => (text ?? '').replace(/[\u202f\u00a0]/g, ' ')
 
-const renderScreen = (params: Omit<NoEligiblePlanParams, 'intl'> = {}) =>
+const renderScreen = (params: NoEligiblePlanReason = {}) =>
   renderTemplate(noEligiblePlanTemplate({ ...params, intl: createIntl(Locale.fr) }))
 
 const sentence = () => screen.getByRole('alert')
@@ -36,8 +36,8 @@ describe('noEligiblePlanTemplate', () => {
     expect(sentence().querySelector('strong')).toHaveTextContent('aucun plan de financement')
   })
 
-  it('should say the simulation failed, whatever the minimum, when the request failed', () => {
-    renderScreen({ failed: true, minAmount: 50_00 })
+  it('should say the simulation failed when the request failed', () => {
+    renderScreen({ failed: true })
 
     expect(sentence()).toHaveTextContent(
       "Oups, il semblerait que la simulation n'ait pas fonctionné.",

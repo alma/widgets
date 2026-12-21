@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import {
-  type NoEligiblePlanParams,
+  type NoEligiblePlanReason,
   noEligiblePlanStyles,
   noEligiblePlanTemplate,
 } from '@/widgets/eligibility-modal/templates/no-eligible-plan/no-eligible-plan.template'
 
-type NoEligiblePlanArgs = Omit<NoEligiblePlanParams, 'intl'>
+type NoEligiblePlanArgs = NoEligiblePlanReason
 
 const meta: Meta<NoEligiblePlanArgs> = {
   render: (args, { globals }) =>

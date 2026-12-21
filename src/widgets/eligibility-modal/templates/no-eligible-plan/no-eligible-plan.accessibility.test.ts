@@ -5,11 +5,11 @@ import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { renderTemplate } from '@/test/utils/render-template'
 import {
-  type NoEligiblePlanParams,
+  type NoEligiblePlanReason,
   noEligiblePlanTemplate,
 } from '@/widgets/eligibility-modal/templates/no-eligible-plan/no-eligible-plan.template'
 
-const renderScreen = (params: Omit<NoEligiblePlanParams, 'intl'>) =>
+const renderScreen = (params: NoEligiblePlanReason) =>
   renderTemplate(noEligiblePlanTemplate({ ...params, intl: createIntl(Locale.fr) }))
 
 describe('noEligiblePlanTemplate', () => {
