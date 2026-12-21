@@ -60,7 +60,7 @@ export class ModalPortalController implements ReactiveController {
     this.content.className = 'frame'
     this.dialog.setAttribute('tabindex', '-1')
     this.dialog.setAttribute('aria-labelledby', 'modal-title')
-    this.dialog.setAttribute('aria-describedby', 'payment-info-description')
+    this.dialog.setAttribute('aria-describedby', 'modal-subtitle')
     this.dialog.append(this.content)
     modalsByHost.set(host, this)
     host.addController(this)

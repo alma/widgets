@@ -8,10 +8,6 @@ import {
   installmentStyles,
   installmentTemplate,
 } from '@/widgets/eligibility-modal/templates/schedule/installment/installment.template'
-import {
-  legalMentionsStyles,
-  legalMentionsTemplate,
-} from '@/widgets/eligibility-modal/templates/schedule/legal-mentions/legal-mentions.template'
 import scheduleCss from '@/widgets/eligibility-modal/templates/schedule/schedule.css?inline'
 import { scheduleMessages } from '@/widgets/eligibility-modal/templates/schedule/schedule.messages'
 import {
@@ -27,7 +23,6 @@ export const scheduleStyles: CSSResultGroup = [
   installmentStyles,
   totalBlockStyles,
   warningMessageStyles,
-  legalMentionsStyles,
   unsafeCSS(scheduleCss),
 ]
 
@@ -38,19 +33,13 @@ export interface ScheduleParams {
 }
 
 export const scheduleTemplate = ({ currentPlan, id, intl }: ScheduleParams): TemplateResult => {
-  const withLegalDisclosure = requiresLegalDisclosure(currentPlan)
   const installments = (currentPlan?.payment_plan || []).map(
     (installment, index) =>
       html`<li class="schedule-item">${installmentTemplate({ installment, index, intl })}</li>`,
   )
-  // An unmapped country still gets this container, empty.
-  const warning = withLegalDisclosure
-    ? html`<div class="warning-container">${warningMessageTemplate({ currentPlan, intl })}</div>`
-    : nothing
-  const legalMentions = withLegalDisclosure
-    ? html`<div class="legal-mentions-container">
-        ${legalMentionsTemplate({ currentPlan, intl })}
-      </div>`
+  // P1X has no warning. The legal mentions sit in the modal's footer.
+  const warning = requiresLegalDisclosure(currentPlan)
+    ? warningMessageTemplate({ currentPlan, intl })
     : nothing
   const title = intl.formatMessage(scheduleMessages.scheduleTitle)
   return html`<div
@@ -66,7 +55,7 @@ export const scheduleTemplate = ({ currentPlan, id, intl }: ScheduleParams): Tem
       <ul class="schedule" data-testid="modal-installments-element">
         ${installments}
       </ul>
-      ${warning} ${totalBlockTemplate({ currentPlan, intl })} ${legalMentions}
+      <div class="summary">${totalBlockTemplate({ currentPlan, intl })} ${warning}</div>
     </div>
   </div>`
 }

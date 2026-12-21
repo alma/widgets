@@ -15,7 +15,7 @@ class ModalPortalHost extends ShadowDomElement {
 customElements.define('test-modal-portal-host', ModalPortalHost)
 
 const DIALOG =
-  '<dialog class="root modal" tabindex="-1" aria-labelledby="modal-title" aria-describedby="payment-info-description" open="">' +
+  '<dialog class="root modal" tabindex="-1" aria-labelledby="modal-title" aria-describedby="modal-subtitle" open="">' +
   '<div class="frame"></div>' +
   '</dialog>'
 

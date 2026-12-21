@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
+import { html } from 'lit'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
@@ -42,18 +43,24 @@ describe('modalShellTemplate', () => {
     expect(cross).not.toHaveAttribute('class')
   })
 
-  it.each([
-    [true, 'content content-scrollable'],
-    [false, 'content'],
-  ])('should render the content div with scrollable %s', (scrollable, classes) => {
-    const container = renderShell({ scrollable })
+  it('should render the children in the content div, after the close button', () => {
+    const container = renderShell({ children: html`<p>Plans</p>` })
 
-    expect(container.lastElementChild).toHaveClass(classes, { exact: true })
+    const content = container.querySelector('.content')
+    expect(content).toHaveClass('content', { exact: true })
+    expect(content?.previousElementSibling).toBe(screen.getByTestId('modal-close-button'))
+    expect(content).toHaveTextContent('Plans')
   })
 
-  it('should add the content class it is given', () => {
-    const container = renderShell({ contentClassName: 'extra' })
+  it('should render the footer after the content div', () => {
+    const container = renderShell({ footer: html`<div class="legal-footer">Legal</div>` })
 
-    expect(container.lastElementChild).toHaveClass('content extra', { exact: true })
+    expect(container.querySelector('.content')?.nextElementSibling).toHaveTextContent('Legal')
+  })
+
+  it('should render nothing after the content div without a footer', () => {
+    const container = renderShell()
+
+    expect(container.querySelector('.content')?.nextElementSibling).toBeNull()
   })
 })

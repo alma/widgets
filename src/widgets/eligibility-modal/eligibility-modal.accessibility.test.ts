@@ -17,13 +17,9 @@ import {
   eligibilityPlans,
 } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
-import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { mountWidget, TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
 import { shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
-import {
-  desktopMediaQuery,
-  ELIGIBILITY_MODAL_TAG,
-} from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import type { AlmaEligibilityModalProperties } from '@/widgets/eligibility-modal/eligibility-modal.element'
 
 const screen = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
@@ -114,12 +110,7 @@ const STATES: ModalState[] = [
   },
 ]
 
-describe.each([
-  { layout: 'desktop', matching: [desktopMediaQuery] },
-  { layout: 'mobile', matching: [] },
-] as const)('standalone modal at the $layout layout', ({ matching }) => {
-  useFakeMatchMedia([...matching])
-
+describe('standalone modal', () => {
   it.each(STATES)('should have no axe violation: $name', async ({ respond, show }) => {
     server.use(respond())
     await openModal()
@@ -131,14 +122,16 @@ describe.each([
 })
 
 describe('AlmaEligibilityModal', () => {
-  it('should name the dialog from its title and describe it with the steps', async () => {
+  it('should name the dialog from its title and describe it with the subtitle', async () => {
     server.use(eligibilityPlans(mockButtonPlans))
     appendModal()
     await screen().findByText('M+1')
 
     const dialog = modalPortal()
     expect(dialog).toHaveAccessibleName(screen().getByTestId('modal-title-element').textContent)
-    expect(dialog).toHaveAccessibleDescription(expect.stringContaining('Choisissez Alma'))
+    expect(dialog).toHaveAccessibleDescription(
+      "Au moment de payer, optez pour Alma et profitez d'un paiement rapide et d'échéances flexibles.",
+    )
   })
 
   it('should put the loader in a status region until the plans arrive', async () => {

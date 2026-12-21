@@ -2,28 +2,31 @@ import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } fr
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
-import { isP1X } from '@/domain/utils/plan-kind'
+import { requiresLegalDisclosure } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import {
-  loadingIndicatorStyles,
-  loadingIndicatorTemplate,
-} from '@/widgets/eligibility-modal/templates/loading-indicator/loading-indicator.template'
+  planSelectorStyles,
+  planSelectorTemplate,
+} from '@/shared/templates/plan-selector/plan-selector.template'
+import {
+  legalFooterStyles,
+  legalFooterTemplate,
+} from '@/widgets/eligibility-modal/templates/legal-footer/legal-footer.template'
 import modalContentCss from '@/widgets/eligibility-modal/templates/modal-content.css?inline'
 import { modalContentMessages } from '@/widgets/eligibility-modal/templates/modal-content.messages'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
+import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
 import {
-  modalLayoutStyles,
-  modalLayoutTemplate,
-} from '@/widgets/eligibility-modal/templates/modal-layout/modal-layout.template'
+  modalHeaderStyles,
+  modalHeaderTemplate,
+} from '@/widgets/eligibility-modal/templates/modal-header/modal-header.template'
 import {
   modalShellStyles,
   modalShellTemplate,
 } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 import {
-  type PlanTabsParams,
-  planTabsStyles,
-  planTabsTemplate,
-} from '@/widgets/eligibility-modal/templates/plan-tabs/plan-tabs.template'
+  modalSkeletonStyles,
+  modalSkeletonTemplate,
+} from '@/widgets/eligibility-modal/templates/modal-skeleton/modal-skeleton.template'
 import {
   scheduleStyles,
   scheduleTemplate,
@@ -37,37 +40,33 @@ import {
 export const modalContentStyles: CSSResultGroup = [
   modalShellStyles,
   skipLinksStyles,
-  planTabsStyles,
-  loadingIndicatorStyles,
-  modalLayoutStyles,
+  modalHeaderStyles,
+  planSelectorStyles,
+  modalSkeletonStyles,
   scheduleStyles,
+  legalFooterStyles,
   unsafeCSS(modalContentCss),
 ]
 
 export interface ModalContentParams {
   eligiblePlans: EligibilityPlanToDisplay[]
-  // Over every plan the modal received, eligible or not.
-  isSomePlanDeferred: boolean
   status: StatusResponse
   // Among the eligible plans.
   currentPlanIndex: number
-  setCurrentPlanIndex: PlanTabsParams['setCurrentPlanIndex']
-  // Whether desktopMediaQuery matches.
-  isBigScreen: boolean
+  setCurrentPlanIndex: (index: number) => void
   cards?: Card[]
   onClose: (event: MouseEvent) => void
   intl: IntlShape
 }
 
-type StatusContentParams = Pick<
-  ModalContentParams,
-  'status' | 'eligiblePlans' | 'currentPlanIndex' | 'setCurrentPlanIndex' | 'intl'
->
+type PlanCardParams = Pick<ModalContentParams, 'eligiblePlans' | 'setCurrentPlanIndex' | 'intl'> & {
+  currentPlan: EligibilityPlanToDisplay
+  planIndex: number
+}
 
 const skipLinksOf = (intl: IntlShape): SkipLink[] =>
   [
     { href: '#payment-plans', message: modalContentMessages.skipToPaymentPlans },
-    { href: '#payment-info', message: modalContentMessages.skipToPaymentInfo },
     { href: '#payment-schedule', message: modalContentMessages.skipToPaymentSchedule },
   ].map(({ href, message }) => ({
     href,
@@ -75,47 +74,40 @@ const skipLinksOf = (intl: IntlShape): SkipLink[] =>
     defaultMessage: intl.formatMessage(message),
   }))
 
-const statusContentTemplate = ({
-  status,
+const planCardTemplate = ({
   eligiblePlans,
-  currentPlanIndex,
+  currentPlan,
+  planIndex,
   setCurrentPlanIndex,
   intl,
-}: StatusContentParams) => {
-  if (status === StatusResponse.PENDING) {
-    return html`<div class="loader" role="status" aria-live="polite">
-      ${loadingIndicatorTemplate()}
-    </div>`
-  }
-  if (status !== StatusResponse.SUCCESS) {
-    return nothing
-  }
-  if (eligiblePlans.length === 0) {
-    const text = intl.formatMessage(modalContentMessages.noEligibility)
-    return html`<div class="no-eligibility" role="alert">${text}</div>`
-  }
-  return html`<div role="region" aria-labelledby="payment-plans-title">
-      ${planTabsTemplate({
-        id: 'payment-plans',
-        eligibilityPlans: eligiblePlans,
-        currentPlanIndex,
-        setCurrentPlanIndex,
-        intl,
-      })}
+}: PlanCardParams) => {
+  const plansTitle = intl.formatMessage(modalContentMessages.plansSectionTitle)
+  const planSelector = planSelectorTemplate(
+    {
+      plans: eligiblePlans,
+      current: planIndex,
+      label: plansTitle,
+      id: 'payment-plans',
+      onChange: (index) => setCurrentPlanIndex(index),
+    },
+    intl,
+  )
+  return html`<div class="plan-card">
+    <div class="plans" role="region" aria-labelledby="payment-plans-title">
+      <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">
+        ${plansTitle}
+      </div>
+      ${planSelector}
     </div>
-    <div class="schedule-area">
-      <div class="vertical-line"></div>
-      ${scheduleTemplate({ id: 'payment-schedule', currentPlan: eligiblePlans[currentPlanIndex], intl })}
-    </div>`
+    ${scheduleTemplate({ id: 'payment-schedule', currentPlan, intl })}
+  </div>`
 }
 
 export const modalContentTemplate = ({
   eligiblePlans,
-  isSomePlanDeferred,
   status,
   currentPlanIndex,
   setCurrentPlanIndex,
-  isBigScreen,
   cards,
   onClose,
   intl,
@@ -123,24 +115,35 @@ export const modalContentTemplate = ({
   // An index out of range falls back to the first plan: the schedule would read a missing plan.
   const planIndex = currentPlanIndex < eligiblePlans.length ? currentPlanIndex : 0
   const currentPlan = eligiblePlans[planIndex] as EligibilityPlanToDisplay | undefined
-  const layout = modalLayoutTemplate({
-    isBigScreen,
-    isSomePlanDeferred,
-    cards,
-    isCurrentPlanP1X: currentPlan ? isP1X(currentPlan) : false,
-    children: statusContentTemplate({
-      status,
+  const isLoaded = status === StatusResponse.SUCCESS
+
+  let statusContent: unknown = nothing
+  if (status === StatusResponse.PENDING) {
+    statusContent = modalSkeletonTemplate()
+  } else if (isLoaded && !currentPlan) {
+    const text = intl.formatMessage(modalContentMessages.noEligibility)
+    statusContent = html`<p class="no-eligibility" role="alert">${text}</p>`
+  } else if (isLoaded && currentPlan) {
+    statusContent = planCardTemplate({
       eligiblePlans,
-      currentPlanIndex: planIndex,
+      currentPlan,
+      planIndex,
       setCurrentPlanIndex,
       intl,
-    }),
-    intl,
-  })
+    })
+  }
+
+  // P1X has no legal text, so no footer.
+  const footer =
+    isLoaded && currentPlan && requiresLegalDisclosure(currentPlan)
+      ? legalFooterTemplate({ currentPlan, intl })
+      : nothing
+
   return modalShellTemplate({
     onClose,
-    scrollable: true,
-    children: html`${skipLinksTemplate({ skipLinks: skipLinksOf(intl), intl })}${layout}`,
+    children: html`${skipLinksTemplate({ skipLinks: skipLinksOf(intl), intl })}
+    ${modalHeaderTemplate({ cards, intl })} ${statusContent}`,
+    footer,
     intl,
   })
 }

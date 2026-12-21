@@ -1,39 +1,23 @@
+/* The white card of the plans and their schedule, and of the skeleton. */
+.plan-card {
+  overflow: hidden;
+  flex: none;
+  border-radius: var(--alma-border-radius-md);
+  background-color: var(--alma-surface-white);
+  box-shadow: var(--alma-shadow-md);
+}
+
+.plans {
+  padding: var(--alma-spacing-md) var(--alma-spacing-lg);
+  border-bottom: 1px solid var(--alma-border-default);
+}
+
 .no-eligibility {
-  height: 100%;
-  display: flex;
-  align-items: center;
+  margin: 0;
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-md-font-size);
+  line-height: var(--alma-paragraph-md-line-height);
+  letter-spacing: var(--alma-paragraph-md-letter-spacing);
   text-align: center;
-  font-size: var(--alma-font-medium);
-}
-
-.loader {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.schedule-area {
-  position: relative;
-}
-
-.vertical-line {
-  position: absolute;
-  top: 15px;
-  left: 5px;
-  width: 2px;
-
-  /* 120px is a magic number, to avoid seeing the line under the TotalBlock */
-  height: calc(100% - 120px);
-  background-color: var(--alma-off-white);
-}
-
-@media screen and (min-width: 800px) {
-  .schedule-area {
-    overflow: auto;
-  }
-
-  .vertical-line { /* stylelint-disable-line a11y/no-display-none */
-    display: none;
-  }
 }

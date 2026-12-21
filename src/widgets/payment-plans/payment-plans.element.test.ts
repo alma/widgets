@@ -337,7 +337,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       await userEvent.click(third)
 
       expect(third).toHaveAttribute('aria-selected', 'true')
-      await vi.waitFor(() => expect(modal().getByTestId('modal-container')).toBeInTheDocument())
+      await vi.waitFor(() => expect(modal().getByTestId('modal-title-element')).toBeInTheDocument())
     })
 
     it('should select a clicked plan that is not eligible, without opening the modal', async () => {

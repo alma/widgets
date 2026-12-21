@@ -1,6 +1,5 @@
 import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 import { classMap } from 'lit/directives/class-map.js'
-import { ifDefined } from 'lit/directives/if-defined.js'
 
 import type { PaymentPlan } from '@/domain/plans.types'
 import { isToday, secondsToMilliseconds } from '@/lib/date'
@@ -30,14 +29,12 @@ export const installmentTemplate = ({
     style: 'currency',
     currency: 'EUR',
   })
-  const dotClasses = classMap({ dot: true, 'is-current': index === 0 })
-  // No class attribute at all on the other rows.
-  const amountClass = index === 0 ? 'bold' : undefined
+  const amountClasses = classMap({ amount: true, bold: index === 0 })
   // No whitespace between the tags, which Prettier would add:
   // the textContent has none, such as "Aujourd'hui151,35 €".
   // prettier-ignore
-  const dateBlock = html`<div class="date"><div class=${dotClasses}></div>${date}</div>`
-  const amountBlock = html`<div class=${ifDefined(amountClass)}>${amount}</div>`
+  const dateBlock = html`<div class="date">${date}</div>`
+  const amountBlock = html`<div class=${amountClasses}>${amount}</div>`
   // prettier-ignore
   return html`<div class="installment" data-testid="installment-${index}">${dateBlock}${amountBlock}</div>`
 }

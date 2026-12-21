@@ -80,25 +80,29 @@ describe('scheduleTemplate', () => {
     expect(ids.map((id) => document.getElementById(id)?.localName)).toEqual(['div', 'div', 'div'])
   })
 
-  it('should render the warning message and legal mentions for a Pay Later plan', () => {
-    renderSchedule(mockPayLaterOneMonthEligiblePlan)
+  it('should render the warning after the total for a Pay Later plan, and no legal mentions', () => {
+    const container = renderSchedule(mockPayLaterOneMonthEligiblePlan)
 
-    expect(
-      screen.getByText("Attention ! Un crédit coûte de l'argent et doit être remboursé."),
-    ).toBeInTheDocument()
-    expect(screen.getByTestId('legal-mentions')).toBeInTheDocument()
+    const summary = container.querySelector('.summary')
+    expect(summary?.lastElementChild).toHaveTextContent(
+      "Attention ! Un crédit coûte de l'argent et doit être remboursé.",
+    )
+    expect(summary?.firstElementChild).toBe(screen.getByTestId('modal-summary'))
+    expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
   })
 
-  it('should render the warning message and legal mentions for a plan requiring legal disclosure', () => {
-    renderSchedule(mockP2XEligiblePlan)
+  it('should render the warning after the total for a plan requiring legal disclosure, and no legal mentions', () => {
+    const container = renderSchedule(mockP2XEligiblePlan)
 
-    expect(
-      screen.getByText("Attention ! Un crédit coûte de l'argent et doit être remboursé."),
-    ).toBeInTheDocument()
-    expect(screen.getByTestId('legal-mentions')).toBeInTheDocument()
+    const summary = container.querySelector('.summary')
+    expect(summary?.lastElementChild).toHaveTextContent(
+      "Attention ! Un crédit coûte de l'argent et doit être remboursé.",
+    )
+    expect(summary?.firstElementChild).toBe(screen.getByTestId('modal-summary'))
+    expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
   })
 
-  it('should not render the warning message or legal mentions for a non-deferred P1X plan', () => {
+  it('should not render the warning message for a non-deferred P1X plan', () => {
     renderSchedule(mockP1XEligiblePlan)
 
     expect(screen.getByTestId('modal-installments-element')).toBeInTheDocument()
@@ -108,12 +112,11 @@ describe('scheduleTemplate', () => {
     expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
   })
 
-  it('should keep an empty warning container for an unmapped country', () => {
+  it('should render only the total for an unmapped country', () => {
     const container = renderSchedule(mockP2XEligiblePlan.withCountry('ZZ'))
 
-    const warningContainer = container.querySelector('.warning-container')
-    expect(warningContainer).toBeInTheDocument()
-    expect(warningContainer?.children).toHaveLength(0)
-    expect(warningContainer?.textContent?.trim()).toBe('')
+    const summary = container.querySelector('.summary')
+    expect(summary?.children).toHaveLength(1)
+    expect(summary?.firstElementChild).toBe(screen.getByTestId('modal-summary'))
   })
 })

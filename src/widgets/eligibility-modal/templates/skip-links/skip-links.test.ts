@@ -19,11 +19,6 @@ const mockSkipLinks = [
     defaultMessage: modalContentMessages.skipToPaymentPlans.defaultMessage,
   },
   {
-    href: '#payment-info',
-    labelId: modalContentMessages.skipToPaymentInfo.id,
-    defaultMessage: modalContentMessages.skipToPaymentInfo.defaultMessage,
-  },
-  {
     href: '#payment-schedule',
     labelId: modalContentMessages.skipToPaymentSchedule.id,
     defaultMessage: modalContentMessages.skipToPaymentSchedule.defaultMessage,
@@ -41,9 +36,6 @@ describe('SkipLinks', () => {
       'href',
       '#payment-plans',
     )
-    expect(
-      screen.getByRole('link', { name: 'Aller aux informations de paiement' }),
-    ).toHaveAttribute('href', '#payment-info')
     expect(screen.getByRole('link', { name: 'Aller au calendrier de paiement' })).toHaveAttribute(
       'href',
       '#payment-schedule',

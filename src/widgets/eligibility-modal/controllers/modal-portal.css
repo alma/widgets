@@ -1,5 +1,5 @@
 /* Replaces the browser's own <dialog> styles, which the reset of .root clears. The portal adds
-   the dialog only while open, so no rule hides a closed one. */
+   the dialog only while open, so no rule hides a closed one. A bottom sheet on mobile. */
 .modal {
   display: block;
   box-sizing: border-box;
@@ -8,20 +8,23 @@
   margin: 0;
   max-width: none;
   max-height: none;
-  overflow: visible;
-  background-color: var(--alma-white);
-  color: var(--alma-off-black);
+
+  /* Clips the footer to the rounded corners. */
+  overflow: hidden;
+  background-color: var(--alma-surface-page-background);
+  color: var(--alma-text-default);
 
   /* For the text whose own rule sets no font, which the page's font no longer reaches. */
-  font-family: 'Venn', sans-serif;
+  font-family: var(--alma-font-family-inter);
   width: 100%;
 
-  /* The 48px are the frame's padding-top. */
-  height: calc(83vh + 48px);
+  /* dvh leaves out the mobile browser bars. Older browsers keep the vh line. */
+  height: 83vh;
+  height: 83dvh;
   position: fixed;
   inset: auto 0 0;
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
+  border-top-left-radius: var(--alma-border-radius-md);
+  border-top-right-radius: var(--alma-border-radius-md);
 }
 
 .modal::backdrop {
@@ -30,10 +33,10 @@
 
 /* Fills the dialog, so a click on the dialog itself is a backdrop click. */
 .frame {
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
-  padding-top: 48px;
 }
 
 .modal:focus,
@@ -41,16 +44,16 @@
   outline: 1px solid var(--alma-orange);
 }
 
+/* The same height for every plan: the content scrolls when the legal text is long.
+   8px taller than the mockups, so 4x fits with the legal text at 10px instead of 8px. */
 @media screen and (min-width: 800px) {
   .modal {
-    border-radius: 8px;
-    width: 800px;
-    height: 550px;
+    border-radius: var(--alma-border-radius-md);
+    width: 700px;
+    height: 596px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
     inset: 0;
     margin: auto;
-  }
-
-  .frame {
-    padding-top: 0;
   }
 }

@@ -14,14 +14,10 @@ import {
 } from '@/test/fixtures/plans'
 import { ELIGIBILITY_ENDPOINT } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
-import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
 import { renderedChildren, shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
 import { closeModalOf } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
-import {
-  desktopMediaQuery,
-  ELIGIBILITY_MODAL_TAG,
-} from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import {
   AlmaEligibilityModal,
   type AlmaEligibilityModalProperties,
@@ -137,7 +133,7 @@ describe('AlmaEligibilityModal', () => {
       ).toEqual(['2x', '10x'])
     })
 
-    it('should keep the deferred title when the only deferred plan is ineligible', async () => {
+    it('should show the one title of the modal when a plan is deferred', async () => {
       const ineligibleDeferredPlan = {
         ...baseIneligblePlan.withInstallmentsCount(1),
         deferred_months: 1,
@@ -148,7 +144,7 @@ describe('AlmaEligibilityModal', () => {
       await screen().findByText('2x')
 
       expect(screen().getByTestId('modal-title-element')).toHaveTextContent(
-        'Payez en plusieurs fois ou plus tard par carte bancaire avec Alma.',
+        'Payez à votre rythme avec Alma',
       )
     })
   })
@@ -243,22 +239,6 @@ describe('AlmaEligibilityModal', () => {
 
       expect(portals()).toHaveLength(0)
       expect(onDismiss).toHaveBeenCalledOnce()
-    })
-  })
-
-  describe('layout', () => {
-    const media = useFakeMatchMedia([desktopMediaQuery])
-
-    it('should follow the 800 px query', async () => {
-      appendModal()
-      await screen().findByText('M+1')
-      expect(screen().getByTestId('modal-container')).toHaveClass('desktop-layout')
-
-      media.setMatches(desktopMediaQuery, false)
-
-      await vi.waitFor(() =>
-        expect(screen().getByTestId('modal-container')).toHaveClass('mobile-layout'),
-      )
     })
   })
 

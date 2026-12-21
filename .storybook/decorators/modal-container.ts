@@ -22,9 +22,8 @@ const openAsModal = (element?: Element): void => {
 
 // Runs inside withShadowRoot: see the order in preview.ts.
 // true wraps the story in the .root that holds the reset and the custom properties.
-// 'frame' renders the shell in a modal <dialog> with the modal's classes,
-// which place and size the shell and the layouts.
-// 'shell' also wraps the story in the shell, whose header and content div the layouts' CSS relies on.
+// 'frame' renders the story in a modal <dialog> with the modal's classes, which place and size it.
+// 'shell' also wraps the story in the shell: the close button and the content that scrolls.
 export const withModalContainer: Decorator = (story, { parameters, globals }) => {
   const { modalContainer } = parameters
   if (!modalContainer) return story()
@@ -35,7 +34,6 @@ export const withModalContainer: Decorator = (story, { parameters, globals }) =>
     modalContainer === 'shell'
       ? modalShellTemplate({
           onClose: action('onClose'),
-          scrollable: true,
           children: story(),
           intl: createIntl(globals.locale),
         })

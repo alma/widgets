@@ -90,23 +90,31 @@ describe('the modal portal', () => {
   describe('layout', () => {
     afterEach(() => page.viewport(414, 896))
 
-    it('should centre an 800 by 550 box on desktop', async () => {
+    it('should centre a 700 by 596 box on desktop', async () => {
       await page.viewport(1000, 800)
 
       host.modal.open()
 
       const box = host.modal.dialog.getBoundingClientRect()
-      expect([box.width, box.height, box.left, box.top]).toEqual([800, 550, 100, 125])
+      expect([box.width, box.height, box.left, box.top]).toEqual([700, 596, 150, 102])
     })
 
-    it('should stick a box 83vh high, plus the 48px of the frame, to the bottom on mobile', async () => {
+    it('should keep 16px above and below the box on a short desktop window', async () => {
+      await page.viewport(1000, 500)
+
+      host.modal.open()
+
+      const box = host.modal.dialog.getBoundingClientRect()
+      expect([box.height, box.top]).toEqual([468, 16])
+    })
+
+    it('should stick a box 83dvh high to the bottom on mobile', async () => {
       await page.viewport(400, 800)
 
       host.modal.open()
 
       const box = host.modal.dialog.getBoundingClientRect()
-      expect([box.width, box.height, box.left, box.bottom]).toEqual([400, 0.83 * 800 + 48, 0, 800])
-      expect(window.getComputedStyle(host.modal.content).paddingTop).toBe('48px')
+      expect([box.width, box.height, box.left, box.bottom]).toEqual([400, 0.83 * 800, 0, 800])
     })
   })
 

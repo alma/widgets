@@ -17,9 +17,8 @@ import {
 
 type ModalContentArgs = Omit<ModalContentParams, 'intl'>
 
-// Keeps the selected plan and re-renders its own part synchronously, so the plan buttons move
-// focus after the render. No wrapper element: the shell's height: 100% must reach the modal
-// container, or the schedule can't scroll.
+// Keeps the selected plan and re-renders its own part. No wrapper element: the shell is a flex
+// child of the modal's frame, or its content can't scroll.
 class InteractiveModalContent extends AsyncDirective {
   render(args: ModalContentArgs, intl: IntlShape) {
     return this.templateAt(args.currentPlanIndex, args, intl)
@@ -27,7 +26,7 @@ class InteractiveModalContent extends AsyncDirective {
 
   private templateAt(currentPlanIndex: number, args: ModalContentArgs, intl: IntlShape) {
     const setCurrentPlanIndex = (index: number) => {
-      void args.setCurrentPlanIndex(index)
+      args.setCurrentPlanIndex(index)
       this.setValue(this.templateAt(index, args, intl))
     }
     return modalContentTemplate({ ...args, currentPlanIndex, setCurrentPlanIndex, intl })
@@ -43,11 +42,9 @@ const meta: Meta<ModalContentArgs> = {
   args: {
     // Without pay-now, so the first plan is deferred.
     eligiblePlans: mockDisplayPlansAllEligible.slice(1),
-    isSomePlanDeferred: true,
     status: StatusResponse.SUCCESS,
     currentPlanIndex: 0,
     setCurrentPlanIndex: fn(),
-    isBigScreen: true,
     cards: mockCards,
     onClose: fn(),
   },
@@ -58,15 +55,15 @@ export default meta
 type Story = StoryObj<ModalContentArgs>
 
 export const Pending: Story = {
-  args: { eligiblePlans: [], isSomePlanDeferred: false, status: StatusResponse.PENDING },
+  args: { eligiblePlans: [], status: StatusResponse.PENDING },
 }
 
 export const SeveralPlans: Story = {}
 
 export const NoEligiblePlan: Story = {
-  args: { eligiblePlans: [], isSomePlanDeferred: false },
+  args: { eligiblePlans: [] },
 }
 
 export const Failed: Story = {
-  args: { eligiblePlans: [], isSomePlanDeferred: false, status: StatusResponse.FAILED },
+  args: { eligiblePlans: [], status: StatusResponse.FAILED },
 }

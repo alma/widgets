@@ -27,11 +27,6 @@ const mockSkipLinks = [
     defaultMessage: modalContentMessages.skipToPaymentPlans.defaultMessage,
   },
   {
-    href: '#payment-info',
-    labelId: modalContentMessages.skipToPaymentInfo.id,
-    defaultMessage: modalContentMessages.skipToPaymentInfo.defaultMessage,
-  },
-  {
     href: '#payment-schedule',
     labelId: modalContentMessages.skipToPaymentSchedule.id,
     defaultMessage: modalContentMessages.skipToPaymentSchedule.defaultMessage,
@@ -42,8 +37,8 @@ describe('SkipLinks Accessibility Tests', () => {
   const skipLinksData = [
     {
       href: '#main-content',
-      labelId: modalContentMessages.skipToPaymentInfo.id,
-      defaultMessage: modalContentMessages.skipToPaymentInfo.defaultMessage,
+      labelId: modalContentMessages.skipToPaymentSchedule.id,
+      defaultMessage: modalContentMessages.skipToPaymentSchedule.defaultMessage,
     },
     {
       href: '#navigation',
@@ -65,9 +60,6 @@ describe('SkipLinks Accessibility Tests', () => {
     expect(screen.getByRole('navigation', { name: 'Navigation rapide' })).toBeInTheDocument()
 
     expect(screen.getByRole('link', { name: 'Aller aux options de paiement' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'Aller aux informations de paiement' }),
-    ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Aller au calendrier de paiement' }),
     ).toBeInTheDocument()
