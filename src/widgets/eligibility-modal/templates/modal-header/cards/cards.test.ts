@@ -3,8 +3,8 @@ import { screen } from '@testing-library/dom'
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { renderTemplate } from '@/test/utils/render-template'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 import { cardsTemplate } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.template'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
 
 const intl = createIntl(Locale.fr)
 

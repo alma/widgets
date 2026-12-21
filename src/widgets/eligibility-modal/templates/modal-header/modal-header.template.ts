@@ -3,11 +3,11 @@ import { type CSSResultGroup, html, nothing, type TemplateResult, unsafeCSS } fr
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
 import { almaLogoPillTemplate } from '@/shared/templates/alma-logo-pill/alma-logo-pill.template'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 import {
   cardsStyles,
   cardsTemplate,
 } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.template'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
 import modalHeaderCss from '@/widgets/eligibility-modal/templates/modal-header/modal-header.css?inline'
 import { modalHeaderMessages } from '@/widgets/eligibility-modal/templates/modal-header/modal-header.messages'
 

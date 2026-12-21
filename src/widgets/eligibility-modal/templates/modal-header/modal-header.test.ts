@@ -4,7 +4,7 @@ import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import { mockCards } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 import { modalHeaderTemplate } from '@/widgets/eligibility-modal/templates/modal-header/modal-header.template'
 
 const renderHeader = (cards?: Card[]) =>

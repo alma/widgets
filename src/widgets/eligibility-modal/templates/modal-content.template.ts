@@ -8,13 +8,13 @@ import {
   planSelectorStyles,
   planSelectorTemplate,
 } from '@/shared/templates/plan-selector/plan-selector.template'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 import {
   legalFooterStyles,
   legalFooterTemplate,
 } from '@/widgets/eligibility-modal/templates/legal-footer/legal-footer.template'
 import modalContentCss from '@/widgets/eligibility-modal/templates/modal-content.css?inline'
 import { modalContentMessages } from '@/widgets/eligibility-modal/templates/modal-content.messages'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
 import {
   modalHeaderStyles,
   modalHeaderTemplate,

@@ -6,7 +6,7 @@ import type {
 } from '@/domain/plans.types'
 import filterEligibility from '@/domain/utils/filter-plans'
 import { eligiblePlanBuilder, ineligiblePlanBuilder } from '@/test/fixtures/plan-builders'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 
 const baseEligiblePlan = eligiblePlanBuilder().withPurchaseAmount(45000)
 

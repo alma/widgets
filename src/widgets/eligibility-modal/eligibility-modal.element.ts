@@ -18,11 +18,11 @@ import {
   modalPortalStyles,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 import {
   modalContentStyles,
   modalContentTemplate,
 } from '@/widgets/eligibility-modal/templates/modal-content.template'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
 
 // Frozen: another bundle of the widget on the same page may have defined the element, and this
 // bundle sets these properties on it.

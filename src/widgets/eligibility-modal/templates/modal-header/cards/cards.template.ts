@@ -5,8 +5,8 @@ import { amexTemplate } from '@/shared/templates/card-logos/amex.template'
 import { cbTemplate } from '@/shared/templates/card-logos/cb.template'
 import { mastercardTemplate } from '@/shared/templates/card-logos/mastercard.template'
 import { visaTemplate } from '@/shared/templates/card-logos/visa.template'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 import cardsCss from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.css?inline'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
 
 export const cardsStyles: CSSResult = unsafeCSS(cardsCss)
 
