@@ -58,11 +58,13 @@ Report every rule violation that the diff adds. Look hardest at these:
   or `<link>` added to the document for anything other than fonts, a write to
   `document.adoptedStyleSheets`, or a style set on an element outside the shadow root, apart from
   the host's `display` of STYLE-05 and the scroll lock of the open modal. A `styleMap`, `style=`
-  binding or `element.style` write inside the widget is a finding too. An inline style that the
-  merge base already renders stays as it is, and nothing is added to it.
+  binding or `element.style` write inside the widget is a finding too, apart from `cssVars` setting
+  `--alma-*` values. An inline style that the merge base already renders stays as it is, and
+  nothing is added to it.
 - **Custom and inherited properties (STYLE-10).** Each custom property that the diff declares or
   reads with `var()` in a shadow root's CSS is named `--alma-*` and is declared on each element at
-  the top of the root, which also resets the inherited properties. A declaration on `:root`, on the host
+  the top of the root, which also resets the inherited properties, or set by `cssVars` on an
+  element inside the root. A declaration on `:root`, on the host
   or on the page, a property read but never declared inside the root, or a missing reset lets the
   page set the value, and is CRITICAL. A name without the prefix is a finding.
 
