@@ -11,12 +11,11 @@ import {
   getTotalCreditCost,
   getTotalPurchaseAmount,
 } from '@/domain/utils/regulatory-figures'
-import { secondsToMilliseconds } from '@/lib/date'
-import { priceFromCents } from '@/lib/price'
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
 import legalFooterCss from '@/widgets/eligibility-modal/templates/legal-footer/legal-footer.css?inline'
 import { legalFooterMessages } from '@/widgets/eligibility-modal/templates/legal-footer/legal-footer.messages'
+import { formatDueDate, formatPrice } from '@/widgets/eligibility-modal/utils/format'
 
 export const legalFooterStyles: CSSResult = unsafeCSS(legalFooterCss)
 
@@ -63,22 +62,19 @@ const disclaimer = (currentPlan: EligibilityPlanToDisplay, intl: IntlShape): Ric
 }
 
 const legalMention = (currentPlan: EligibilityPlanToDisplay, intl: IntlShape): LegalMention => {
-  const formatPrice = (cents: number, options?: Intl.NumberFormatOptions) =>
-    intl.formatNumber(priceFromCents(cents), { ...options, style: 'currency', currency: 'EUR' })
-
   const values = {
-    financedAmount: formatPrice(getFinancedAmount(currentPlan)),
+    financedAmount: formatPrice(intl, getFinancedAmount(currentPlan)),
     customerLendingRate: intl.formatNumber(getCustomerLendingRate(currentPlan), {
       style: 'percent',
       maximumFractionDigits: 2,
     }),
-    purchaseAmount: formatPrice(currentPlan.purchase_amount),
+    purchaseAmount: formatPrice(intl, currentPlan.purchase_amount),
     disclaimer: disclaimer(currentPlan, intl),
   }
   const pnxValues = {
     ...values,
     creditDurationInMonths: getCreditDurationInMonths(currentPlan),
-    initialDeposit: formatPrice(getInitialDeposit(currentPlan)),
+    initialDeposit: formatPrice(intl, getInitialDeposit(currentPlan)),
   }
 
   if (isCredit(currentPlan)) {
@@ -97,19 +93,16 @@ const legalMention = (currentPlan: EligibilityPlanToDisplay, intl: IntlShape): L
     const payLaterValues = {
       ...values,
       deferredDuration,
-      totalDue: formatPrice(getTotalPurchaseAmount(currentPlan), {
+      totalDue: formatPrice(intl, getTotalPurchaseAmount(currentPlan), {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }),
-      dueDate: intl.formatDate(
-        secondsToMilliseconds(currentPlan.payment_plan?.[0]?.due_date ?? 0),
-        { day: 'numeric', month: 'long', year: 'numeric' },
-      ),
+      dueDate: formatDueDate(intl, currentPlan.payment_plan?.[0]?.due_date ?? 0),
     }
     return hasFees
       ? {
           message: legalFooterMessages.payLaterWithFees,
-          values: { ...payLaterValues, fees: formatPrice(fees) },
+          values: { ...payLaterValues, fees: formatPrice(intl, fees) },
         }
       : { message: legalFooterMessages.payLaterWithoutFees, values: payLaterValues }
   }
@@ -117,12 +110,11 @@ const legalMention = (currentPlan: EligibilityPlanToDisplay, intl: IntlShape): L
   return hasFees
     ? {
         message: legalFooterMessages.pnxWithFees,
-        values: { ...pnxValues, fees: formatPrice(fees) },
+        values: { ...pnxValues, fees: formatPrice(intl, fees) },
       }
     : { message: legalFooterMessages.creditOrPnxWithoutFees, values: pnxValues }
 }
 
-// Stays at the bottom of the modal while the content above it scrolls.
 export const legalFooterTemplate = ({ currentPlan, intl }: LegalFooterParams): TemplateResult => {
   const { message, values } = legalMention(currentPlan, intl)
   const text = formatRichText(intl, message, values)

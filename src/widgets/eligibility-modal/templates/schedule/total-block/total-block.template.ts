@@ -7,10 +7,10 @@ import {
   getTotalCreditCost,
   getTotalPurchaseAmount,
 } from '@/domain/utils/regulatory-figures'
-import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import totalBlockCss from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.css?inline'
 import { totalBlockMessages } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.messages'
+import { formatPrice } from '@/widgets/eligibility-modal/utils/format'
 
 export const totalBlockStyles: CSSResult = unsafeCSS(totalBlockCss)
 
@@ -18,8 +18,6 @@ export interface TotalBlockParams {
   currentPlan: EligibilityPlanToDisplay
   intl: IntlShape
 }
-
-const EUR: Intl.NumberFormatOptions = { style: 'currency', currency: 'EUR' }
 
 const p1xFeesTemplate = (label: string, cost: string) =>
   html`<span>${label}</span><span class="credit-cost">${cost}</span>`
@@ -29,8 +27,7 @@ const creditFeesTemplate = (label: string, cost: string) =>
   html`${label}<span class="credit-cost">${cost}</span>`
 
 export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): TemplateResult => {
-  const total = priceFromCents(getTotalPurchaseAmount(currentPlan))
-  const creditCost = intl.formatNumber(priceFromCents(getTotalCreditCost(currentPlan)), EUR)
+  const creditCost = formatPrice(intl, getTotalCreditCost(currentPlan))
 
   const fees = isP1X(currentPlan)
     ? p1xFeesTemplate(intl.formatMessage(totalBlockMessages.totalFees), creditCost)
@@ -47,7 +44,7 @@ export const totalBlockTemplate = ({ currentPlan, intl }: TotalBlockParams): Tem
       )
 
   const totalLabel = intl.formatMessage(totalBlockMessages.totalAmount)
-  const totalAmount = intl.formatNumber(total || 0, EUR)
+  const totalAmount = formatPrice(intl, getTotalPurchaseAmount(currentPlan) || 0)
   const totalLine = html`<p class="total"><span>${totalLabel}</span>${totalAmount}</p>`
   const feesLine = html`<p class="fees">${fees}</p>`
   // No whitespace between the lines, which Prettier would add: the textContent has none.

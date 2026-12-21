@@ -1,11 +1,11 @@
 import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 
-import { priceFromCents } from '@/lib/price'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { formatRichText, type RichText } from '@/shared/i18n/rich-text'
 import { withSvgId } from '@/shared/utils/svg-id'
 import noEligiblePlanCss from '@/widgets/eligibility-modal/templates/no-eligible-plan/no-eligible-plan.css?inline'
 import { noEligiblePlanMessages } from '@/widgets/eligibility-modal/templates/no-eligible-plan/no-eligible-plan.messages'
+import { formatPrice } from '@/widgets/eligibility-modal/utils/format'
 
 export const noEligiblePlanStyles: CSSResult = unsafeCSS(noEligiblePlanCss)
 
@@ -114,7 +114,7 @@ const textOf = (params: NoEligiblePlanParams): RichText | string => {
     return formatRichText(intl, noEligiblePlanMessages.other, { strong })
   }
   return formatRichText(intl, noEligiblePlanMessages.minAmount, {
-    minAmount: intl.formatNumber(priceFromCents(minAmount), { style: 'currency', currency: 'EUR' }),
+    minAmount: formatPrice(intl, minAmount),
     strong,
   })
 }
