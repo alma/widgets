@@ -39,14 +39,30 @@ describe('modalContentTemplate', () => {
     },
   )
 
-  it('should render the skip links and the title, and no status, alert or plan group, when the request failed', () => {
+  it('should render the title and an alert, and no status or plan group, when the request failed', () => {
     renderContent({ status: StatusResponse.FAILED, eligiblePlans: [] })
 
-    expect(screen.getByRole('navigation', { name: 'Navigation rapide' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('id', 'modal-title')
+    expect(screen.getByRole('alert').textContent).toMatch(/^Oups/)
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('group')).not.toBeInTheDocument()
+  })
+
+  it('should announce the no-plan sentence in an alert', async () => {
+    const container = renderContent({ eligiblePlans: [], minAmount: 50_00 })
+
+    expect(screen.getByRole('alert').textContent).toMatch(/^Aucun plan ne peut être proposé/)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it.each([
+    ['while loading', { status: StatusResponse.PENDING, eligiblePlans: [] }],
+    ['when the request failed', { status: StatusResponse.FAILED, eligiblePlans: [] }],
+    ['when no plan is eligible', { eligiblePlans: [] }],
+  ])('should render no skip links %s, as they would lead nowhere', (_, params) => {
+    renderContent(params)
+
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })
 
   it('should give the dialog its description, the subtitle, in every status', () => {

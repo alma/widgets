@@ -13,8 +13,4 @@ export const modalContentMessages = defineMessages({
     id: 'accessibility.payment-plans.section-title',
     defaultMessage: 'Options de paiement disponibles',
   },
-  noEligibility: {
-    id: 'eligibility-modal.no-eligibility',
-    defaultMessage: "Oups, il semblerait que la simulation n'ait pas fonctionné.",
-  },
 })

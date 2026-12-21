@@ -8,11 +8,12 @@ import {
   baseIneligblePlan,
   mockButtonPlans,
   mockP10XEligiblePlan,
+  mockP10XIneligiblePlan,
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockP4XIneligiblePlan,
 } from '@/test/fixtures/plans'
-import { ELIGIBILITY_ENDPOINT } from '@/test/msw/eligibility-handlers'
+import { ELIGIBILITY_ENDPOINT, eligibilityError } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
 import { TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
 import { renderedChildren, shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
@@ -146,6 +147,40 @@ describe('AlmaEligibilityModal', () => {
       expect(screen().getByTestId('modal-title-element')).toHaveTextContent(
         'Payez à votre rythme avec Alma',
       )
+    })
+  })
+
+  describe('no eligible plan', () => {
+    const respondWith = (plans: EligibilityPlan[]) => {
+      server.use(http.post(ELIGIBILITY_ENDPOINT, () => HttpResponse.json(plans)))
+    }
+
+    // Whether Intl puts U+202F, U+00A0 or a space depends on the ICU version.
+    const sentence = async () =>
+      ((await screen().findByRole('alert')).textContent ?? '').replace(/[\u202f\u00a0]/g, ' ')
+
+    it('should give the smallest minimum above the cart', async () => {
+      respondWith([mockP4XIneligiblePlan, mockP10XIneligiblePlan])
+      appendModal({ purchaseAmount: 45000 })
+
+      expect(await sentence()).toBe(
+        'Aucun plan ne peut être proposé, le montant minimum doit être supérieur à 900,00 €.',
+      )
+    })
+
+    it('should give no amount when the cart is above every maximum', async () => {
+      respondWith([mockP4XIneligiblePlan])
+      appendModal({ purchaseAmount: 45000 })
+
+      expect(await sentence()).toBe("Ce produit n'est éligible à aucun plan de financement.")
+    })
+
+    it('should say the simulation failed when the request fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      server.use(eligibilityError())
+      appendModal()
+
+      expect(await sentence()).toBe("Oups, il semblerait que la simulation n'ait pas fonctionné.")
     })
   })
 

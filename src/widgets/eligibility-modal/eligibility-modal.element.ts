@@ -4,6 +4,7 @@ import { property, state } from 'lit/decorators.js'
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { ConfigPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { filterEligiblePlans } from '@/domain/utils/filter-plans'
+import { getIneligibleAmount } from '@/domain/utils/ineligible-amount'
 import { warnOnce } from '@/lib/errors'
 import { type ApiData, EligibilityController } from '@/shared/controllers/eligibility.controller'
 import { safeCustomElement } from '@/shared/custom-elements/safe-custom-element'
@@ -136,12 +137,19 @@ export class AlmaEligibilityModal
   protected override update(changedProperties: PropertyValues): void {
     super.update(changedProperties)
     const { plans, status } = this.loadedPlans()
+    const eligiblePlans = filterEligiblePlans(plans)
+    // Only the no-plan screen gives the minimum. A cart above every maximum gets the other sentence.
+    const ineligibleAmount =
+      eligiblePlans.length > 0 ? undefined : getIneligibleAmount(plans, this.purchaseAmount)
+    const minAmount =
+      ineligibleAmount && 'minAmount' in ineligibleAmount ? ineligibleAmount.minAmount : undefined
     render(
       modalContentTemplate({
-        eligiblePlans: filterEligiblePlans(plans),
+        eligiblePlans,
         status,
         currentPlanIndex: this.currentPlanIndex,
         setCurrentPlanIndex: this.setCurrentPlanIndex,
+        minAmount,
         cards: this.cards,
         onClose: this.requestClose,
         intl: createIntl(this.locale),

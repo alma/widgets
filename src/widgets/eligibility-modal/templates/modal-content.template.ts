@@ -28,6 +28,10 @@ import {
   modalSkeletonTemplate,
 } from '@/widgets/eligibility-modal/templates/modal-skeleton/modal-skeleton.template'
 import {
+  noEligiblePlanStyles,
+  noEligiblePlanTemplate,
+} from '@/widgets/eligibility-modal/templates/no-eligible-plan/no-eligible-plan.template'
+import {
   scheduleStyles,
   scheduleTemplate,
 } from '@/widgets/eligibility-modal/templates/schedule/schedule.template'
@@ -43,6 +47,7 @@ export const modalContentStyles: CSSResultGroup = [
   modalHeaderStyles,
   planSelectorStyles,
   modalSkeletonStyles,
+  noEligiblePlanStyles,
   scheduleStyles,
   legalFooterStyles,
   unsafeCSS(modalContentCss),
@@ -54,6 +59,8 @@ export interface ModalContentParams {
   // Among the eligible plans.
   currentPlanIndex: number
   setCurrentPlanIndex: (index: number) => void
+  // In cents: the smallest minimum above the cart, when no plan is eligible.
+  minAmount?: number
   cards?: Card[]
   onClose: (event: MouseEvent) => void
   intl: IntlShape
@@ -108,6 +115,7 @@ export const modalContentTemplate = ({
   status,
   currentPlanIndex,
   setCurrentPlanIndex,
+  minAmount,
   cards,
   onClose,
   intl,
@@ -120,9 +128,10 @@ export const modalContentTemplate = ({
   let statusContent: unknown = nothing
   if (status === StatusResponse.PENDING) {
     statusContent = modalSkeletonTemplate()
+  } else if (status === StatusResponse.FAILED) {
+    statusContent = noEligiblePlanTemplate({ failed: true, intl })
   } else if (isLoaded && !currentPlan) {
-    const text = intl.formatMessage(modalContentMessages.noEligibility)
-    statusContent = html`<p class="no-eligibility" role="alert">${text}</p>`
+    statusContent = noEligiblePlanTemplate({ minAmount, intl })
   } else if (isLoaded && currentPlan) {
     statusContent = planCardTemplate({
       eligiblePlans,
@@ -133,6 +142,10 @@ export const modalContentTemplate = ({
     })
   }
 
+  // The skip links lead to the plans and the schedule, so they only come with them.
+  const skipLinks =
+    isLoaded && currentPlan ? skipLinksTemplate({ skipLinks: skipLinksOf(intl), intl }) : nothing
+
   // P1X has no legal text, so no footer.
   const footer =
     isLoaded && currentPlan && requiresLegalDisclosure(currentPlan)
@@ -141,8 +154,7 @@ export const modalContentTemplate = ({
 
   return modalShellTemplate({
     onClose,
-    children: html`${skipLinksTemplate({ skipLinks: skipLinksOf(intl), intl })}
-    ${modalHeaderTemplate({ cards, intl })} ${statusContent}`,
+    children: html`${skipLinks} ${modalHeaderTemplate({ cards, intl })} ${statusContent}`,
     footer,
     intl,
   })

@@ -11,13 +11,3 @@
   padding: var(--alma-spacing-md) var(--alma-spacing-lg);
   border-bottom: 1px solid var(--alma-border-default);
 }
-
-.no-eligibility {
-  margin: 0;
-  color: var(--alma-text-default);
-  font-family: var(--alma-font-family-inter);
-  font-size: var(--alma-paragraph-md-font-size);
-  line-height: var(--alma-paragraph-md-line-height);
-  letter-spacing: var(--alma-paragraph-md-letter-spacing);
-  text-align: center;
-}

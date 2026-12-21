@@ -61,7 +61,7 @@ export const Pending: Story = {
 export const SeveralPlans: Story = {}
 
 export const NoEligiblePlan: Story = {
-  args: { eligiblePlans: [] },
+  args: { eligiblePlans: [], minAmount: 50_00 },
 }
 
 export const Failed: Story = {

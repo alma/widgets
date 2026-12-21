@@ -34,6 +34,9 @@ const renderContent = (params: Partial<ModalContentParams> = {}) =>
     }),
   )
 
+// Whether Intl puts U+202F, U+00A0 or a space depends on the ICU version.
+const normalize = (text: string | null) => (text ?? '').replace(/[\u202f\u00a0]/g, ' ')
+
 const scheduleRows = () =>
   within(screen.getByTestId('modal-installments-element')).getAllByRole('listitem')
 
@@ -74,8 +77,30 @@ describe('modalContentTemplate', () => {
     expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
   })
 
-  it('should display the no-eligibility message', () => {
-    renderContent({ eligiblePlans: [] })
+  it.each([
+    [
+      'with the minimum amount it is given',
+      50_00,
+      'Aucun plan ne peut être proposé, le montant minimum doit être supérieur à 50,00 €.',
+    ],
+    [
+      'without a minimum amount',
+      undefined,
+      "Ce produit n'est éligible à aucun plan de financement.",
+    ],
+  ])('should render the no-plan screen %s when no plan is eligible', (_, minAmount, text) => {
+    const container = renderContent({ eligiblePlans: [], minAmount })
+
+    expect(normalize(screen.getByRole('alert').textContent)).toBe(text)
+    expect(scrollingContent(container)).toContainElement(
+      container.querySelector<HTMLElement>('.no-eligible-plan'),
+    )
+    expect(container.querySelector('.plan-card')).not.toBeInTheDocument()
+    expect(container.querySelector('.legal-footer')).not.toBeInTheDocument()
+  })
+
+  it('should render the screen of the failed request, whatever the minimum', () => {
+    renderContent({ status: StatusResponse.FAILED, eligiblePlans: [], minAmount: 50_00 })
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       "Oups, il semblerait que la simulation n'ait pas fonctionné.",
