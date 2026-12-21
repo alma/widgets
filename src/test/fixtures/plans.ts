@@ -1,4 +1,9 @@
-import type { ConfigPlan, EligibilityPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
+import type {
+  ConfigPlan,
+  EligibilityPlan,
+  EligibilityPlanToDisplay,
+  EligiblePlan,
+} from '@/domain/plans.types'
 import filterEligibility from '@/domain/utils/filter-plans'
 import { eligiblePlanBuilder, ineligiblePlanBuilder } from '@/test/fixtures/plan-builders'
 import type { Card } from '@/widgets/eligibility-modal/templates/modal-header/cards/cards.types'
@@ -24,6 +29,14 @@ export const mockP3XEligiblePlanWithFees = baseEligiblePlan.withInstallmentsCoun
 export const mockP4XEligiblePlanWithFees = baseEligiblePlan.withInstallmentsCount(4).withFees(1062)
 
 export const mockP10XEligiblePlan = baseEligiblePlan.withInstallmentsCount(10).withInterest(1720)
+
+// The sixth installment costs a cent more, so the installments between the second and the last differ.
+export const mockP10XEligiblePlanWithUnequalInstallments: EligiblePlan = {
+  ...mockP10XEligiblePlan,
+  payment_plan: mockP10XEligiblePlan.payment_plan.map((installment, index) =>
+    index === 5 ? { ...installment, total_amount: installment.total_amount + 1 } : installment,
+  ),
+}
 
 // Deferred (30 days) 3x plan, without customer fees.
 export const mockDeferredMultiInstallmentPlanWithoutFees = baseEligiblePlan

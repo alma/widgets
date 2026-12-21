@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite'
 
 import { createIntl } from '@/shared/i18n/create-intl'
-import { mockP1XEligiblePlan, mockP2XEligiblePlan } from '@/test/fixtures/plans'
+import {
+  mockP10XEligiblePlan,
+  mockP10XEligiblePlanWithUnequalInstallments,
+  mockP1XEligiblePlan,
+  mockP2XEligiblePlan,
+} from '@/test/fixtures/plans'
 import {
   type ScheduleParams,
   scheduleStyles,
@@ -24,3 +29,11 @@ export const Pnx: Story = { args: { currentPlan: mockP2XEligiblePlan } }
 
 // No warning and no legal mentions.
 export const PayNow: Story = { args: { currentPlan: mockP1XEligiblePlan } }
+
+// Above four installments: the first two, one row for the others, then the last.
+export const LongSchedule: Story = { args: { currentPlan: mockP10XEligiblePlan } }
+
+// The row gives no amount when the installments it stands for differ.
+export const LongScheduleUnequalAmounts: Story = {
+  args: { currentPlan: mockP10XEligiblePlanWithUnequalInstallments },
+}

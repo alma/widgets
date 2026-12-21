@@ -3,8 +3,10 @@ import { screen, within } from '@testing-library/dom'
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
+import { eligiblePlanBuilder } from '@/test/fixtures/plan-builders'
 import {
   mockP10XEligiblePlan,
+  mockP10XEligiblePlanWithUnequalInstallments,
   mockP1XEligiblePlan,
   mockP2XEligiblePlan,
   mockP4XEligiblePlanWithFees,
@@ -12,6 +14,8 @@ import {
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import { scheduleTemplate } from '@/widgets/eligibility-modal/templates/schedule/schedule.template'
+
+const baseEligiblePlan = eligiblePlanBuilder().withPurchaseAmount(45000)
 
 const renderSchedule = (currentPlan: EligibilityPlanToDisplay, id?: string) =>
   renderTemplate(scheduleTemplate({ currentPlan, id, intl: createIntl(Locale.fr) }))
@@ -51,26 +55,62 @@ describe('scheduleTemplate', () => {
         ['1 mars 2022', '112,50 €'],
       ],
     ],
+  ])('should list the date and amount of each installment of the %s', (_name, plan, rows) => {
+    renderSchedule(plan)
+
+    expect(rowTexts()).toEqual(rows)
+  })
+
+  it.each([
     [
       '10x plan',
       mockP10XEligiblePlan,
       [
         ["Aujourd'hui", '47,77 €'],
         ['1 janvier 2022', '47,72 €'],
-        ['1 février 2022', '47,72 €'],
-        ['1 mars 2022', '47,72 €'],
-        ['1 avril 2022', '47,72 €'],
-        ['1 mai 2022', '47,72 €'],
-        ['1 juin 2022', '47,72 €'],
-        ['1 juillet 2022', '47,72 €'],
-        ['1 août 2022', '47,72 €'],
+        ['+ 7 échéances de 47,72 €'],
         ['1 septembre 2022', '47,72 €'],
       ],
     ],
-  ])('should list the date and amount of each installment of the %s', (_name, plan, rows) => {
-    renderSchedule(plan)
+    [
+      '10x plan whose middle installments differ',
+      mockP10XEligiblePlanWithUnequalInstallments,
+      [
+        ["Aujourd'hui", '47,77 €'],
+        ['1 janvier 2022', '47,72 €'],
+        ['+ 7 échéances'],
+        ['1 septembre 2022', '47,72 €'],
+      ],
+    ],
+    [
+      '5x plan',
+      baseEligiblePlan.withInstallmentsCount(5),
+      [
+        ["Aujourd'hui", '90,00 €'],
+        ['1 janvier 2022', '90,00 €'],
+        ['+ 2 échéances de 90,00 €'],
+        ['1 avril 2022', '90,00 €'],
+      ],
+    ],
+  ])(
+    'should list the first two and the last installments of the %s, and one row for the others',
+    (_name, plan, rows) => {
+      renderSchedule(plan)
 
-    expect(rowTexts()).toEqual(rows)
+      expect(rowTexts()).toEqual(rows)
+    },
+  )
+
+  it('should keep the index of the last installment in its test ID', () => {
+    renderSchedule(mockP10XEligiblePlan)
+
+    const rows = within(screen.getByTestId('modal-installments-element')).getAllByRole('listitem')
+    expect(rows.map((row) => row.firstElementChild?.getAttribute('data-testid'))).toEqual([
+      'installment-0',
+      'installment-1',
+      'more-installments',
+      'installment-9',
+    ])
   })
 
   it('should put the region, title and description IDs on divs', () => {
