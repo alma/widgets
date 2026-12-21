@@ -8,6 +8,7 @@ import { StatusResponse } from '@/domain/api/eligibility.const'
 import { createIntl } from '@/shared/i18n/create-intl'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { mockCards, mockDisplayPlansAllEligible } from '@/test/fixtures/plans'
+import { MOBILE_MODES } from '@/test/storybook/storybook-modes.const'
 import { modalPortalStyles } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 import {
   type ModalContentParams,
@@ -37,8 +38,12 @@ const interactiveModalContent = directive(InteractiveModalContent)
 
 const meta: Meta<ModalContentArgs> = {
   render: (args, { globals }) => html`${interactiveModalContent(args, createIntl(globals.locale))}`,
-  parameters: { modalContainer: 'frame', shadowStyles: [modalPortalStyles, modalContentStyles] },
-  globals: { viewport: { value: 'desktop' } },
+  parameters: {
+    modalContainer: 'frame',
+    shadowStyles: [modalPortalStyles, modalContentStyles],
+    // Each story has a desktop modal and a mobile bottom sheet.
+    chromatic: { modes: MOBILE_MODES },
+  },
   args: {
     // Without pay-now, so the first plan is deferred.
     eligiblePlans: mockDisplayPlansAllEligible.slice(1),
@@ -58,7 +63,13 @@ export const Pending: Story = {
   args: { eligiblePlans: [], status: StatusResponse.PENDING },
 }
 
-export const SeveralPlans: Story = {}
+// Opened on 4x with fees, as in the mockups.
+export const SeveralPlans: Story = { args: { currentPlanIndex: 3 } }
+
+// P1X has no legal text, so the modal has no footer.
+export const PayNow: Story = {
+  args: { eligiblePlans: mockDisplayPlansAllEligible, currentPlanIndex: 0 },
+}
 
 export const NoEligiblePlan: Story = {
   args: { eligiblePlans: [], minAmount: 50_00 },
