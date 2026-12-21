@@ -73,6 +73,13 @@ describe('filterEligibility', () => {
       expect(findByInstallments(result, 4)).not.toHaveProperty('minAmount')
     })
 
+    it('should not add amounts to an eligible plan', () => {
+      const [plan] = filterEligibility([mockP2XEligiblePlan])
+
+      expect(plan).not.toHaveProperty('minAmount')
+      expect(plan).not.toHaveProperty('maxAmount')
+    })
+
     it('should keep an ineligible plan with constraints visible', () => {
       const [plan] = filterEligibility([mockP4XIneligiblePlan])
 
@@ -104,6 +111,13 @@ describe('filterEligibility', () => {
         payment_plan: mockP2XEligiblePlan.payment_plan,
         transaction_country: 'FR',
       })
+    })
+
+    it('should not copy the other fields of the configuration plan', () => {
+      const [plan] = filterEligibility([mockP2XEligiblePlan], [planConfig({ deferredDays: 0 })])
+
+      expect(plan).not.toHaveProperty('installmentsCount')
+      expect(plan).not.toHaveProperty('deferredDays')
     })
 
     it('should keep the order of the eligibility plans', () => {
