@@ -128,6 +128,97 @@ describe('PlanCyclingController', () => {
     })
   })
 
+  describe('previous and stepCount', () => {
+    it('should have no previous value and no step before the first step', () => {
+      const host = appendHost([100, 200, 300], 1000)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(0)
+    })
+
+    it('should give the value that each step left, and count the steps', async () => {
+      const host = appendHost([100, 200], 1000)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.previous).toBe(100)
+      expect(host.cycling.stepCount).toBe(1)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.previous).toBe(200)
+      expect(host.cycling.stepCount).toBe(2)
+    })
+
+    it('should forget the previous value on a choice of the current value, and keep the count', async () => {
+      const host = appendHost([100, 200], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.cycling.choose(200)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(1)
+    })
+
+    it('should forget the previous value on a choice of another value', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.cycling.choose(300)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(1)
+    })
+
+    it('should forget the previous value on a new start', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.cycling.startAt(300)
+
+      expect(host.cycling.previous).toBeUndefined()
+    })
+
+    it('should forget the previous value on a reconnect, and keep the count', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+      host.remove()
+
+      document.body.append(host)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(1)
+    })
+
+    it('should forget the previous value when the values change', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.iterateValues = []
+      host.requestUpdate()
+      await host.updateComplete
+
+      expect(host.cycling.previous).toBeUndefined()
+    })
+
+    it('should keep the previous value through an update that changes nothing', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      await vi.advanceTimersByTimeAsync(1000)
+
+      host.requestUpdate()
+      await host.updateComplete
+
+      expect(host.cycling.previous).toBe(100)
+    })
+
+    it('should count no step with one value', async () => {
+      const host = appendHost([100], 1000)
+
+      await vi.advanceTimersByTimeAsync(3000)
+
+      expect(host.cycling.previous).toBeUndefined()
+      expect(host.cycling.stepCount).toBe(0)
+    })
+  })
+
   describe('endless', () => {
     it('should go on after the first round', async () => {
       const host = appendHost([100, 200], 1000, true)

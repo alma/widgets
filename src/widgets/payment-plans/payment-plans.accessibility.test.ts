@@ -310,6 +310,25 @@ describe('PaymentPlan Accessibility Tests', () => {
       expect(deepActiveElement()).toBe(planButton())
     })
 
+    // The fade stops on the focus, which must not rebuild the button.
+    it('should keep the focus on the plan when it lands there during a fade', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      try {
+        const host = await mountInline(PLANS_WITH_INELIGIBLE_LAST, { transitionDelay: 1000 })
+        vi.advanceTimersByTime(1000)
+        await host.updateComplete
+        const button = planButton()
+
+        button.focus()
+        await host.updateComplete
+
+        expect(planButton()).toBe(button)
+        expect(deepActiveElement()).toBe(button)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
     // A page can't tell whether a screen reader runs, so this applies to everyone.
     it('should announce the automatic changes of the first round only, then the choices', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })

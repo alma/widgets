@@ -43,6 +43,53 @@
   visibility: hidden;
 }
 
+/* Without motion the line changes at once. The new line waits until the old one is gone. */
+@media (prefers-reduced-motion: no-preference) {
+  .sentence.entering {
+    animation: alma-inline-enter 0.2s ease-out 0.2s backwards;
+  }
+
+  /* A new name restarts the fade on the same line, so a screen reader keeps its place. */
+  .sentence.entering.odd-step {
+    animation-name: alma-inline-enter-odd;
+  }
+
+  .sentence.leaving {
+    animation: alma-inline-leave 0.2s ease-in forwards;
+  }
+}
+
+/* 8px stays inside the frame's padding, so the line needs no clip. The new line takes no tap until
+it's half visible, so a tap never opens a plan the shopper can't see yet. */
+@keyframes alma-inline-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+}
+
+/* The same as alma-inline-enter, for odd steps. */
+@keyframes alma-inline-enter-odd {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+}
+
+/* Shows the hidden sentence until it has faded out, then hides it again. */
+@keyframes alma-inline-leave {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
 .sentence > svg {
   flex: none;
 }

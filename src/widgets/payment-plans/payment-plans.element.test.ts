@@ -931,6 +931,86 @@ describe('AlmaPaymentPlans behaviour', () => {
       expect(sentence()).toBe('Payez en 3x avec')
     })
 
+    describe('fade', () => {
+      const entering = () => shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.sentence.entering')
+
+      const leavingGhost = () =>
+        shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.ghost.leaving')?.textContent?.trim()
+
+      it('should fade nothing on the first render', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+        expect(entering()).toBeNull()
+      })
+
+      it('should fade the line on each step of the rotation', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+
+        await advanceSeconds(host, 1)
+        expect(entering()).not.toBeNull()
+        expect(leavingGhost()).toBe('Payez en 2x sans frais avec')
+
+        await advanceSeconds(host, 1)
+        expect(leavingGhost()).toBe('Payez en 3x avec')
+      })
+
+      it('should stop fading when the mouse enters the line', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+        await advanceSeconds(host, 1)
+
+        fireEvent.pointerEnter(widget().getByRole('region'), { pointerType: 'mouse' })
+        await host.updateComplete
+
+        expect(entering()).toBeNull()
+        expect(leavingGhost()).toBeUndefined()
+        expect(sentence()).toBe('Payez en 3x avec')
+      })
+
+      // A browser plays the animations of a line put back in the page again.
+      it('should not fade again when the widget moves in the page', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        const host = await mountInline(plansWithIneligibleLast, { transitionDelay: 1000 })
+        await advanceSeconds(host, 1)
+        const parent = host.parentElement as HTMLElement
+
+        host.remove()
+        parent.append(host)
+        await host.updateComplete
+
+        expect(entering()).toBeNull()
+        expect(leavingGhost()).toBeUndefined()
+        expect(sentence()).toBe('Payez en 3x avec')
+
+        await advanceSeconds(host, 1)
+        expect(entering()).not.toBeNull()
+      })
+
+      it('should change the line at once on a key', async () => {
+        const host = await mountInline()
+
+        fireEvent.keyDown(planButton(), { key: 'ArrowDown' })
+        await host.updateComplete
+
+        expect(sentence()).toBe('Payez en 3x avec')
+        expect(entering()).toBeNull()
+      })
+
+      // A suggested plan replaces the first one right after the first render.
+      it('should change the line at once to the suggested plan', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+        await mountInline(plansWithIneligibleLast, {
+          transitionDelay: 1000,
+          suggestedPaymentPlan: 3,
+        })
+
+        expect(sentence()).toBe('Payez en 3x avec')
+        expect(entering()).toBeNull()
+      })
+    })
+
     // Unlike the badge, which stops after one round.
     it('should keep rotating after a full round on a computer', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
