@@ -285,6 +285,20 @@ describe('fade of the inline format', () => {
     expect(at(entering, 400)).toEqual({ opacity: 1, y: 0, visibility: 'visible' })
   })
 
+  // On a touch screen, a tap during the fade would open a plan that doesn't show yet.
+  it('should let the new line take a tap only once it is half visible', () => {
+    const { entering } = renderStep()
+    const tapAt = (time: number) => ({
+      halfVisible: at(entering, time).opacity >= 0.5,
+      pointerEvents: getComputedStyle(entering).pointerEvents,
+    })
+
+    expect(tapAt(0)).toEqual({ halfVisible: false, pointerEvents: 'none' })
+    expect(tapAt(250)).toEqual({ halfVisible: false, pointerEvents: 'none' })
+    expect(tapAt(300)).toEqual({ halfVisible: true, pointerEvents: 'auto' })
+    expect(tapAt(400)).toEqual({ halfVisible: true, pointerEvents: 'auto' })
+  })
+
   // The line stays the same element, so only a new animation can replay the fade.
   it('should replay the fade on the next step, on the same line', () => {
     const { entering, nextStep } = renderStep()
@@ -294,6 +308,7 @@ describe('fade of the inline format', () => {
     expect(nextStep()).toBe(entering)
     expect(entering.getAnimations()).not.toContain(first)
     expect(at(entering, 0)).toEqual({ opacity: 0, y: 8, visibility: 'visible' })
+    expect(getComputedStyle(entering).pointerEvents).toBe('none')
     expect(at(entering, 400)).toEqual({ opacity: 1, y: 0, visibility: 'visible' })
   })
 
