@@ -67,7 +67,7 @@ export const mockButtonPlans: EligibilityPlan[] = [
   mockP10XEligiblePlan,
 ]
 
-export const baseIneligblePlan = ineligiblePlanBuilder().withPurchaseAmount(45000)
+const baseIneligblePlan = ineligiblePlanBuilder().withPurchaseAmount(45000)
 
 export const mockP4XIneligiblePlan = baseIneligblePlan
   .withInstallmentsCount(4)

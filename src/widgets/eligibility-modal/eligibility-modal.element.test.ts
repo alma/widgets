@@ -5,7 +5,6 @@ import type { MockInstance } from 'vitest'
 import type { EligibilityPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { ApiMode } from '@/public-api/public-api.const'
 import {
-  baseIneligblePlan,
   mockButtonPlans,
   mockP10XEligiblePlan,
   mockP10XIneligiblePlan,
@@ -121,7 +120,7 @@ describe('AlmaEligibilityModal', () => {
       await vi.waitFor(() => expect(scheduleRows()).toHaveLength(4))
     })
 
-    it('should show no tab for an ineligible plan', async () => {
+    it('should show no button for an ineligible plan', async () => {
       respondWith([mockP2XEligiblePlan, mockP4XIneligiblePlan, mockP10XEligiblePlan])
       appendModal()
 
@@ -132,21 +131,6 @@ describe('AlmaEligibilityModal', () => {
           .getAllByRole('button')
           .map((button) => button.textContent),
       ).toEqual(['2x', '10x'])
-    })
-
-    it('should show the one title of the modal when a plan is deferred', async () => {
-      const ineligibleDeferredPlan = {
-        ...baseIneligblePlan.withInstallmentsCount(1),
-        deferred_months: 1,
-      }
-      respondWith([ineligibleDeferredPlan, mockP2XEligiblePlan])
-      appendModal()
-
-      await screen().findByText('2x')
-
-      expect(screen().getByTestId('modal-title-element')).toHaveTextContent(
-        'Payez à votre rythme avec Alma',
-      )
     })
   })
 

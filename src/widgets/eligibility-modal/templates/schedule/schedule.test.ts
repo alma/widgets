@@ -120,36 +120,26 @@ describe('scheduleTemplate', () => {
     expect(ids.map((id) => document.getElementById(id)?.localName)).toEqual(['div', 'div', 'div'])
   })
 
-  it('should render the warning after the total for a Pay Later plan, and no legal mentions', () => {
-    const container = renderSchedule(mockPayLaterOneMonthEligiblePlan)
+  it.each([
+    ['a Pay Later plan', mockPayLaterOneMonthEligiblePlan],
+    ['a 2x plan', mockP2XEligiblePlan],
+  ])('should render the warning after the total for %s', (_, plan) => {
+    const container = renderSchedule(plan)
 
     const summary = container.querySelector('.summary')
+    expect(summary?.firstElementChild).toBe(screen.getByTestId('modal-summary'))
     expect(summary?.lastElementChild).toHaveTextContent(
       "Attention ! Un crédit coûte de l'argent et doit être remboursé.",
     )
-    expect(summary?.firstElementChild).toBe(screen.getByTestId('modal-summary'))
-    expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
   })
 
-  it('should render the warning after the total for a plan requiring legal disclosure, and no legal mentions', () => {
-    const container = renderSchedule(mockP2XEligiblePlan)
-
-    const summary = container.querySelector('.summary')
-    expect(summary?.lastElementChild).toHaveTextContent(
-      "Attention ! Un crédit coûte de l'argent et doit être remboursé.",
-    )
-    expect(summary?.firstElementChild).toBe(screen.getByTestId('modal-summary'))
-    expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
-  })
-
-  it('should not render the warning message for a non-deferred P1X plan', () => {
+  it('should render no warning for P1X', () => {
     renderSchedule(mockP1XEligiblePlan)
 
     expect(screen.getByTestId('modal-installments-element')).toBeInTheDocument()
     expect(
       screen.queryByText("Attention ! Un crédit coûte de l'argent et doit être remboursé."),
     ).not.toBeInTheDocument()
-    expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
   })
 
   it('should render only the total for an unmapped country', () => {

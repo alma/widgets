@@ -60,10 +60,13 @@ describe('modalContentTemplate', () => {
     expect(screen.getByTestId('card-logos')).toBeInTheDocument()
   })
 
-  it('should render the close button and no schedule or footer when the request failed', () => {
-    renderContent({ status: StatusResponse.FAILED, eligiblePlans: [] })
+  it('should render the failed screen whatever the minimum, and no schedule or footer, when the request failed', () => {
+    renderContent({ status: StatusResponse.FAILED, eligiblePlans: [], minAmount: 50_00 })
 
     expect(screen.getByTestId('modal-close-button')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "Oups, il semblerait que la simulation n'ait pas fonctionné.",
+    )
     expect(screen.queryByTestId('modal-installments-element')).not.toBeInTheDocument()
     expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
   })
@@ -97,14 +100,6 @@ describe('modalContentTemplate', () => {
     )
     expect(container.querySelector('.plan-card')).not.toBeInTheDocument()
     expect(container.querySelector('.legal-footer')).not.toBeInTheDocument()
-  })
-
-  it('should render the screen of the failed request, whatever the minimum', () => {
-    renderContent({ status: StatusResponse.FAILED, eligiblePlans: [], minAmount: 50_00 })
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      "Oups, il semblerait que la simulation n'ait pas fonctionné.",
-    )
   })
 
   it('should render the plans and the schedule of the current plan in one card', () => {
@@ -147,18 +142,5 @@ describe('modalContentTemplate', () => {
 
     expect(container.querySelector('.legal-footer')).not.toBeInTheDocument()
     expect(screen.queryByTestId('legal-mentions')).not.toBeInTheDocument()
-  })
-
-  it('should point each skip link at an element that exists', () => {
-    renderContent()
-
-    const navigation = screen.getByRole('navigation', { name: 'Navigation rapide' })
-    const hrefs = within(navigation)
-      .getAllByRole('link')
-      .map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual(['#payment-plans', '#payment-schedule'])
-    hrefs.forEach((href) => {
-      expect(document.getElementById(href?.slice(1) ?? '')).toBeInTheDocument()
-    })
   })
 })

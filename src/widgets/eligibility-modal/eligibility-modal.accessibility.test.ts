@@ -101,11 +101,10 @@ const STATES: ModalState[] = [
   {
     name: 'failed',
     respond: eligibilityError,
-    show: async () => {
-      // The loader shows until the request fails, then the content stays empty.
+    show: () => {
+      // The request logs a warning when it fails, then the modal says the simulation failed.
       vi.spyOn(console, 'warn').mockImplementation(() => {})
-      await screen().findByRole('status')
-      return vi.waitFor(() => expect(screen().queryByRole('status')).not.toBeInTheDocument())
+      return screen().findByText(/Oups/)
     },
   },
 ]

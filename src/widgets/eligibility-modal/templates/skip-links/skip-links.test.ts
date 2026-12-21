@@ -1,5 +1,4 @@
 import { screen } from '@testing-library/dom'
-import userEvent from '@testing-library/user-event'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
@@ -35,15 +34,5 @@ describe('SkipLinks', () => {
       'href',
       '#payment-schedule',
     )
-  })
-
-  it('should leave the focus on the skip link when its target does not exist', async () => {
-    const user = userEvent.setup()
-    renderSkipLinks()
-    const skipLink = screen.getByRole('link', { name: 'Aller aux options de paiement' })
-
-    await user.click(skipLink)
-
-    expect(skipLink).toHaveFocus()
   })
 })

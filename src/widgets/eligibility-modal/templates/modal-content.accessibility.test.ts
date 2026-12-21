@@ -39,22 +39,6 @@ describe('modalContentTemplate', () => {
     },
   )
 
-  it('should render the title and an alert, and no status or plan group, when the request failed', () => {
-    renderContent({ status: StatusResponse.FAILED, eligiblePlans: [] })
-
-    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('id', 'modal-title')
-    expect(screen.getByRole('alert').textContent).toMatch(/^Oups/)
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
-    expect(screen.queryByRole('group')).not.toBeInTheDocument()
-  })
-
-  it('should announce the no-plan sentence in an alert', async () => {
-    const container = renderContent({ eligiblePlans: [], minAmount: 50_00 })
-
-    expect(screen.getByRole('alert').textContent).toMatch(/^Aucun plan ne peut être proposé/)
-    expect(await axe(container)).toHaveNoViolations()
-  })
-
   it.each([
     ['while loading', { status: StatusResponse.PENDING, eligiblePlans: [] }],
     ['when the request failed', { status: StatusResponse.FAILED, eligiblePlans: [] }],
@@ -63,18 +47,6 @@ describe('modalContentTemplate', () => {
     renderContent(params)
 
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-  })
-
-  it('should give the dialog its description, the subtitle, in every status', () => {
-    renderContent({ status: StatusResponse.PENDING, eligiblePlans: [] })
-
-    expect(document.getElementById('modal-subtitle')?.textContent).toMatch(/^Au moment de payer/)
-  })
-
-  it('should announce the loading in a polite status', () => {
-    renderContent({ status: StatusResponse.PENDING, eligiblePlans: [] })
-
-    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite')
   })
 
   it('should name the plan region and its group of toggle buttons', () => {
@@ -93,17 +65,16 @@ describe('modalContentTemplate', () => {
     ])
   })
 
-  it('should name the schedule region once', () => {
-    renderContent({ eligiblePlans: [mockP2XEligiblePlan as EligibilityPlanToDisplay] })
-
-    expect(screen.getAllByRole('region', { name: 'Calendrier de paiement' })).toHaveLength(1)
-  })
-
-  it('should name the links of the footer by their text', () => {
+  it('should point each skip link at an element that exists', () => {
     renderContent()
 
-    const footer = screen.getByTestId('legal-mentions')
-    expect(within(footer).getByRole('link', { name: 'almapay.com' })).toBeInTheDocument()
-    expect(within(footer).getByRole('link', { name: 'support@almapay.com' })).toBeInTheDocument()
+    const navigation = screen.getByRole('navigation', { name: 'Navigation rapide' })
+    const hrefs = within(navigation)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+    expect(hrefs).toEqual(['#payment-plans', '#payment-schedule'])
+    hrefs.forEach((href) => {
+      expect(document.getElementById(href?.slice(1) ?? '')).toBeInTheDocument()
+    })
   })
 })

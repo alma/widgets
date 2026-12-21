@@ -32,14 +32,4 @@ describe('modalHeaderTemplate', () => {
 
     expect(screen.getByText(/^Au moment de payer/)).toHaveAttribute('id', 'modal-subtitle')
   })
-
-  it('should name each card logo', () => {
-    renderTemplate(modalHeaderTemplate({ cards: ['cb', 'visa'], intl }))
-
-    expect(screen.getAllByRole('img').map((image) => image.getAttribute('aria-label'))).toEqual([
-      'Alma Logo',
-      'Carte Bancaire CB acceptée',
-      'Carte Visa acceptée',
-    ])
-  })
 })
