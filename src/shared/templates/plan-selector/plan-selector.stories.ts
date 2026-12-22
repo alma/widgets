@@ -138,7 +138,6 @@ export const ShortNames: Story = {
   },
 }
 
-/** Past 12 plans, the white pill no longer slides. */
 export const ManyPlans: Story = {
   args: {
     plans: Array.from({ length: 13 }, (_, index) => ({ ...p2x, installments_count: index + 2 })),

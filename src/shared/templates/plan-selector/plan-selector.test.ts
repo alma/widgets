@@ -112,38 +112,30 @@ describe('planSelectorTemplate', () => {
     })
   })
 
-  describe('classes', () => {
-    it('should give the track its position', () => {
-      renderSelector({ current: 2 })
+  describe('indicator position', () => {
+    it.each([
+      [6, 2],
+      [13, 12],
+    ])('should place the indicator among %i plans at plan %i', (count, current) => {
+      const container = renderSelector({ plans: plansOf(count), current })
 
-      expect(track()).toHaveClass('plan-selector', 'count-6', 'at-2', { exact: true })
+      expect(track().style.getPropertyValue('--alma-plan-count')).toBe(String(count))
+      expect(track().style.getPropertyValue('--alma-plan-at')).toBe(String(current))
+      expect(container.querySelectorAll('.indicator')).toHaveLength(1)
     })
+  })
 
+  describe('classes', () => {
     it("should add the parent's class to the track", () => {
       renderSelector({ className: 'badge' })
 
-      expect(track()).toHaveClass('plan-selector', 'badge', 'count-6', 'at-0', { exact: true })
+      expect(track()).toHaveClass('plan-selector', 'badge', { exact: true })
     })
 
     it('should add the fade class for a fade', () => {
       renderSelector({ transition: 'fade' })
 
       expect(track()).toHaveClass('fade')
-    })
-
-    it('should place the indicator for 12 plans', () => {
-      const container = renderSelector({ plans: plansOf(12), current: 11 })
-
-      expect(track()).toHaveClass('plan-selector', 'count-12', 'at-11', { exact: true })
-      expect(container.querySelectorAll('.indicator')).toHaveLength(1)
-    })
-
-    // The CSS has no count-13 class to place it.
-    it('should render no indicator past 12 plans', () => {
-      const container = renderSelector({ plans: plansOf(13), current: 12, transition: 'fade' })
-
-      expect(track()).toHaveClass('plan-selector', 'many-plans', { exact: true })
-      expect(container.querySelector('.indicator')).not.toBeInTheDocument()
     })
 
     it('should give each plan the classes of its state', () => {

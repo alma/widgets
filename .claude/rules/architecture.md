@@ -37,7 +37,7 @@ src/
     custom-elements/           ShadowDomElement and safeCustomElement
     fonts/                     loadFonts, which adds Venn, Argent and Inter to document.fonts
     styles/                    the reset, .sr-only and --alma-* custom properties of every shadow root
-    utils/                     Lit helpers: class names, SVG IDs
+    utils/                     Lit helpers: class names, SVG IDs, CSS variables
     templates/                 Alma logo, card logos, icons
   domain/                      plans: the model, the eligibility request, the plan rules
     plans.types.ts             the plan model
