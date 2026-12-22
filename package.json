@@ -14,7 +14,6 @@
       "default": "./dist/widgets.js"
     },
     "./dist/widgets.umd.js": null,
-    "./dist/widgets-wc.umd.js": null,
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
