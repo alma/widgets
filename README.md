@@ -4,6 +4,8 @@
 
 View all [Changelog](https://github.com/alma/widgets/releases)
 
+Coming from 4.x? Follow the [migration guide](./MIGRATION.md).
+
 ## Setup
 
 ### Add the widget to your page
