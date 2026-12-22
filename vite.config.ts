@@ -1,4 +1,3 @@
-import { copyFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 import { defineConfig, type Plugin } from 'vite'
@@ -6,24 +5,6 @@ import dts from 'vite-plugin-dts'
 
 import { alias, define, src } from './scripts/vite-config-utils'
 import { icuCatalogues } from './scripts/vite-plugin-icu'
-
-// A file in the folder writeBundle wrote to.
-const outFile = (dir: string | undefined, file: string) => {
-  if (!dir) throw new Error(`Cannot locate ${file}: the build output has no dir.`)
-  return resolve(dir, file)
-}
-
-// Runs only after the UMD output is written, so it never copies a stale file. The WooCommerce
-// files are plain copies: master's patch that swaps innerHTML for innerText breaks Lit.
-const wooCommerceCopy = (): Plugin => ({
-  name: 'alma-woocommerce-copy',
-  apply: 'build',
-  writeBundle({ dir }, bundle) {
-    if (!('widgets.umd.js' in bundle)) return
-    copyFileSync(outFile(dir, 'widgets.umd.js'), outFile(dir, 'widgets-wc.umd.js'))
-    copyFileSync(outFile(dir, 'widgets.umd.js.map'), outFile(dir, 'widgets-wc.umd.js.map'))
-  },
-})
 
 const typesDir = resolve(__dirname, 'dist/types')
 
@@ -74,5 +55,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [icuCatalogues(), wooCommerceCopy(), declarations()],
+  plugins: [icuCatalogues(), declarations()],
 })

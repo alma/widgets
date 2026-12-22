@@ -180,12 +180,11 @@ The package's `dist` folder, also served by jsDelivr, holds these files:
 |:--------------------|:------------------------------------------------------------------------------------------|
 | `widgets.umd.js`    | Load it with a `<script>` tag. It sets `window.Alma`.                                     |
 | `widgets.js`        | ES module, the package's `main` entry, for bundlers.                                      |
-| `widgets-wc.umd.js` | Identical to `widgets.umd.js`. It stays in the package so existing integrations keep working. |
 | `types/index.d.ts`  | The TypeScript declarations of `widgets.js`. TypeScript finds them on its own.            |
 
 With a bundler, import the package itself. `import * as Alma from '@alma/widgets'` loads `widgets.js` and its types.
 
-`widgets.umd.js` and `widgets-wc.umd.js` are for `<script>` tags only. The package doesn't export them, so a bundler that imports them by package path stops with an error.
+`widgets.umd.js` is for `<script>` tags only. The package doesn't export it, so a bundler that imports it by package path stops with an error.
 
 # To go further
 
