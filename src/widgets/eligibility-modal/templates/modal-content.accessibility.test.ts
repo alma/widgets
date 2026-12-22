@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/dom'
+import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
@@ -54,7 +55,6 @@ describe('modalContentTemplate', () => {
 
     const region = screen.getByRole('region', { name: 'Options de paiement disponibles' })
     const group = within(region).getByRole('group', { name: 'Options de paiement disponibles' })
-    expect(group).toHaveAttribute('id', 'payment-plans')
     expect(
       within(group)
         .getAllByRole('button')
@@ -65,16 +65,14 @@ describe('modalContentTemplate', () => {
     ])
   })
 
-  it('should point each skip link at an element that exists', () => {
+  it.each([
+    ['Aller aux options de paiement', 'Options de paiement disponibles'],
+    ['Aller au calendrier de paiement', 'Calendrier de paiement'],
+  ])('should move the focus from the skip link "%s" to its region', async (link, region) => {
     renderContent()
 
-    const navigation = screen.getByRole('navigation', { name: 'Navigation rapide' })
-    const hrefs = within(navigation)
-      .getAllByRole('link')
-      .map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual(['#payment-plans', '#payment-schedule'])
-    hrefs.forEach((href) => {
-      expect(document.getElementById(href?.slice(1) ?? '')).toBeInTheDocument()
-    })
+    await userEvent.click(screen.getByRole('link', { name: link }))
+
+    expect(screen.getByRole('region', { name: region })).toHaveFocus()
   })
 })

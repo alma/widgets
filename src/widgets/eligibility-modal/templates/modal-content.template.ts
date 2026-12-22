@@ -89,13 +89,18 @@ const planCardTemplate = ({
       plans: eligiblePlans,
       current: planIndex,
       label: plansTitle,
-      id: 'payment-plans',
       onChange: (index) => setCurrentPlanIndex(index),
     },
     intl,
   )
   return html`<div class="plan-card">
-    <div class="plans" role="region" aria-labelledby="payment-plans-title">
+    <div
+      id="payment-plans"
+      class="plans"
+      role="region"
+      aria-labelledby="payment-plans-title"
+      tabindex="-1"
+    >
       <div id="payment-plans-title" class="sr-only" role="heading" aria-level="2">
         ${plansTitle}
       </div>

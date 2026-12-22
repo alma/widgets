@@ -165,12 +165,6 @@ describe('planSelectorTemplate', () => {
     buttons().forEach((button) => expect(button).toHaveAttribute('type', 'button'))
   })
 
-  it('should give the track its ID', () => {
-    renderSelector({ id: 'payment-plans' })
-
-    expect(track()).toHaveAttribute('id', 'payment-plans')
-  })
-
   it('should keep each button with its plan when the plans change', () => {
     const [p1x, m1] = mockDisplayPlansAllEligible
     const container = renderSelector({ plans: [p1x, m1] })
