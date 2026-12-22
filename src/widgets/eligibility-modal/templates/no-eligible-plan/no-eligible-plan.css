@@ -6,8 +6,9 @@
   padding-top: var(--alma-spacing-md);
 }
 
-.cross-illustration {
+.no-eligible-plan-icon {
   flex: none;
+  margin: var(--alma-spacing-xl) 0;
 }
 
 .no-eligible-plan-text {

@@ -1,5 +1,4 @@
 import { screen } from '@testing-library/dom'
-import { html } from 'lit'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
@@ -45,37 +44,15 @@ describe('noEligiblePlanTemplate', () => {
     expect(sentence().querySelector('strong')).toBeNull()
   })
 
-  it('should put the 130 px red cross above the sentence', () => {
+  it('should put the orange cross above the sentence', () => {
     const container = renderScreen()
 
     const block = container.firstElementChild
     expect(block).toHaveClass('no-eligible-plan', { exact: true })
     const cross = block?.firstElementChild
-    expect(cross).toHaveClass('cross-illustration', { exact: true })
-    expect(cross).toHaveAttribute('width', '130')
-    expect(cross?.querySelector('stop[stop-color="var(--alma-red)"]')).not.toBeNull()
+    expect(cross).toHaveClass('no-eligible-plan-icon', { exact: true })
+    expect(cross).toHaveAttribute('width', '80')
+    expect(cross?.querySelector('path[fill="var(--alma-icon-alma)"]')).not.toBeNull()
     expect(cross?.nextElementSibling).toBe(sentence())
-  })
-
-  it('should point each gradient and filter reference inside its own cross', () => {
-    const container = renderTemplate(
-      html`${noEligiblePlanTemplate({ reason: {}, intl: createIntl(Locale.fr) })}
-      ${noEligiblePlanTemplate({ reason: {}, intl: createIntl(Locale.fr) })}`,
-    )
-
-    const crosses = container.querySelectorAll('svg')
-    expect(crosses).toHaveLength(2)
-    crosses.forEach((cross) => {
-      const references = Array.from(cross.querySelectorAll('[fill], [stroke], [filter]'))
-        .flatMap((element) =>
-          ['fill', 'stroke', 'filter'].map((name) => element.getAttribute(name)),
-        )
-        .flatMap((value) => /^url\(#(.+)\)$/.exec(value ?? '')?.[1] ?? [])
-      expect(references).toHaveLength(4)
-      references.forEach((id) => {
-        // Resolves to the first match on the page, like url(#…).
-        expect(cross.contains(document.getElementById(id))).toBe(true)
-      })
-    })
   })
 })
