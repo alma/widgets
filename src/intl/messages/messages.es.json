@@ -24,7 +24,7 @@
   "eligibility-modal.more-installments": "<strong>+ {count} plazos</strong> de {amount}",
   "eligibility-modal.more-installments-no-amount": "<strong>+ {count} plazos</strong>",
   "eligibility-modal.no-eligibility": "Uy, parece que la simulación no ha funcionado.",
-  "eligibility-modal.no-eligibility-min-amount": "No se puede proponer ningún plan; el importe mínimo debe ser <strong>superior a {minAmount}</strong>.",
+  "eligibility-modal.no-eligibility-min-amount": "No se puede proponer ningún plan; el importe mínimo es de <strong>{minAmount}</strong>.",
   "eligibility-modal.no-eligibility-other": "Este producto no puede acogerse a <strong>ningún plan de financiación</strong>.",
   "eligibility-modal.p1x-bullet-1": "Elije <strong>Alma - Pagar ahora</strong> al momento de la compra.",
   "eligibility-modal.p1x-bullet-2": "Introduce los datos de tu tarjeta bancaria en <strong>.</strong>",

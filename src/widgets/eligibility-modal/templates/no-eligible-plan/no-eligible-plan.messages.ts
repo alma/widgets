@@ -4,7 +4,7 @@ export const noEligiblePlanMessages = defineMessages({
   minAmount: {
     id: 'eligibility-modal.no-eligibility-min-amount',
     defaultMessage:
-      'Aucun plan ne peut être proposé, le montant minimum doit être <strong>supérieur à {minAmount}</strong>.',
+      'Aucun plan ne peut être proposé, le montant minimum est de <strong>{minAmount}</strong>.',
   },
   other: {
     id: 'eligibility-modal.no-eligibility-other',

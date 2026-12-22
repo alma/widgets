@@ -24,7 +24,7 @@
   "eligibility-modal.more-installments": "<strong>+ {count} installments</strong> of {amount}",
   "eligibility-modal.more-installments-no-amount": "<strong>+ {count} installments</strong>",
   "eligibility-modal.no-eligibility": "Oops, looks like the simulation didn't work.",
-  "eligibility-modal.no-eligibility-min-amount": "No plan can be proposed; the minimum amount must be <strong>greater than {minAmount}</strong>.",
+  "eligibility-modal.no-eligibility-min-amount": "No plan can be offered; the minimum amount is <strong>{minAmount}</strong>.",
   "eligibility-modal.no-eligibility-other": "This product is not eligible for <strong>any financing plan</strong>.",
   "eligibility-modal.p1x-bullet-1": "Choose <strong>Alma - Pay now</strong> at checkout.",
   "eligibility-modal.p1x-bullet-2": "Enter your <strong>credit card details.</strong>",

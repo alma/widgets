@@ -24,7 +24,7 @@
   "eligibility-modal.more-installments": "<strong>+ {count} Raten</strong> zu je {amount}",
   "eligibility-modal.more-installments-no-amount": "<strong>+ {count} Raten</strong>",
   "eligibility-modal.no-eligibility": "Ups, die Prüfung hat anscheinend nicht funktioniert.",
-  "eligibility-modal.no-eligibility-min-amount": "Es kann kein Plan vorgeschlagen werden, da der Mindestbetrag <strong>über {minAmount}</strong> liegen muss.",
+  "eligibility-modal.no-eligibility-min-amount": "Es kann kein Tarif vorgeschlagen werden, der Mindestbetrag beträgt <strong>{minAmount}</strong>.",
   "eligibility-modal.no-eligibility-other": "Für dieses Produkt gibt es <strong>keine Finanzierungsmöglichkeiten</strong>.",
   "eligibility-modal.p1x-bullet-1": "Wählen Sie <strong>Alma - Jetzt bezahlen</strong> zum Zeitpunkt der Zahlung.",
   "eligibility-modal.p1x-bullet-2": "Tragen Sie Ihre <strong>Kreditkarteninformationen ein.</strong>",

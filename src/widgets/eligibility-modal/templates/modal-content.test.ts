@@ -84,7 +84,7 @@ describe('modalContentTemplate', () => {
     [
       'with the minimum amount it is given',
       50_00,
-      'Aucun plan ne peut être proposé, le montant minimum doit être supérieur à 50,00 €.',
+      'Aucun plan ne peut être proposé, le montant minimum est de 50,00 €.',
     ],
     [
       'without a minimum amount',

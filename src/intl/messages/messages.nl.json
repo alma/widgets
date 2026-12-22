@@ -24,7 +24,7 @@
   "eligibility-modal.more-installments": "<strong>+ {count} termijnen</strong> van {amount}",
   "eligibility-modal.more-installments-no-amount": "<strong>+ {count} termijnen</strong>",
   "eligibility-modal.no-eligibility": "Oeps, het lijkt erop dat de simulatie niet werkte.",
-  "eligibility-modal.no-eligibility-min-amount": "Er kan geen plan worden voorgesteld; het minimumbedrag moet <strong>hoger zijn dan {minAmount}</strong>.",
+  "eligibility-modal.no-eligibility-min-amount": "Er kan geen plan worden voorgesteld; het minimumbedrag is <strong>{minAmount}</strong>.",
   "eligibility-modal.no-eligibility-other": "Voor dit product geldt <strong>geen enkele financieringsregeling</strong>.",
   "eligibility-modal.p1x-bullet-1": "Kies <strong>Alma - Betaal nu</strong> bij het afrekenen om de eerste termijnbetaling te voldoen. Dit kan gemakkelijk via jouw favoriete betaalmethode.",
   "eligibility-modal.p1x-bullet-2": "Vul je <strong>gegevens </strong> in",

@@ -24,7 +24,7 @@
   "eligibility-modal.more-installments": "<strong>+ {count} scadenze</strong> di {amount}",
   "eligibility-modal.more-installments-no-amount": "<strong>+ {count} scadenze</strong>",
   "eligibility-modal.no-eligibility": "Ops, sembra che qualcosa non abbia funzionato.",
-  "eligibility-modal.no-eligibility-min-amount": "Non è possibile proporre alcun piano: l'importo minimo deve essere <strong>superiore a {minAmount}</strong>.",
+  "eligibility-modal.no-eligibility-min-amount": "Non è possibile proporre alcun piano; l'importo minimo è di <strong>{minAmount}</strong>.",
   "eligibility-modal.no-eligibility-other": "Questo prodotto non è idoneo per <strong>alcun piano di finanziamento</strong>.",
   "eligibility-modal.p1x-bullet-1": "Scegli <strong>Alma - Paga ora</strong> alla cassa.",
   "eligibility-modal.p1x-bullet-2": "Inserisci i dati della tua <strong>carta bancaria.</strong>",

@@ -17,15 +17,13 @@ const renderScreen = (reason: NoEligiblePlanReason = {}) =>
 const sentence = () => screen.getByRole('alert')
 
 describe('noEligiblePlanTemplate', () => {
-  it('should give the minimum amount, in bold with the words before it', () => {
+  it('should give the minimum amount, in bold', () => {
     renderScreen({ minAmount: 50_00 })
 
     expect(normalize(sentence().textContent)).toBe(
-      'Aucun plan ne peut être proposé, le montant minimum doit être supérieur à 50,00 €.',
+      'Aucun plan ne peut être proposé, le montant minimum est de 50,00 €.',
     )
-    expect(normalize(sentence().querySelector('strong')?.textContent ?? null)).toBe(
-      'supérieur à 50,00 €',
-    )
+    expect(normalize(sentence().querySelector('strong')?.textContent ?? null)).toBe('50,00 €')
   })
 
   it('should say no plan fits when there is no minimum to give', () => {

@@ -148,7 +148,7 @@ describe('AlmaEligibilityModal', () => {
       appendModal({ purchaseAmount: 45000 })
 
       expect(await sentence()).toBe(
-        'Aucun plan ne peut être proposé, le montant minimum doit être supérieur à 900,00 €.',
+        'Aucun plan ne peut être proposé, le montant minimum est de 900,00 €.',
       )
     })
 
