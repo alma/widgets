@@ -6,13 +6,6 @@ const getWoff2FontSource = (file: string): string =>
 
 const FONT_FAMILIES = [
   {
-    family: 'Venn',
-    faces: [
-      { weight: '400', source: getWoff2FontSource('Venn/Venn-Regular') },
-      { weight: '700', source: getWoff2FontSource('Venn/Venn-Bold') },
-    ],
-  },
-  {
     // Our own name, so a merchant's Argent never mixes with ours.
     family: 'Alma Argent',
     faces: [

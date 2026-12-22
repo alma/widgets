@@ -35,7 +35,7 @@ src/
     i18n/                      createIntl, message definitions, rich text, Locale
     controllers/               eligibility controller
     custom-elements/           ShadowDomElement and safeCustomElement
-    fonts/                     loadFonts, which adds Venn, Argent and Inter to document.fonts
+    fonts/                     loadFonts, which adds Argent and Inter to document.fonts
     styles/                    the reset, .sr-only and --alma-* custom properties of every shadow root
     utils/                     Lit helpers: class names, SVG IDs, CSS variables
     templates/                 Alma logo, card logos, icons
