@@ -173,6 +173,9 @@ export class AlmaEligibilityModal
   }
 
   private readonly requestClose = (event: MouseEvent | KeyboardEvent): void => {
+    // Here, because the close removes the portal's listeners before the click gets to them.
+    event.stopPropagation()
+    event.preventDefault()
     this.onClose?.(event)
   }
 }

@@ -22,16 +22,15 @@ const handleSkipLinkClick = (event: MouseEvent) => {
   if (!href?.startsWith('#')) {
     return
   }
+  // Else the browser adds the hash to the URL of the merchant's page.
+  event.preventDefault()
   // document.getElementById doesn't look inside a shadow root.
   const root = link.getRootNode() as Document | ShadowRoot
   const targetElement = root.getElementById(href.substring(1))
   if (!targetElement) {
     return
   }
-  // Small delay to allow browser to scroll first
-  setTimeout(() => {
-    targetElement.focus()
-  }, 0)
+  targetElement.focus()
 }
 
 const skipLinkTemplate = ({ href, label }: SkipLink) =>

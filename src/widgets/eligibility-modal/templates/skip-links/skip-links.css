@@ -29,6 +29,9 @@
   /* Visible styles when the link receives focus */
   &:focus {
     position: static;
+
+    /* Else its padding goes above the dialog, which cuts it. */
+    display: inline-block;
     width: auto;
     height: auto;
     padding: 8px 16px;

@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/dom'
+import userEvent from '@testing-library/user-event'
 
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
@@ -34,5 +35,15 @@ describe('SkipLinks', () => {
       'href',
       '#payment-schedule',
     )
+  })
+
+  it("should leave the URL of the merchant's page as it is", async () => {
+    const { href } = window.location
+    onTestFinished(() => window.history.replaceState(null, '', href))
+    renderSkipLinks()
+
+    await userEvent.click(screen.getByRole('link', { name: 'Aller au calendrier de paiement' }))
+
+    expect(window.location.href).toBe(href)
   })
 })

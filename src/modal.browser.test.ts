@@ -432,6 +432,74 @@ describe('the modal opened from the PaymentPlans widget', () => {
   )
 })
 
+describe('the modal opened from a widget inside a link', () => {
+  const closeButton = () =>
+    shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[data-testid="modal-close-button"]')!
+  const dialog = () => shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog')!
+
+  // Real clicks only: the browser runs Lit's update, which removes the modal, before the click
+  // leaves the dialog. A dispatched event doesn't.
+  it.each([
+    ['the close button', () => userEvent.click(closeButton())],
+    ['the backdrop', () => userEvent.click(dialog(), { position: BACKDROP_POSITION })],
+  ])('should not open the link after a close with %s', async (_name, close) => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    const link = document.createElement('a')
+    link.href = '#product'
+    link.innerHTML = '<div id="product-widget"></div>'
+    const onLinkClick = vi.fn()
+    link.addEventListener('click', onLinkClick)
+    document.body.append(link)
+    const { href } = window.location
+    onTestFinished(() => window.history.replaceState(null, '', href))
+    await mountWidget('PaymentPlans', { container: '#product-widget', purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+    await userEvent.click(root.querySelector('.know-more')!)
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(dialog()))
+
+    await close()
+
+    await vi.waitFor(() => expect(root.querySelector(ELIGIBILITY_MODAL_TAG)).toBeNull())
+    expect(onLinkClick).not.toHaveBeenCalled()
+    expect(window.location.href).toBe(href)
+  })
+})
+
+describe('the focus styles in the modal', () => {
+  const inModal = (selector: string) =>
+    shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector<HTMLElement>(selector)!
+
+  beforeEach(async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+    await userEvent.click(root.querySelector('.know-more')!)
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(inModal('dialog')))
+  })
+
+  it('should show the whole skip link, which the dialog would cut at its edges', () => {
+    inModal('.skip-link').focus()
+
+    const link = inModal('.skip-link').getBoundingClientRect()
+    const dialog = inModal('dialog').getBoundingClientRect()
+    expect(link.height).toBeGreaterThan(1)
+    expect(link.top).toBeGreaterThanOrEqual(dialog.top)
+    expect(link.left).toBeGreaterThanOrEqual(dialog.left)
+  })
+
+  it('should round the ring of the schedule as the card that cuts it', () => {
+    inModal('.schedule-container').focus()
+
+    const ring = window.getComputedStyle(inModal('.schedule-container'))
+    const card = window.getComputedStyle(inModal('.plan-card'))
+    expect(card.borderBottomLeftRadius).not.toBe('0px')
+    expect(ring.borderBottomLeftRadius).toBe(card.borderBottomLeftRadius)
+    expect(ring.borderBottomRightRadius).toBe(card.borderBottomRightRadius)
+  })
+})
+
 describe('the focus ring of the dialog', () => {
   const knowMore = () =>
     shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>('.know-more')!

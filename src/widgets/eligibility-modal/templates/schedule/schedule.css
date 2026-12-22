@@ -1,6 +1,9 @@
 .schedule-container:focus {
   outline: 2px solid var(--alma-border-focus);
   outline-offset: -2px;
+
+  /* The corners of the card, which would cut the ring. */
+  border-radius: 0 0 var(--alma-border-radius-md) var(--alma-border-radius-md);
 }
 
 /* A click in the schedule focuses it too. */
