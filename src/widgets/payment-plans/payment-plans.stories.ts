@@ -6,7 +6,6 @@ import { ApiMode, Widgets } from '@/index'
 import type { PaymentPlanWidgetOptions } from '@/public-api/public-api.types'
 import { Locale } from '@/shared/i18n/i18n.const'
 import {
-  configPlans,
   mockEligibilityWithGrayedOutPlan,
   mockP10XIneligiblePlan,
   mockP4XIneligiblePlan,
@@ -17,6 +16,13 @@ import {
   eligibilityPending,
   eligibilityPlans,
 } from '@/test/msw/eligibility-handlers'
+import {
+  DEFAULT_PLAYGROUND_PLANS,
+  eligiblePlansArgType,
+  PLAYGROUND_CONFIG_PLANS,
+  type PlaygroundPlan,
+  toEligibilityPlans,
+} from '@/test/storybook/playground-plans'
 
 // The stories only use the public API, so they render the same way after the Lit migration
 
@@ -29,8 +35,8 @@ const inCountry = (plans: EligibilityPlan[], transactionCountry: string) =>
   plans.map((plan) => ({ ...plan, transaction_country: transactionCountry }))
 
 const API_RESPONSES = {
-  'All plans eligible': (country: string) =>
-    eligibilityPlans(inCountry(mockPlansAllEligible, country)),
+  'Eligible plans': (country: string, plans: PlaygroundPlan[]) =>
+    eligibilityPlans(toEligibilityPlans(plans, country)),
   'Some plans not eligible': (country: string) =>
     eligibilityPlans(inCountry(mockEligibilityWithGrayedOutPlan, country)),
   'No plan eligible': (country: string) => eligibilityPlans(inCountry(NO_ELIGIBLE_PLAN, country)),
@@ -38,7 +44,11 @@ const API_RESPONSES = {
   'Request never answers': () => eligibilityPending(),
 }
 
-type Args = Options & { apiResponse?: keyof typeof API_RESPONSES; transactionCountry?: string }
+type Args = Options & {
+  apiResponse?: keyof typeof API_RESPONSES
+  eligiblePlans?: PlaygroundPlan[]
+  transactionCountry?: string
+}
 
 const CONTAINER_ID = 'alma-widget'
 
@@ -53,7 +63,7 @@ const meta = {
     locale: Locale.fr,
   },
   parameters: { msw: { handlers: [eligibilityPlans(mockPlansAllEligible)] } },
-  render: ({ apiResponse, transactionCountry, ...options }) => {
+  render: ({ apiResponse, eligiblePlans, transactionCountry, ...options }) => {
     const container = document.createElement('div')
     container.id = CONTAINER_ID
     // add() needs the container in the page, and Storybook inserts it right after render returns
@@ -81,9 +91,10 @@ export const RoundEnd: Story = {
 // Not snapshotted
 export const Playground: Story = {
   args: {
-    apiResponse: 'All plans eligible',
+    apiResponse: 'Eligible plans',
+    eligiblePlans: DEFAULT_PLAYGROUND_PLANS,
     transactionCountry: 'FR',
-    plans: configPlans,
+    plans: PLAYGROUND_CONFIG_PLANS,
     transitionDelay: 5500,
     monochrome: true,
     hideBorder: false,
@@ -98,6 +109,7 @@ export const Playground: Story = {
       control: 'select',
       options: Object.keys(API_RESPONSES),
     },
+    eligiblePlans: { ...eligiblePlansArgType, if: { arg: 'apiResponse', eq: 'Eligible plans' } },
     transactionCountry: {
       description: 'Country the transaction is booked in (`transaction_country`)',
       control: 'select',
@@ -117,7 +129,10 @@ export const Playground: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   beforeEach: ({ args, msw }) => {
     msw.use(
-      API_RESPONSES[args.apiResponse ?? 'All plans eligible'](args.transactionCountry ?? 'FR'),
+      API_RESPONSES[args.apiResponse ?? 'Eligible plans'](
+        args.transactionCountry ?? 'FR',
+        args.eligiblePlans ?? DEFAULT_PLAYGROUND_PLANS,
+      ),
     )
   },
 }
