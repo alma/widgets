@@ -45,7 +45,7 @@ export default meta
 
 type Story = StoryObj<ModalShellArgs>
 
-// The footer stays at the bottom while the content scrolls.
+// The footer sits at the bottom of the modal, even under a short content.
 export const WithFooter: Story = { args: { withFooter: true } }
 
 // As with P1X, which has no legal text.

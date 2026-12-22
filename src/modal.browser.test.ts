@@ -518,6 +518,43 @@ describe('the card logos in the modal', () => {
   })
 })
 
+describe('the scroll of the modal', () => {
+  const inModal = (selector: string) =>
+    shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector<HTMLElement>(selector)!
+  const bottomOf = (selector: string) => inModal(selector).getBoundingClientRect().bottom
+
+  const openModal = async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+    await userEvent.click(root.querySelector('.know-more')!)
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(inModal('dialog')))
+  }
+
+  afterEach(() => page.viewport(414, 896))
+
+  it('should keep the legal text at the bottom of the modal when everything fits', async () => {
+    await page.viewport(390, 844)
+    await openModal()
+
+    expect(inModal('.frame').scrollHeight).toBe(inModal('.frame').clientHeight)
+    expect(bottomOf('.legal-footer')).toBeCloseTo(bottomOf('dialog'), 0)
+  })
+
+  it('should scroll the legal text with the content on a small screen, and not the close button', async () => {
+    await page.viewport(375, 400)
+    await openModal()
+    const closeButtonTop = inModal('.close-button').getBoundingClientRect().top
+    expect(inModal('.legal-footer').getBoundingClientRect().top).toBeGreaterThan(bottomOf('dialog'))
+
+    inModal('.frame').scrollTo(0, inModal('.frame').scrollHeight)
+
+    expect(bottomOf('.legal-footer')).toBeCloseTo(bottomOf('dialog'), 0)
+    expect(inModal('.close-button').getBoundingClientRect().top).toBe(closeButtonTop)
+  })
+})
+
 describe('the focus ring of the dialog', () => {
   const knowMore = () =>
     shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>('.know-more')!

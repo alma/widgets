@@ -18,8 +18,8 @@ import {
 
 type ModalContentArgs = Omit<ModalContentParams, 'intl'>
 
-// Keeps the selected plan and re-renders its own part. No wrapper element: the shell is a flex
-// child of the modal's frame, or its content can't scroll.
+// Keeps the selected plan and re-renders its own part. No wrapper element: the content and
+// the footer are flex children of the modal's frame, or the footer leaves the bottom.
 class InteractiveModalContent extends AsyncDirective {
   render(args: ModalContentArgs, intl: IntlShape) {
     return this.templateAt(args.currentPlanIndex, args, intl)

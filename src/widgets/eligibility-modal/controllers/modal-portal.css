@@ -31,10 +31,12 @@
   background-color: rgba(0, 0, 0, 0.3);
 }
 
-/* Fills the dialog, so a click on the dialog itself is a backdrop click. */
+/* Fills the dialog, so a click on the dialog itself is a backdrop click. Everything in it scrolls
+   when it doesn't fit, except the close button, which is positioned on the dialog. */
 .frame {
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   width: 100%;
   height: 100%;
 }
@@ -49,7 +51,7 @@
   outline-color: transparent;
 }
 
-/* The same height for every plan: the content scrolls when the legal text is long.
+/* The same height for every plan: the modal scrolls when the legal text is long.
    20px taller than the mockups, whose legal text is 8px instead of 10px, so 4x fits. */
 @media screen and (min-width: 800px) {
   .modal {

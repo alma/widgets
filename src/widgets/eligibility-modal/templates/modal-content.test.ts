@@ -40,17 +40,17 @@ const normalize = (text: string | null) => (text ?? '').replace(/[\u202f\u00a0]/
 const scheduleRows = () =>
   within(screen.getByTestId('modal-installments-element')).getAllByRole('listitem')
 
-const scrollingContent = (container: HTMLElement) => container.querySelector('.content')
+const contentOf = (container: HTMLElement) => container.querySelector('.content')
 
 describe('modalContentTemplate', () => {
   it.each([StatusResponse.PENDING, StatusResponse.FAILED, StatusResponse.SUCCESS])(
-    'should render the header in the scrolling content when the status is %s',
+    'should render the header in the content when the status is %s',
     (status) => {
       const container = renderContent({ status })
 
       const title = screen.getByTestId('modal-title-element')
       expect(title).toHaveTextContent('Payez à votre rythme avec Alma')
-      expect(scrollingContent(container)).toContainElement(title)
+      expect(contentOf(container)).toContainElement(title)
     },
   )
 
@@ -95,7 +95,7 @@ describe('modalContentTemplate', () => {
     const container = renderContent({ eligiblePlans: [], minAmount })
 
     expect(normalize(screen.getByRole('alert').textContent)).toBe(text)
-    expect(scrollingContent(container)).toContainElement(
+    expect(contentOf(container)).toContainElement(
       container.querySelector<HTMLElement>('.no-eligible-plan'),
     )
     expect(container.querySelector('.plan-card')).not.toBeInTheDocument()
@@ -129,12 +129,12 @@ describe('modalContentTemplate', () => {
     expect(setCurrentPlanIndex).toHaveBeenCalledExactlyOnceWith(1)
   })
 
-  it('should render the legal mentions in a footer after the scrolling content', () => {
+  it('should render the legal mentions in a footer after the content', () => {
     const container = renderContent()
 
     const footer = container.querySelector('.legal-footer')
     expect(footer).toContainElement(screen.getByTestId('legal-mentions'))
-    expect(scrollingContent(container)?.nextElementSibling).toBe(footer)
+    expect(contentOf(container)?.nextElementSibling).toBe(footer)
   })
 
   it('should render no footer for P1X, which has no legal mentions', () => {

@@ -9,7 +9,7 @@ export const modalShellStyles: CSSResult = unsafeCSS(modalShellCss)
 
 export interface ModalShellParams {
   children?: unknown
-  // Stays put below the content, which scrolls.
+  // Below the content, and scrolls with it.
   footer?: unknown
   onClose: (event: MouseEvent) => void
   intl: IntlShape

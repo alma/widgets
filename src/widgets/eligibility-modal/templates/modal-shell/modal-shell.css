@@ -28,13 +28,12 @@
   outline-color: transparent;
 }
 
+/* Takes the free space, so the footer sits at the bottom of the modal under a short schedule. */
 .content {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: var(--alma-spacing-md);
-  min-height: 0;
-  overflow-y: auto;
   padding: var(--alma-spacing-2xl) var(--alma-spacing-md) var(--alma-spacing-xl);
 }
 
