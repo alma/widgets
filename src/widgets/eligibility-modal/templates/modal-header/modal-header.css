@@ -17,7 +17,6 @@
   letter-spacing: var(--alma-h2-letter-spacing);
 }
 
-/* The CDN has no DemiBold Italic yet, so the browser slants the DemiBold. */
 .title-accent {
   color: var(--alma-text-alma);
   font-style: italic;
