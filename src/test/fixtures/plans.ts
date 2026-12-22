@@ -82,13 +82,13 @@ export const mockEligibilityPaymentPlanWithIneligiblePlan: EligibilityPlan[] = [
 
 // Same as mockEligibilityPaymentPlanWithIneligiblePlan but the 4x plan is ineligible due to
 // a country restriction (not available in Belgium) — the API returns no purchase_amount constraints,
-// so there is nothing useful to display grayed out → the plan should be hidden entirely.
+// so there is nothing useful to display grayed out → filterEligibility removes the plan.
 export const mockEligibilityWithHiddenPlan: EligibilityPlan[] = [
   ...mockEligibilityPaymentPlanWithIneligiblePlan.slice(0, 2),
   baseIneligblePlan
     .withInstallmentsCount(4)
     .withReasons({ installments_count: 'not_allowed' })
-    // No constraints.purchase_amount → plan is hidden, not grayed out
+    // No constraints.purchase_amount → plan is removed, not grayed out
     .withConstraints(undefined),
 ]
 
@@ -99,7 +99,7 @@ export const mockEligibilityWithGrayedOutPlan: EligibilityPlan[] = [
   baseIneligblePlan
     .withInstallmentsCount(4)
     .withReasons({ purchase_amount: 'invalid_value' })
-    // constraints.purchase_amount present → plan is grayed out, not hidden
+    // constraints.purchase_amount present → plan is grayed out, not removed
     .withConstraints({ purchase_amount: { maximum: 15000, minimum: 5000 } }),
 ]
 

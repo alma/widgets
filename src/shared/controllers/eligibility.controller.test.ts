@@ -228,14 +228,9 @@ describe('EligibilityController', () => {
 
       host.configPlans = [first]
 
-      // Only the P1X plan has a matching config plan, so only it stays shown.
-      expect(host.eligibility.plans.map(({ hidden }) => hidden)).toEqual([
-        false,
-        true,
-        true,
-        true,
-        true,
-        true,
+      // Only the P1X plan has a matching config plan, so only it stays.
+      expect(host.eligibility.plans).toEqual([
+        expect.objectContaining({ installments_count: 1, deferred_days: 0, deferred_months: 0 }),
       ])
       expect(api.fetchMock).toHaveBeenCalledTimes(1)
     })

@@ -137,9 +137,12 @@ describe('AlmaEligibilityModal', () => {
       ).toEqual(['2x', '10x'])
     })
 
-    it('should keep the deferred title when the only deferred plan is ineligible', async () => {
+    it('should keep the deferred title when the only deferred plan is ineligible because of the amount', async () => {
       const ineligibleDeferredPlan = {
-        ...baseIneligblePlan.withInstallmentsCount(1),
+        ...baseIneligblePlan
+          .withInstallmentsCount(1)
+          .withReasons({ purchase_amount: 'invalid_value' })
+          .withConstraints({ purchase_amount: { maximum: 20000, minimum: 9000 } }),
         deferred_months: 1,
       }
       respondWith([ineligibleDeferredPlan, mockP2XEligiblePlan])
@@ -149,6 +152,24 @@ describe('AlmaEligibilityModal', () => {
 
       expect(screen().getByTestId('modal-title-element')).toHaveTextContent(
         'Payez en plusieurs fois ou plus tard par carte bancaire avec Alma.',
+      )
+    })
+
+    it('should drop the deferred title when the only deferred plan is not shown', async () => {
+      const ineligibleDeferredPlan = {
+        ...baseIneligblePlan
+          .withInstallmentsCount(1)
+          .withReasons({ installments_count: 'not_allowed' })
+          .withConstraints(undefined),
+        deferred_months: 1,
+      }
+      respondWith([ineligibleDeferredPlan, mockP2XEligiblePlan])
+      appendModal()
+
+      await screen().findByText('2x')
+
+      expect(screen().getByTestId('modal-title-element')).toHaveTextContent(
+        'Payez en plusieurs fois par carte bancaire avec Alma.',
       )
     })
   })
