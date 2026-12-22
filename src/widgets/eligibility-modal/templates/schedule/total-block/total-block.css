@@ -1,43 +1,32 @@
 .total-block {
-  font-family: 'Alma Argent', sans-serif;
-  background-color: var(--alma-off-white);
-  border-radius: 20px;
-  padding: 16px;
-  z-index: 2;
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--alma-spacing-2xs);
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
 }
 
-.total-block p,
-.total-block span {
-  /* Limit impact on p custom css from external css file */
-  border: none;
-  padding: 0;
+/* The gaps stand for the spaces, which the textContent doesn't have. */
+.total,
+.fees {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--alma-spacing-2xs);
   margin: 0;
-  color: var(--alma-off-black);
-  text-decoration: none;
-}
-
-.total-block h3 {
-  margin: 4px 0;
 }
 
 .total {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  font-size: var(--alma-font-medium);
+  font-size: var(--alma-paragraph-sm-font-size);
+  font-weight: var(--alma-font-weight-semi-bold);
+  line-height: var(--alma-paragraph-sm-line-height);
+  letter-spacing: var(--alma-paragraph-sm-letter-spacing);
 }
 
 .fees {
-  display: flex;
-  font-family: 'Venn', sans-serif;
-  flex-direction: row;
-  justify-content: space-between;
-  font-weight: var(--alma-weight-bold);
-  font-size: var(--alma-font-small);
-  line-height: 135%;
-}
-
-.credit-cost {
-  text-align: right;
+  font-size: var(--alma-paragraph-xs-font-size);
+  font-weight: var(--alma-font-weight-regular);
+  line-height: var(--alma-paragraph-xs-line-height);
+  letter-spacing: var(--alma-paragraph-xs-letter-spacing);
 }

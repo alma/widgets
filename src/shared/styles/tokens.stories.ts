@@ -28,6 +28,8 @@ const SPACINGS = [
   { token: 'spacing-sm', figma: 'spacing/12' },
   { token: 'spacing-md', figma: 'spacing/16' },
   { token: 'spacing-lg', figma: 'spacing/20' },
+  { token: 'spacing-xl', figma: 'spacing/24' },
+  { token: 'spacing-2xl', figma: 'spacing/32' },
 ]
 
 const SHADOWS = [

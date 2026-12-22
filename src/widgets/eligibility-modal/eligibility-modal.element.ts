@@ -4,10 +4,9 @@ import { property, state } from 'lit/decorators.js'
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { ConfigPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { filterEligiblePlans } from '@/domain/utils/filter-plans'
-import { isSomePlanDeferred } from '@/domain/utils/plan-kind'
+import { getIneligibleAmount } from '@/domain/utils/ineligible-amount'
 import { warnOnce } from '@/lib/errors'
 import { type ApiData, EligibilityController } from '@/shared/controllers/eligibility.controller'
-import { MediaQueryController } from '@/shared/controllers/media-query.controller'
 import { safeCustomElement } from '@/shared/custom-elements/safe-custom-element'
 import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { loadFonts } from '@/shared/fonts/load-fonts'
@@ -18,15 +17,12 @@ import {
   ModalPortalController,
   modalPortalStyles,
 } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
-import {
-  desktopMediaQuery,
-  ELIGIBILITY_MODAL_TAG,
-} from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 import {
   modalContentStyles,
   modalContentTemplate,
 } from '@/widgets/eligibility-modal/templates/modal-content.template'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
 
 // Frozen: another bundle of the widget on the same page may have defined the element, and this
 // bundle sets these properties on it.
@@ -98,8 +94,6 @@ export class AlmaEligibilityModal
   // Starts on the first valid connect only, and never when plans are set.
   private eligibility?: EligibilityController
 
-  private readonly bigScreen = new MediaQueryController(this, desktopMediaQuery)
-
   private readonly portal = new ModalPortalController(
     this,
     (event) => this.requestClose(event),
@@ -143,14 +137,19 @@ export class AlmaEligibilityModal
   protected override update(changedProperties: PropertyValues): void {
     super.update(changedProperties)
     const { plans, status } = this.loadedPlans()
+    const eligiblePlans = filterEligiblePlans(plans)
+    // Only the no-plan screen gives the minimum. A cart above every maximum gets the other sentence.
+    const ineligibleAmount =
+      eligiblePlans.length > 0 ? undefined : getIneligibleAmount(plans, this.purchaseAmount)
+    const minAmount =
+      ineligibleAmount && 'minAmount' in ineligibleAmount ? ineligibleAmount.minAmount : undefined
     render(
       modalContentTemplate({
-        eligiblePlans: filterEligiblePlans(plans),
-        isSomePlanDeferred: isSomePlanDeferred(plans),
+        eligiblePlans,
         status,
         currentPlanIndex: this.currentPlanIndex,
         setCurrentPlanIndex: this.setCurrentPlanIndex,
-        isBigScreen: this.bigScreen.matches,
+        minAmount,
         cards: this.cards,
         onClose: this.requestClose,
         intl: createIntl(this.locale),
@@ -169,12 +168,14 @@ export class AlmaEligibilityModal
     }
   }
 
-  private readonly setCurrentPlanIndex = (index: number): Promise<boolean> => {
+  private readonly setCurrentPlanIndex = (index: number): void => {
     this.currentPlanIndex = index
-    return this.updateComplete
   }
 
   private readonly requestClose = (event: MouseEvent | KeyboardEvent): void => {
+    // Here, because the close removes the portal's listeners before the click gets to them.
+    event.stopPropagation()
+    event.preventDefault()
     this.onClose?.(event)
   }
 }

@@ -27,6 +27,8 @@ module.exports = {
     'custom-property-pattern': '^alma-',
     // rem reads the font size of the page's <html> through the shadow boundary.
     'unit-disallowed-list': ['rem'],
+    // Stylelint 13 predates the dynamic viewport units.
+    'unit-no-unknown': [true, { ignoreUnits: ['dvh'] }],
   },
   ignoreFiles: [
     '**/*.js',

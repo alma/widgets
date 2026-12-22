@@ -6,14 +6,9 @@ import {
   isPayLaterInDays,
   isPayLaterInMonths,
   isPNX,
-  isSomePlanDeferred,
   requiresLegalDisclosure,
 } from '@/domain/utils/plan-kind'
-import {
-  mockP1XEligiblePlan,
-  mockP4XIneligiblePlan,
-  mockPlansWithoutDeferred,
-} from '@/test/fixtures/plans'
+import { mockP1XEligiblePlan } from '@/test/fixtures/plans'
 
 const predicates = {
   isP1X,
@@ -34,16 +29,6 @@ const buildPlan = (installmentsCount: number, deferredMonths = 0, deferredDays =
 })
 
 describe('planKind', () => {
-  describe('isSomePlanDeferred', () => {
-    it('should return false when no plan is deferred', () => {
-      expect(isSomePlanDeferred(mockPlansWithoutDeferred)).toBe(false)
-    })
-    it('should count an ineligible deferred plan', () => {
-      const ineligibleDeferredPlan = { ...mockP4XIneligiblePlan, deferred_months: 1 }
-      expect(isSomePlanDeferred([...mockPlansWithoutDeferred, ineligibleDeferredPlan])).toBe(true)
-    })
-  })
-
   // The predicates that return true for each plan.
   it.each([
     ['P1X', buildPlan(1), 'isP1X'],

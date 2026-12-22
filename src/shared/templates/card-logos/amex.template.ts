@@ -2,45 +2,29 @@ import { html, type TemplateResult } from 'lit'
 
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { cardMessages } from '@/shared/templates/card-logos/cards.messages'
-import { withSvgId } from '@/shared/utils/svg-id'
 
 export interface AmexParams {
   intl: IntlShape
 }
 
+// The Design System's drawing, at the size of the mockups.
 export const amexTemplate = ({ intl }: AmexParams): TemplateResult =>
-  html`${withSvgId(
-    'alma-cardamex',
-    (gradientId) =>
-      html`<svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="16"
-        viewBox="0 0 24 16"
-        aria-label=${intl.formatMessage(cardMessages.amex)}
-        role="img"
-      >
-        <defs>
-          <linearGradient id=${gradientId} x1="10.914%" x2="87.432%" y1="86.279%" y2="15.035%">
-            <stop offset="0%" stop-color="#3FA9F5" />
-            <stop offset="100%" stop-color="#0071BC" />
-          </linearGradient>
-        </defs>
-        <g fill="none" fill-rule="evenodd">
-          <path
-            fill="url(#${gradientId})"
-            fill-rule="nonzero"
-            d="M22.559 16H1.379C.627 16 0 15.392 0 14.662V1.338C0 .608.627 0 1.379 0H22.62C23.373 0 24 .608 24 1.338v13.324c-.063.73-.627 1.338-1.441 1.338z"
-          />
-          <g fill="#FFF">
-            <path
-              d="M10.115 8.711L8.889 6.044H7.295v3.852L5.517 6.044H4.17l-1.778 4.03h1.103l.368-.889h2.023l.368.89h2.084V7.11l1.349 2.963h.92l1.348-2.904v2.904h.98v-4.03H11.28l-1.165 2.667zm-5.272-.474H4.23l.613-1.422v.06l.613 1.362h-.613z"
-            />
-            <path
-              fill-rule="nonzero"
-              d="M19.372 7.94l.735-.77 1.042-1.185h-1.287L18.697 7.23l-1.164-1.245h-3.985v3.97h3.923l1.226-1.303 1.165 1.304h1.287L20.107 8.71l-.735-.77zM16.92 9.186h-2.33v-.77h2.268v-.77H14.59v-.712h2.33L18.084 8 16.92 9.185z"
-            />
-          </g>
-        </g>
-      </svg>`,
-  )}`
+  html`<svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="32"
+    height="32"
+    viewBox="0 0 40 40"
+    fill="none"
+    aria-label=${intl.formatMessage(cardMessages.amex)}
+    role="img"
+  >
+    <path
+      d="M0 8C0 3.58172 3.58172 0 8 0H32C36.4183 0 40 3.58172 40 8V32C40 36.4183 36.4183 40 32 40H8C3.58172 40 0 36.4183 0 32V8Z"
+      fill="#1F72CD"
+    />
+    <path
+      fill-rule="evenodd"
+      d="M6.86528 16.0088L3.03168 24.4924H7.62103L8.18998 23.1398H9.49047L10.0594 24.4924H15.111V23.46L15.5611 24.4924H18.1742L18.6243 23.4382V24.4924H29.1303L30.4077 23.1749L31.6039 24.4924L37 24.5033L33.1543 20.2743L37 16.0088H31.6876L30.4441 17.302L29.2856 16.0088H17.8565L16.8751 18.1985L15.8706 16.0088H11.2908V17.006L10.7814 16.0088H6.86528ZM22.5537 17.2135H28.5868L30.432 19.2067L32.3367 17.2135H34.1819L31.3783 20.2731L34.1819 23.2975H32.253L30.4077 21.2811L28.4933 23.2975H22.5537V17.2135ZM24.0436 19.5852V18.4739V18.4728H27.808L29.4505 20.2501L27.7352 22.037H24.0436V20.8238H27.3348V19.5852H24.0436ZM7.75329 17.2135H9.99036L12.5332 22.9663V17.2135H14.9838L16.9478 21.3382L18.7579 17.2135H21.1963V23.301H19.7126L19.7005 18.5309L17.5374 23.301H16.2102L14.035 18.5309V23.301H10.9827L10.404 21.9363H7.27775L6.70029 23.2998H5.0649L7.75329 17.2135ZM7.81156 20.6747L8.84155 18.2435L9.87033 20.6747H7.81156Z"
+      fill="white"
+    />
+  </svg>`

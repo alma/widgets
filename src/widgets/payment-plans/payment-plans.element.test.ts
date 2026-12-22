@@ -337,7 +337,7 @@ describe('AlmaPaymentPlans behaviour', () => {
       await userEvent.click(third)
 
       expect(third).toHaveAttribute('aria-selected', 'true')
-      await vi.waitFor(() => expect(modal().getByTestId('modal-container')).toBeInTheDocument())
+      await vi.waitFor(() => expect(modal().getByTestId('modal-title-element')).toBeInTheDocument())
     })
 
     it('should select a clicked plan that is not eligible, without opening the modal', async () => {
@@ -409,6 +409,15 @@ describe('AlmaPaymentPlans behaviour', () => {
         await mount()
 
         expect(click(widget().getByTestId('Alma-Logo')).defaultPrevented).toBe(false)
+      })
+
+      // The modal renders in the badge's shadow root, so inside the link too.
+      it('should keep a click in the modal from opening the link', async () => {
+        await mount()
+        widget().getByRole('button', { name: KNOW_MORE_NAME }).click()
+        const closeButton = await vi.waitFor(() => modal().getByTestId('modal-close-button'))
+
+        expect(click(closeButton).defaultPrevented).toBe(true)
       })
     })
   })

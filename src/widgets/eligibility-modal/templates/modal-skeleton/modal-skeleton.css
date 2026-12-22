@@ -1,0 +1,16 @@
+/* The sizes of the plan selector and of a schedule row, so the card keeps its place. */
+.skeleton-plans {
+  display: flex;
+  align-items: center;
+  height: 73px;
+  padding: var(--alma-spacing-md) var(--alma-spacing-lg);
+  border-bottom: 1px solid var(--alma-border-default);
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: var(--alma-spacing-sm) var(--alma-spacing-lg);
+  border-bottom: 1px solid var(--alma-border-default);
+}

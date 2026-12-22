@@ -1,10 +1,6 @@
 import type { Decorator } from '@storybook/web-components-vite'
 import { html } from 'lit'
 import { ref } from 'lit/directives/ref.js'
-import { action } from 'storybook/actions'
-
-import { createIntl } from '@/shared/i18n/create-intl'
-import { modalShellTemplate } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.template'
 
 import { fullViewportTemplate } from './full-viewport'
 
@@ -22,27 +18,16 @@ const openAsModal = (element?: Element): void => {
 
 // Runs inside withShadowRoot: see the order in preview.ts.
 // true wraps the story in the .root that holds the reset and the custom properties.
-// 'frame' renders the shell in a modal <dialog> with the modal's classes,
-// which place and size the shell and the layouts.
-// 'shell' also wraps the story in the shell, whose header and content div the layouts' CSS relies on.
-export const withModalContainer: Decorator = (story, { parameters, globals }) => {
+// 'frame' renders the story in a modal <dialog> with the modal's classes, which place and size it.
+export const withModalContainer: Decorator = (story, { parameters }) => {
   const { modalContainer } = parameters
   if (!modalContainer) return story()
   if (modalContainer === true) {
     return html`<div class="root">${story()}</div>`
   }
-  const content =
-    modalContainer === 'shell'
-      ? modalShellTemplate({
-          onClose: action('onClose'),
-          scrollable: true,
-          children: story(),
-          intl: createIntl(globals.locale),
-        })
-      : story()
   return fullViewportTemplate(
     html`<dialog class="root modal" ${ref(openAsModal)}>
-      <div class="frame">${content}</div>
+      <div class="frame">${story()}</div>
     </dialog>`,
   )
 }

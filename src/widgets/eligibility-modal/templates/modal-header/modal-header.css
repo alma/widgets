@@ -1,0 +1,34 @@
+.modal-header,
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--alma-spacing-xs);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-argent);
+  font-size: var(--alma-h2-font-size);
+  font-weight: var(--alma-font-weight-demi-bold);
+  line-height: var(--alma-h2-line-height);
+  letter-spacing: var(--alma-h2-letter-spacing);
+}
+
+.title-accent {
+  color: var(--alma-text-alma);
+  font-style: italic;
+  font-weight: var(--alma-font-weight-demi-bold);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-sm-font-size);
+  font-weight: var(--alma-font-weight-regular);
+  line-height: var(--alma-paragraph-sm-line-height);
+  letter-spacing: var(--alma-paragraph-sm-letter-spacing);
+}

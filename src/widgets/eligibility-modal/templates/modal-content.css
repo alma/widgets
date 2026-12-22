@@ -1,39 +1,25 @@
-.no-eligibility {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  text-align: center;
-  font-size: var(--alma-font-medium);
+/* The white card of the plans and their schedule, and of the skeleton. */
+.plan-card {
+  overflow: hidden;
+  border-radius: var(--alma-border-radius-md);
+  background-color: var(--alma-surface-white);
+  box-shadow: var(--alma-shadow-md);
 }
 
-.loader {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.plans {
+  padding: var(--alma-spacing-md) var(--alma-spacing-lg);
+  border-bottom: 1px solid var(--alma-border-default);
 }
 
-.schedule-area {
-  position: relative;
+.plans:focus {
+  outline: 2px solid var(--alma-border-focus);
+  outline-offset: -2px;
+
+  /* The corners of the card, which would cut the ring. */
+  border-radius: var(--alma-border-radius-md) var(--alma-border-radius-md) 0 0;
 }
 
-.vertical-line {
-  position: absolute;
-  top: 15px;
-  left: 5px;
-  width: 2px;
-
-  /* 120px is a magic number, to avoid seeing the line under the TotalBlock */
-  height: calc(100% - 120px);
-  background-color: var(--alma-off-white);
-}
-
-@media screen and (min-width: 800px) {
-  .schedule-area {
-    overflow: auto;
-  }
-
-  .vertical-line { /* stylelint-disable-line a11y/no-display-none */
-    display: none;
-  }
+/* A click beside the plans focuses them too. */
+.plans:focus:not(:focus-visible) {
+  outline-color: transparent;
 }

@@ -5,16 +5,12 @@ export const modalContentMessages = defineMessages({
     id: 'skip-links.payment-plans',
     defaultMessage: 'Aller aux options de paiement',
   },
-  skipToPaymentInfo: {
-    id: 'skip-links.payment-info',
-    defaultMessage: 'Aller aux informations de paiement',
-  },
   skipToPaymentSchedule: {
     id: 'skip-links.payment-schedule',
     defaultMessage: 'Aller au calendrier de paiement',
   },
-  noEligibility: {
-    id: 'eligibility-modal.no-eligibility',
-    defaultMessage: "Oups, il semblerait que la simulation n'ait pas fonctionné.",
+  plansSectionTitle: {
+    id: 'accessibility.payment-plans.section-title',
+    defaultMessage: 'Options de paiement disponibles',
   },
 })

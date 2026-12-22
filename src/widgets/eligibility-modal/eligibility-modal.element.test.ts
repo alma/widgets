@@ -5,23 +5,19 @@ import type { MockInstance } from 'vitest'
 import type { EligibilityPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { ApiMode } from '@/public-api/public-api.const'
 import {
-  baseIneligblePlan,
   mockButtonPlans,
   mockP10XEligiblePlan,
+  mockP10XIneligiblePlan,
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockP4XIneligiblePlan,
 } from '@/test/fixtures/plans'
-import { ELIGIBILITY_ENDPOINT } from '@/test/msw/eligibility-handlers'
+import { ELIGIBILITY_ENDPOINT, eligibilityError } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
-import { useFakeMatchMedia } from '@/test/utils/match-media'
 import { TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
 import { renderedChildren, shadowRootOf, shadowScreen } from '@/test/utils/shadow-screen'
 import { closeModalOf } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
-import {
-  desktopMediaQuery,
-  ELIGIBILITY_MODAL_TAG,
-} from '@/widgets/eligibility-modal/eligibility-modal.const'
+import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
 import {
   AlmaEligibilityModal,
   type AlmaEligibilityModalProperties,
@@ -124,7 +120,7 @@ describe('AlmaEligibilityModal', () => {
       await vi.waitFor(() => expect(scheduleRows()).toHaveLength(4))
     })
 
-    it('should show no tab for an ineligible plan', async () => {
+    it('should show no button for an ineligible plan', async () => {
       respondWith([mockP2XEligiblePlan, mockP4XIneligiblePlan, mockP10XEligiblePlan])
       appendModal()
 
@@ -136,41 +132,39 @@ describe('AlmaEligibilityModal', () => {
           .map((button) => button.textContent),
       ).toEqual(['2x', '10x'])
     })
+  })
 
-    it('should keep the deferred title when the only deferred plan is ineligible because of the amount', async () => {
-      const ineligibleDeferredPlan = {
-        ...baseIneligblePlan
-          .withInstallmentsCount(1)
-          .withReasons({ purchase_amount: 'invalid_value' })
-          .withConstraints({ purchase_amount: { maximum: 20000, minimum: 9000 } }),
-        deferred_months: 1,
-      }
-      respondWith([ineligibleDeferredPlan, mockP2XEligiblePlan])
-      appendModal()
+  describe('no eligible plan', () => {
+    const respondWith = (plans: EligibilityPlan[]) => {
+      server.use(http.post(ELIGIBILITY_ENDPOINT, () => HttpResponse.json(plans)))
+    }
 
-      await screen().findByText('2x')
+    // Whether Intl puts U+202F, U+00A0 or a space depends on the ICU version.
+    const sentence = async () =>
+      ((await screen().findByRole('alert')).textContent ?? '').replace(/[\u202f\u00a0]/g, ' ')
 
-      expect(screen().getByTestId('modal-title-element')).toHaveTextContent(
-        'Payez en plusieurs fois ou plus tard par carte bancaire avec Alma.',
+    it('should give the smallest minimum above the cart', async () => {
+      respondWith([mockP4XIneligiblePlan, mockP10XIneligiblePlan])
+      appendModal({ purchaseAmount: 45000 })
+
+      expect(await sentence()).toBe(
+        'Aucun plan ne peut être proposé, le montant minimum est de 900,00 €.',
       )
     })
 
-    it('should drop the deferred title when the only deferred plan is not shown', async () => {
-      const ineligibleDeferredPlan = {
-        ...baseIneligblePlan
-          .withInstallmentsCount(1)
-          .withReasons({ installments_count: 'not_allowed' })
-          .withConstraints(undefined),
-        deferred_months: 1,
-      }
-      respondWith([ineligibleDeferredPlan, mockP2XEligiblePlan])
+    it('should give no amount when the cart is above every maximum', async () => {
+      respondWith([mockP4XIneligiblePlan])
+      appendModal({ purchaseAmount: 45000 })
+
+      expect(await sentence()).toBe("Ce produit n'est éligible à aucun plan de financement.")
+    })
+
+    it('should say the simulation failed when the request fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      server.use(eligibilityError())
       appendModal()
 
-      await screen().findByText('2x')
-
-      expect(screen().getByTestId('modal-title-element')).toHaveTextContent(
-        'Payez en plusieurs fois par carte bancaire avec Alma.',
-      )
+      expect(await sentence()).toBe("Oups, il semblerait que la simulation n'ait pas fonctionné.")
     })
   })
 
@@ -264,22 +258,6 @@ describe('AlmaEligibilityModal', () => {
 
       expect(portals()).toHaveLength(0)
       expect(onDismiss).toHaveBeenCalledOnce()
-    })
-  })
-
-  describe('layout', () => {
-    const media = useFakeMatchMedia([desktopMediaQuery])
-
-    it('should follow the 800 px query', async () => {
-      appendModal()
-      await screen().findByText('M+1')
-      expect(screen().getByTestId('modal-container')).toHaveClass('desktop-layout')
-
-      media.setMatches(desktopMediaQuery, false)
-
-      await vi.waitFor(() =>
-        expect(screen().getByTestId('modal-container')).toHaveClass('mobile-layout'),
-      )
     })
   })
 

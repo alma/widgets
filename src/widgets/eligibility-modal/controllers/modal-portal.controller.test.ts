@@ -15,7 +15,7 @@ class ModalPortalHost extends ShadowDomElement {
 customElements.define('test-modal-portal-host', ModalPortalHost)
 
 const DIALOG =
-  '<dialog class="root modal" tabindex="-1" aria-labelledby="modal-title" aria-describedby="payment-info-description" open="">' +
+  '<dialog class="root modal" tabindex="-1" aria-labelledby="modal-title" aria-describedby="modal-subtitle" open="">' +
   '<div class="frame"></div>' +
   '</dialog>'
 
@@ -366,6 +366,85 @@ describe('ModalPortalController', () => {
 
       expect(host.modal.isOpen).toBe(true)
       expect(host.modal.dialog.parentNode).toBe(host.shadowRoot)
+    })
+  })
+
+  // A merchant's product card that is a link: it opens unless the click's default is prevented,
+  // even when its propagation stops.
+  describe('clicks in the dialog', () => {
+    const openInLink = () => {
+      const link = document.createElement('a')
+      link.href = 'https://merchant.example/product'
+      const onLinkClick = vi.fn()
+      link.addEventListener('click', onLinkClick)
+      document.body.append(link)
+      const host = document.createElement('test-modal-portal-host') as ModalPortalHost
+      link.append(host)
+      hosts.push(host)
+      host.modal.open()
+      return { host, link, onLinkClick }
+    }
+
+    const click = (target: Element) => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true })
+      target.dispatchEvent(event)
+      return event
+    }
+
+    it.each([
+      ['the content', (host: ModalPortalHost) => host.modal.content],
+      ['the backdrop', (host: ModalPortalHost) => host.modal.dialog],
+    ])('should keep a click on %s from reaching the page and opening the link', (_name, target) => {
+      const { host, onLinkClick } = openInLink()
+
+      expect(click(target(host)).defaultPrevented).toBe(true)
+      expect(onLinkClick).not.toHaveBeenCalled()
+    })
+
+    it('should keep a click that closes the modal from reaching the page', () => {
+      const { host, onLinkClick } = openInLink()
+      const closeButton = document.createElement('button')
+      closeButton.addEventListener('click', () => host.modal.close())
+      host.modal.content.append(closeButton)
+
+      const event = click(closeButton)
+
+      expect(host.modal.isOpen).toBe(false)
+      expect(event.defaultPrevented).toBe(true)
+      expect(onLinkClick).not.toHaveBeenCalled()
+    })
+
+    it('should let a link of the dialog open, without reaching the page', () => {
+      const { host, onLinkClick } = openInLink()
+      const ownLink = document.createElement('a')
+      ownLink.href = '#legal-text'
+      host.modal.content.append(ownLink)
+
+      const event = click(ownLink)
+      history.replaceState(null, '', window.location.pathname)
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(onLinkClick).not.toHaveBeenCalled()
+    })
+
+    it('should keep the clicks when the host comes back in the same task', async () => {
+      const { host, link, onLinkClick } = openInLink()
+
+      host.remove()
+      link.append(host)
+      await Promise.resolve()
+
+      expect(click(host.modal.content).defaultPrevented).toBe(true)
+      expect(onLinkClick).not.toHaveBeenCalled()
+    })
+
+    it('should stop listening when the host leaves the page', () => {
+      const { host } = openInLink()
+      const removeEventListener = vi.spyOn(host.shadowRoot!, 'removeEventListener')
+
+      host.remove()
+
+      expect(removeEventListener).toHaveBeenCalledWith('click', expect.any(Function))
     })
   })
 })

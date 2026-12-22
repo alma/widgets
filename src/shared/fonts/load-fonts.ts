@@ -6,16 +6,16 @@ const getWoff2FontSource = (file: string): string =>
 
 const FONT_FAMILIES = [
   {
-    family: 'Venn',
-    faces: [
-      { weight: '400', source: getWoff2FontSource('Venn/Venn-Regular') },
-      { weight: '700', source: getWoff2FontSource('Venn/Venn-Bold') },
-    ],
-  },
-  {
     // Our own name, so a merchant's Argent never mixes with ours.
     family: 'Alma Argent',
-    faces: [{ weight: '600', source: getWoff2FontSource('Argent/ArgentCF-DemiBold') }],
+    faces: [
+      { weight: '600', source: getWoff2FontSource('Argent/ArgentCF-DemiBold') },
+      {
+        weight: '600',
+        style: 'italic',
+        source: getWoff2FontSource('Argent/ArgentCF-DemiBoldItalic'),
+      },
+    ],
   },
   {
     // Our own name, shared with InPage, so a merchant's Inter never mixes with ours.
@@ -39,8 +39,8 @@ export const loadFonts = (): void => {
     if (hasFamily(document.fonts, family)) {
       continue
     }
-    for (const { weight, source } of faces) {
-      document.fonts.add(new FontFace(family, source, { weight, style: 'normal', display: 'swap' }))
+    for (const { weight, style = 'normal', source } of faces) {
+      document.fonts.add(new FontFace(family, source, { weight, style, display: 'swap' }))
     }
   }
 }

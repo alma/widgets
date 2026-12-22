@@ -38,12 +38,11 @@ describe('installmentTemplate', () => {
     expect(container).not.toHaveTextContent('2021')
   })
 
-  it('should mark the first row as current, with a bold amount', () => {
+  it('should make the amount of the first row bold', () => {
     const container = renderInstallment(dueToday, 0)
 
-    const [date, amount] = container.firstElementChild!.children
-    expect(date.firstElementChild).toHaveClass('dot is-current', { exact: true })
-    expect(amount).toHaveClass('bold', { exact: true })
+    const [, amount] = container.firstElementChild!.children
+    expect(amount).toHaveClass('amount bold', { exact: true })
   })
 
   it('should put the installment-{index} test ID on a div', () => {
@@ -54,12 +53,11 @@ describe('installmentTemplate', () => {
     expect(row).toHaveAttribute('data-testid', 'installment-3')
   })
 
-  it('should leave the amount of the other rows without a class attribute', () => {
+  it('should leave the amount of the other rows regular', () => {
     const container = renderInstallment(dueToday, 1)
 
-    const [date, amount] = container.firstElementChild!.children
-    expect(date.firstElementChild).toHaveClass('dot', { exact: true })
-    expect(amount).not.toHaveAttribute('class')
+    const [, amount] = container.firstElementChild!.children
+    expect(amount).toHaveClass('amount', { exact: true })
   })
 
   it.each(Object.values(Locale))(

@@ -1,7 +1,12 @@
-import type { ConfigPlan, EligibilityPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
+import type {
+  ConfigPlan,
+  EligibilityPlan,
+  EligibilityPlanToDisplay,
+  EligiblePlan,
+} from '@/domain/plans.types'
 import filterEligibility from '@/domain/utils/filter-plans'
 import { eligiblePlanBuilder, ineligiblePlanBuilder } from '@/test/fixtures/plan-builders'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 
 const baseEligiblePlan = eligiblePlanBuilder().withPurchaseAmount(45000)
 
@@ -25,6 +30,14 @@ export const mockP4XEligiblePlanWithFees = baseEligiblePlan.withInstallmentsCoun
 
 export const mockP10XEligiblePlan = baseEligiblePlan.withInstallmentsCount(10).withInterest(1720)
 
+// The sixth installment costs a cent more, so the installments between the second and the last differ.
+export const mockP10XEligiblePlanWithUnequalInstallments: EligiblePlan = {
+  ...mockP10XEligiblePlan,
+  payment_plan: mockP10XEligiblePlan.payment_plan.map((installment, index) =>
+    index === 5 ? { ...installment, total_amount: installment.total_amount + 1 } : installment,
+  ),
+}
+
 // Deferred (30 days) 3x plan, without customer fees.
 export const mockDeferredMultiInstallmentPlanWithoutFees = baseEligiblePlan
   .withInstallmentsCount(3)
@@ -45,13 +58,6 @@ export const mockPlansAllEligible: EligibilityPlan[] = [
   mockP10XEligiblePlan,
 ]
 
-export const mockPlansWithoutDeferred: EligibilityPlan[] = [
-  mockP2XEligiblePlan,
-  mockP3XEligiblePlanWithFees,
-  mockP4XEligiblePlanWithFees,
-  mockP10XEligiblePlan,
-]
-
 export const mockButtonPlans: EligibilityPlan[] = [
   mockPayLaterOneMonthEligiblePlan,
   mockP1XEligiblePlan,
@@ -61,7 +67,7 @@ export const mockButtonPlans: EligibilityPlan[] = [
   mockP10XEligiblePlan,
 ]
 
-export const baseIneligblePlan = ineligiblePlanBuilder().withPurchaseAmount(45000)
+const baseIneligblePlan = ineligiblePlanBuilder().withPurchaseAmount(45000)
 
 export const mockP4XIneligiblePlan = baseIneligblePlan
   .withInstallmentsCount(4)
@@ -103,21 +109,18 @@ export const mockEligibilityWithGrayedOutPlan: EligibilityPlan[] = [
     .withConstraints({ purchase_amount: { maximum: 15000, minimum: 5000 } }),
 ]
 
-export const configPlans: ConfigPlan[] = mockPlansAllEligible.map((plan) => ({
+export const toConfigPlan = (plan: EligibilityPlan): ConfigPlan => ({
   installmentsCount: plan.installments_count,
   deferredDays: plan.deferred_days,
   deferredMonths: plan.deferred_months,
   minAmount: 90_00,
   maxAmount: 3350_00,
-}))
+})
+
+export const configPlans: ConfigPlan[] = mockPlansAllEligible.map(toConfigPlan)
 
 // Countries with a WarningMessage sentence. UK uses GB's.
 export const warningMessageCountries = ['FR', 'LU', 'BE', 'NL', 'IT', 'DE', 'PT', 'ES', 'GB', 'UK']
-
-// No WarningMessage sentence.
-export const unmappedWarningMessageCountry = 'US'
-
-export const mockP10XEligiblePlanIn = (country: string) => mockP10XEligiblePlan.withCountry(country)
 
 // The plans as the templates receive them.
 const toDisplay = (plans: EligibilityPlan[]): EligibilityPlanToDisplay[] =>
@@ -136,9 +139,7 @@ export const mockDisplayPlansNoneEligible: EligibilityPlanToDisplay[] = [
   mockP10XBelowMinDisplayPlan,
 ]
 
-export const mockDisplayPlansSingle: EligibilityPlanToDisplay[] = toDisplay([
-  mockP3XEligiblePlanWithFees,
-])
+const mockDisplayPlansSingle: EligibilityPlanToDisplay[] = toDisplay([mockP3XEligiblePlanWithFees])
 
 export const mockDisplayPlansOneEligible: EligibilityPlanToDisplay[] = [
   ...mockDisplayPlansSingle,

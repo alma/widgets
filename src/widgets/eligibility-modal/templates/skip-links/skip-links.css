@@ -29,6 +29,9 @@
   /* Visible styles when the link receives focus */
   &:focus {
     position: static;
+
+    /* Else its padding goes above the dialog, which cuts it. */
+    display: inline-block;
     width: auto;
     height: auto;
     padding: 8px 16px;
@@ -37,10 +40,10 @@
     color: #fff;
     text-decoration: none;
     border-radius: 4px;
-    font-size: var(--alma-font-small);
+    font-size: var(--alma-paragraph-sm-font-size);
     font-weight: 600;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    outline: 1px solid var(--alma-orange);
+    outline: 2px solid var(--alma-border-focus);
     z-index: 10000;
   }
 }

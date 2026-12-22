@@ -23,8 +23,6 @@ export interface PlanSelectorParams {
   // Names the listbox or the group.
   label: string
   describedBy?: string
-  // The modal's skip link targets it.
-  id?: string
   // One class, which the parent's CSS styles, such as the badge at 75 %.
   className?: string
   // A listbox where hover and focus select, as the badge. Otherwise toggle buttons, as the modal.
@@ -115,7 +113,6 @@ export const planSelectorTemplate = (
     current,
     label,
     describedBy,
-    id,
     className,
     selectionFollowsFocus = false,
     onChange,
@@ -181,7 +178,6 @@ export const planSelectorTemplate = (
   const trackVars = cssVars({ '--alma-plan-count': plans.length, '--alma-plan-at': current })
   // The white pill under the selected plan, which slides from one plan to the next.
   return html`<div
-    id=${ifDefined(id)}
     class=${trackClasses}
     ${trackVars}
     role=${selectionFollowsFocus ? 'listbox' : 'group'}

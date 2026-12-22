@@ -90,23 +90,31 @@ describe('the modal portal', () => {
   describe('layout', () => {
     afterEach(() => page.viewport(414, 896))
 
-    it('should centre an 800 by 550 box on desktop', async () => {
+    it('should centre a 700 by 608 box on desktop', async () => {
       await page.viewport(1000, 800)
 
       host.modal.open()
 
       const box = host.modal.dialog.getBoundingClientRect()
-      expect([box.width, box.height, box.left, box.top]).toEqual([800, 550, 100, 125])
+      expect([box.width, box.height, box.left, box.top]).toEqual([700, 608, 150, 96])
     })
 
-    it('should stick a box 83vh high, plus the 48px of the frame, to the bottom on mobile', async () => {
+    it('should keep 16px above and below the box on a short desktop window', async () => {
+      await page.viewport(1000, 500)
+
+      host.modal.open()
+
+      const box = host.modal.dialog.getBoundingClientRect()
+      expect([box.height, box.top]).toEqual([468, 16])
+    })
+
+    it('should stick a box 83dvh high to the bottom on mobile', async () => {
       await page.viewport(400, 800)
 
       host.modal.open()
 
       const box = host.modal.dialog.getBoundingClientRect()
-      expect([box.width, box.height, box.left, box.bottom]).toEqual([400, 0.83 * 800 + 48, 0, 800])
-      expect(window.getComputedStyle(host.modal.content).paddingTop).toBe('48px')
+      expect([box.width, box.height, box.left, box.bottom]).toEqual([400, 0.83 * 800, 0, 800])
     })
   })
 
@@ -420,6 +428,161 @@ describe('the modal opened from the PaymentPlans widget', () => {
       knowMore().blur()
 
       expect(focusedColor !== (await settledColor())).toBe(coloured)
+    },
+  )
+})
+
+describe('the modal opened from a widget inside a link', () => {
+  const closeButton = () =>
+    shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('[data-testid="modal-close-button"]')!
+  const dialog = () => shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog')!
+
+  // Real clicks only: the browser runs Lit's update, which removes the modal, before the click
+  // leaves the dialog. A dispatched event doesn't.
+  it.each([
+    ['the close button', () => userEvent.click(closeButton())],
+    ['the backdrop', () => userEvent.click(dialog(), { position: BACKDROP_POSITION })],
+  ])('should not open the link after a close with %s', async (_name, close) => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    const link = document.createElement('a')
+    link.href = '#product'
+    link.innerHTML = '<div id="product-widget"></div>'
+    const onLinkClick = vi.fn()
+    link.addEventListener('click', onLinkClick)
+    document.body.append(link)
+    const { href } = window.location
+    onTestFinished(() => window.history.replaceState(null, '', href))
+    await mountWidget('PaymentPlans', { container: '#product-widget', purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+    await userEvent.click(root.querySelector('.know-more')!)
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(dialog()))
+
+    await close()
+
+    await vi.waitFor(() => expect(root.querySelector(ELIGIBILITY_MODAL_TAG)).toBeNull())
+    expect(onLinkClick).not.toHaveBeenCalled()
+    expect(window.location.href).toBe(href)
+  })
+})
+
+describe('the focus styles in the modal', () => {
+  const inModal = (selector: string) =>
+    shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector<HTMLElement>(selector)!
+
+  beforeEach(async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+    await userEvent.click(root.querySelector('.know-more')!)
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(inModal('dialog')))
+  })
+
+  it('should show the whole skip link, which the dialog would cut at its edges', () => {
+    inModal('.skip-link').focus()
+
+    const link = inModal('.skip-link').getBoundingClientRect()
+    const dialog = inModal('dialog').getBoundingClientRect()
+    expect(link.height).toBeGreaterThan(1)
+    expect(link.top).toBeGreaterThanOrEqual(dialog.top)
+    expect(link.left).toBeGreaterThanOrEqual(dialog.left)
+  })
+
+  it('should round the ring of the schedule as the card that cuts it', () => {
+    inModal('.schedule-container').focus()
+
+    const ring = window.getComputedStyle(inModal('.schedule-container'))
+    const card = window.getComputedStyle(inModal('.plan-card'))
+    expect(card.borderBottomLeftRadius).not.toBe('0px')
+    expect(ring.borderBottomLeftRadius).toBe(card.borderBottomLeftRadius)
+    expect(ring.borderBottomRightRadius).toBe(card.borderBottomRightRadius)
+  })
+})
+
+describe('the card logos in the modal', () => {
+  it('should take the 32px of the logos, with no line space that would make 4x scroll', async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', {
+      purchaseAmount: 40000,
+      cards: ['cb', 'amex', 'mastercard', 'visa'],
+    })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+
+    await userEvent.click(root.querySelector('.know-more')!)
+
+    await vi.waitFor(() => expect(root.querySelector(ELIGIBILITY_MODAL_TAG)).not.toBeNull())
+    const cards = shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('.card-container')!
+    expect(cards.getBoundingClientRect().height).toBe(32)
+  })
+})
+
+describe('the scroll of the modal', () => {
+  const inModal = (selector: string) =>
+    shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector<HTMLElement>(selector)!
+  const bottomOf = (selector: string) => inModal(selector).getBoundingClientRect().bottom
+
+  const openModal = async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+    await userEvent.click(root.querySelector('.know-more')!)
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(inModal('dialog')))
+  }
+
+  afterEach(() => page.viewport(414, 896))
+
+  it('should keep the legal text at the bottom of the modal when everything fits', async () => {
+    await page.viewport(390, 844)
+    await openModal()
+
+    expect(inModal('.frame').scrollHeight).toBe(inModal('.frame').clientHeight)
+    expect(bottomOf('.legal-footer')).toBeCloseTo(bottomOf('dialog'), 0)
+  })
+
+  it('should scroll the legal text with the content on a small screen, and not the close button', async () => {
+    await page.viewport(375, 400)
+    await openModal()
+    const closeButtonTop = inModal('.close-button').getBoundingClientRect().top
+    expect(inModal('.legal-footer').getBoundingClientRect().top).toBeGreaterThan(bottomOf('dialog'))
+
+    inModal('.frame').scrollTo(0, inModal('.frame').scrollHeight)
+
+    expect(bottomOf('.legal-footer')).toBeCloseTo(bottomOf('dialog'), 0)
+    expect(inModal('.close-button').getBoundingClientRect().top).toBe(closeButtonTop)
+  })
+})
+
+describe('the focus ring of the dialog', () => {
+  const knowMore = () =>
+    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLButtonElement>('.know-more')!
+  const dialog = () => shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog')!
+
+  beforeEach(async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    await vi.waitFor(() => expect(knowMore()).not.toBeNull())
+  })
+
+  it.each([
+    ['a click', () => userEvent.click(knowMore()), false],
+    [
+      'the keyboard',
+      () => {
+        knowMore().focus()
+        return userEvent.keyboard('{Enter}')
+      },
+      true,
+    ],
+  ])(
+    'should show the ring of the dialog that %s opened only for the keyboard',
+    async (_name, open, shown) => {
+      await open()
+      await vi.waitFor(() => expect(deepActiveElement()).toBe(dialog()))
+
+      expect(window.getComputedStyle(dialog()).outlineColor !== 'rgba(0, 0, 0, 0)').toBe(shown)
     },
   )
 })

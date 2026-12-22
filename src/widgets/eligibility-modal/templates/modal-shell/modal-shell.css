@@ -1,51 +1,44 @@
-.content {
-  padding: 24px;
-  width: 100%;
-  height: 100%;
-}
-
-.content-scrollable {
-  overflow-y: auto;
-  margin: 0;
-  box-sizing: border-box;
-}
-
-.header {
-  display: flex;
-  justify-content: flex-end;
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1;
-}
-
+/* Over the content, which scrolls under it. */
 .close-button {
-  border: none;
+  position: absolute;
+  top: var(--alma-spacing-md);
+  right: var(--alma-spacing-md);
+  z-index: 1;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--alma-off-black);
-  border-radius: 50%;
-  cursor: pointer;
-  padding: 4px;
+  width: 40px;
+  height: 40px;
   margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--alma-border-radius-xl);
+  background-color: var(--alma-surface-white);
+  box-shadow: var(--alma-shadow-md);
+  cursor: pointer;
 }
 
-.close-button:hover,
-.close-button:focus,
-.close-button:focus-visible {
-  background-color: var(--alma-off-black);
-  outline: 1px solid var(--alma-orange);
+.close-button:focus {
+  outline: 2px solid var(--alma-border-focus);
   outline-offset: 2px;
 }
 
-@media screen and (min-width: 800px) {
-  .content-scrollable {
-    max-height: 100vh;
-    overflow: hidden;
-  }
+/* A browser without :focus-visible drops this rule and keeps the ring on every focus. */
+.close-button:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
 
+/* Takes the free space, so the footer sits at the bottom of the modal under a short schedule. */
+.content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--alma-spacing-md);
+  padding: var(--alma-spacing-2xl) var(--alma-spacing-md) var(--alma-spacing-xl);
+}
+
+@media (min-width: 800px) {
   .content {
-    padding: 32px;
+    padding: var(--alma-spacing-2xl) var(--alma-spacing-2xl) var(--alma-spacing-xl);
   }
 }

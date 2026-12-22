@@ -99,7 +99,6 @@ const meta: Meta<PlanSelectorParams> = {
     plans: { table: { disable: true } },
     label: { table: { disable: true } },
     describedBy: { table: { disable: true } },
-    id: { table: { disable: true } },
     className: { table: { disable: true } },
     onChange: { table: { disable: true } },
   },

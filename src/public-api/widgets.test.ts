@@ -12,7 +12,7 @@ import { Locale } from '@/shared/i18n/i18n.const'
 import { TEST_CONTAINER, TEST_MERCHANT_ID } from '@/test/utils/mount-widget'
 import { closeModalOf } from '@/widgets/eligibility-modal/controllers/modal-portal.controller'
 import { ELIGIBILITY_MODAL_TAG } from '@/widgets/eligibility-modal/eligibility-modal.const'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 import { PAYMENT_PLANS_TAG } from '@/widgets/payment-plans/payment-plans.const'
 
 // The real elements would take their tags before the placeholders below.

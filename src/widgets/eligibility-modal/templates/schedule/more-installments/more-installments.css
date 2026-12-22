@@ -1,0 +1,20 @@
+/* 40px high as in the mockups: 24px for the text and 8px above and below. */
+.more-installments {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  padding: var(--alma-spacing-xs) var(--alma-spacing-lg);
+  background-color: var(--alma-surface-default);
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-sm-font-size);
+  font-weight: var(--alma-font-weight-regular);
+  line-height: var(--alma-paragraph-sm-line-height);
+  letter-spacing: var(--alma-paragraph-sm-letter-spacing);
+  text-align: center;
+}
+
+.more-installments strong {
+  font-weight: var(--alma-font-weight-semi-bold);
+}
