@@ -29,8 +29,7 @@ describe('payment cards', () => {
   describe('SVG IDs', () => {
     it('should point each gradient reference inside its own <svg>', () => {
       const container = renderTemplate(
-        html`${amexTemplate({ intl: fr })} ${amexTemplate({ intl: fr })} ${cbTemplate({ intl: fr })}
-        ${cbTemplate({ intl: fr })}`,
+        html`${cbTemplate({ intl: fr })} ${cbTemplate({ intl: fr })}`,
       )
 
       container.querySelectorAll('svg').forEach((card) => {
@@ -47,6 +46,7 @@ describe('payment cards', () => {
     })
 
     it.each([
+      { name: 'Amex', template: amexTemplate },
       { name: 'Mastercard', template: mastercardTemplate },
       { name: 'Visa', template: visaTemplate },
     ])('should render the $name logo without IDs', ({ template }) => {

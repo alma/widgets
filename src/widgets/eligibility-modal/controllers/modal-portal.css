@@ -50,12 +50,12 @@
 }
 
 /* The same height for every plan: the content scrolls when the legal text is long.
-   8px taller than the mockups, so 4x fits with the legal text at 10px instead of 8px. */
+   20px taller than the mockups, whose legal text is 8px instead of 10px, so 4x fits. */
 @media screen and (min-width: 800px) {
   .modal {
     border-radius: var(--alma-border-radius-md);
     width: 700px;
-    height: 596px;
+    height: 608px;
     max-height: calc(100vh - 32px);
     max-height: calc(100dvh - 32px);
     inset: 0;

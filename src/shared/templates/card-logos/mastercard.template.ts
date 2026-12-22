@@ -7,46 +7,34 @@ export interface MastercardParams {
   intl: IntlShape
 }
 
-// No IDs: two logos on one page would duplicate them.
+// The Design System's drawing, at the size of the mockups.
 export const mastercardTemplate = ({ intl }: MastercardParams): TemplateResult =>
   html`<svg
-    width="24"
-    height="16"
-    viewBox="0 0 24 16"
-    version="1.1"
     xmlns="http://www.w3.org/2000/svg"
+    width="32"
+    height="32"
+    viewBox="0 0 40 40"
+    fill="none"
     aria-label=${intl.formatMessage(cardMessages.mastercard)}
     role="img"
   >
-    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-      <g transform="translate(-269.000000, -313.000000)">
-        <g transform="translate(269.000000, 313.000000)">
-          <rect fill="#FFFFFF" x="0" y="0" width="24" height="16" rx="1" />
-          <g transform="translate(4.000000, 3.000000)">
-            <circle fill="#EA001B" cx="5.05263158" cy="5.05263158" r="5.05263158" />
-            <circle
-              fill-opacity="0.25"
-              fill="#F79F1A"
-              cx="10.9473684"
-              cy="5.05263158"
-              r="5.05263158"
-            />
-            <circle
-              fill-opacity="0.6"
-              fill="#F79F1A"
-              cx="10.9473684"
-              cy="5.05263158"
-              r="5.05263158"
-            />
-            <circle
-              fill-opacity="0.3"
-              fill="#EA001B"
-              cx="5.05263158"
-              cy="5.05263158"
-              r="5.05263158"
-            />
-          </g>
-        </g>
-      </g>
-    </g>
+    <path
+      d="M0 8C0 3.58172 3.58172 0 8 0H32C36.4183 0 40 3.58172 40 8V32C40 36.4183 36.4183 40 32 40H8C3.58172 40 0 36.4183 0 32V8Z"
+      fill="white"
+    />
+    <path
+      fill-rule="evenodd"
+      d="M20.1071 27.2093C18.507 28.5803 16.4314 29.408 14.1633 29.408C9.10257 29.408 5 25.2872 5 20.204C5 15.1208 9.10257 11 14.1633 11C16.4314 11 18.507 11.8277 20.1071 13.1987C21.7073 11.8277 23.7829 11 26.0509 11C31.1117 11 35.2143 15.1208 35.2143 20.204C35.2143 25.2872 31.1117 29.408 26.0509 29.408C23.7829 29.408 21.7073 28.5803 20.1071 27.2093Z"
+      fill="#ED0006"
+    />
+    <path
+      fill-rule="evenodd"
+      d="M20.1071 27.2093C22.0774 25.5211 23.3267 23.0091 23.3267 20.204C23.3267 17.3989 22.0774 14.8869 20.1071 13.1987C21.7073 11.8277 23.7829 11 26.0509 11C31.1117 11 35.2143 15.1208 35.2143 20.204C35.2143 25.2872 31.1117 29.408 26.0509 29.408C23.7829 29.408 21.7073 28.5803 20.1071 27.2093Z"
+      fill="#F9A000"
+    />
+    <path
+      fill-rule="evenodd"
+      d="M20.1072 13.1988C22.0774 14.8869 23.3267 17.3989 23.3267 20.204C23.3267 23.0091 22.0774 25.5211 20.1072 27.2092C18.137 25.5211 16.8877 23.0091 16.8877 20.204C16.8877 17.3989 18.137 14.8869 20.1072 13.1988Z"
+      fill="#FF5E00"
+    />
   </svg>`

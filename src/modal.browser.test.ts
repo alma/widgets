@@ -90,13 +90,13 @@ describe('the modal portal', () => {
   describe('layout', () => {
     afterEach(() => page.viewport(414, 896))
 
-    it('should centre a 700 by 596 box on desktop', async () => {
+    it('should centre a 700 by 608 box on desktop', async () => {
       await page.viewport(1000, 800)
 
       host.modal.open()
 
       const box = host.modal.dialog.getBoundingClientRect()
-      expect([box.width, box.height, box.left, box.top]).toEqual([700, 596, 150, 102])
+      expect([box.width, box.height, box.left, box.top]).toEqual([700, 608, 150, 96])
     })
 
     it('should keep 16px above and below the box on a short desktop window', async () => {
@@ -497,6 +497,24 @@ describe('the focus styles in the modal', () => {
     expect(card.borderBottomLeftRadius).not.toBe('0px')
     expect(ring.borderBottomLeftRadius).toBe(card.borderBottomLeftRadius)
     expect(ring.borderBottomRightRadius).toBe(card.borderBottomRightRadius)
+  })
+})
+
+describe('the card logos in the modal', () => {
+  it('should take the 32px of the logos, with no line space that would make 4x scroll', async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', {
+      purchaseAmount: 40000,
+      cards: ['cb', 'amex', 'mastercard', 'visa'],
+    })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+
+    await userEvent.click(root.querySelector('.know-more')!)
+
+    await vi.waitFor(() => expect(root.querySelector(ELIGIBILITY_MODAL_TAG)).not.toBeNull())
+    const cards = shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('.card-container')!
+    expect(cards.getBoundingClientRect().height).toBe(32)
   })
 })
 
