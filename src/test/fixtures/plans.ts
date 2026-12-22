@@ -109,13 +109,15 @@ export const mockEligibilityWithGrayedOutPlan: EligibilityPlan[] = [
     .withConstraints({ purchase_amount: { maximum: 15000, minimum: 5000 } }),
 ]
 
-export const configPlans: ConfigPlan[] = mockPlansAllEligible.map((plan) => ({
+export const toConfigPlan = (plan: EligibilityPlan): ConfigPlan => ({
   installmentsCount: plan.installments_count,
   deferredDays: plan.deferred_days,
   deferredMonths: plan.deferred_months,
   minAmount: 90_00,
   maxAmount: 3350_00,
-}))
+})
+
+export const configPlans: ConfigPlan[] = mockPlansAllEligible.map(toConfigPlan)
 
 // Countries with a WarningMessage sentence. UK uses GB's.
 export const warningMessageCountries = ['FR', 'LU', 'BE', 'NL', 'IT', 'DE', 'PT', 'ES', 'GB', 'UK']
