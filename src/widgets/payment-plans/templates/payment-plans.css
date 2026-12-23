@@ -17,6 +17,10 @@
   border: none;
 }
 
+.widget-container.full-width {
+  width: 100%;
+}
+
 .pending {
   align-items: center;
 }
