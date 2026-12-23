@@ -75,6 +75,7 @@ describe('AlmaPaymentPlans', () => {
       'configPlans',
       'customerBillingCountry',
       'customerShippingCountry',
+      'fullWidth',
       'hideBorder',
       'hideIfNotEligible',
       'inline',
@@ -109,10 +110,12 @@ describe('AlmaPaymentPlans', () => {
     const element = new AlmaPaymentPlans()
 
     expect({
+      fullWidth: element.fullWidth,
       hideBorder: element.hideBorder,
       inline: element.inline,
       locale: element.locale,
     }).toEqual({
+      fullWidth: false,
       hideBorder: false,
       inline: false,
       locale: 'en',
@@ -201,6 +204,24 @@ describe('AlmaPaymentPlans behaviour', () => {
 
       expect(widget().getByTestId('widget-container')).toHaveClass('hide-border')
     })
+
+    it.each([
+      ['badge', false, '.widget-container'],
+      ['inline format', true, '.plans-inline'],
+    ])(
+      'should make the %s full width with fullWidth: true, from the loader on',
+      async (_format, inline, frame) => {
+        server.use(eligibilityPlans(mockButtonPlans))
+
+        await mountWidget('PaymentPlans', { purchaseAmount: 45000, inline, fullWidth: true })
+
+        const root = shadowRootOf(PAYMENT_PLANS_TAG)
+        expect(root.querySelector(frame)).toHaveClass('pending', 'full-width')
+        await vi.waitFor(() =>
+          expect(root.querySelector(`${frame}:not(.pending)`)).toHaveClass('full-width'),
+        )
+      },
+    )
 
     it('should show only the link when a credit plan is hovered', async () => {
       await mount(mockButtonPlans, { purchaseAmount: 40000 })
