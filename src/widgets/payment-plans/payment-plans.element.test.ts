@@ -547,6 +547,28 @@ describe('AlmaPaymentPlans behaviour', () => {
         expect(activePlan()).toBe('3x')
       })
 
+      it('should fade from the last plan to the first only, wherever the round starts', async () => {
+        await renderWidget({
+          purchaseAmount: 40000,
+          transitionDelay: 1000,
+          suggestedPaymentPlan: 4,
+        })
+        const selector = shadowRootOf(PAYMENT_PLANS_TAG).querySelector('.plan-selector')
+
+        expect(activePlan()).toBe('4x')
+        await advance(1000)
+        expect(activePlan()).toBe('10x')
+        expect(selector).not.toHaveClass('fade')
+
+        await advance(1000)
+        expect(activePlan()).toBe('J+30')
+        expect(selector).toHaveClass('fade')
+
+        await advance(1000)
+        expect(activePlan()).toBe('2x')
+        expect(selector).not.toHaveClass('fade')
+      })
+
       // The selector sends nothing for the current plan, so the badge stops the round.
       it('should stop cycling when the mouse enters the badge, on the current plan too', async () => {
         await renderWidget({ purchaseAmount: 40000, transitionDelay: 1000 })

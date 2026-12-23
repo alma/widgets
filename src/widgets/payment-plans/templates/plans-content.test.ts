@@ -132,7 +132,7 @@ describe('plansContentTemplate', () => {
       expect(container.querySelector('.plan-selector')).toHaveClass('badge')
     })
 
-    it('should slide by default and fade at the end of the round', () => {
+    it('should slide by default and fade when asked to', () => {
       const container = renderContent()
       expect(container.querySelector('.plan-selector')).not.toHaveClass('fade')
 

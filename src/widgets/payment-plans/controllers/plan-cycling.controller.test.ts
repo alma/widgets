@@ -95,18 +95,35 @@ describe('PlanCyclingController', () => {
     })
   })
 
-  describe('isRoundEnd', () => {
-    it('should be true only on the step back to the start', async () => {
+  describe('hasLoopedToFirst', () => {
+    it('should be true only on the step from the last value to the first', async () => {
       const host = appendHost([100, 200, 300], 1000)
-      expect(host.cycling.isRoundEnd).toBe(false)
+      expect(host.cycling.hasLoopedToFirst).toBe(false)
 
       await vi.advanceTimersByTimeAsync(2000)
       expect(host.cycling.current).toBe(300)
-      expect(host.cycling.isRoundEnd).toBe(false)
+      expect(host.cycling.hasLoopedToFirst).toBe(false)
 
       await vi.advanceTimersByTimeAsync(1000)
       expect(host.cycling.current).toBe(100)
-      expect(host.cycling.isRoundEnd).toBe(true)
+      expect(host.cycling.hasLoopedToFirst).toBe(true)
+    })
+
+    it('should follow the loop to the first value, not the end of the round, when the round starts elsewhere', async () => {
+      const host = appendHost([100, 200, 300], 1000)
+      host.cycling.startAt(200)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(300)
+      expect(host.cycling.hasLoopedToFirst).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(100)
+      expect(host.cycling.hasLoopedToFirst).toBe(true)
+
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(host.cycling.current).toBe(200)
+      expect(host.cycling.hasLoopedToFirst).toBe(false)
     })
 
     it('should stay true while the value stays the same', async () => {
@@ -115,7 +132,7 @@ describe('PlanCyclingController', () => {
 
       host.cycling.choose(100)
 
-      expect(host.cycling.isRoundEnd).toBe(true)
+      expect(host.cycling.hasLoopedToFirst).toBe(true)
     })
 
     it('should be false again once the shopper chooses another value', async () => {
@@ -124,7 +141,7 @@ describe('PlanCyclingController', () => {
 
       host.cycling.choose(200)
 
-      expect(host.cycling.isRoundEnd).toBe(false)
+      expect(host.cycling.hasLoopedToFirst).toBe(false)
     })
   })
 

@@ -287,7 +287,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   private renderBadge(intl: IntlShape): TemplateResult {
     const { eligiblePlans, plansToDisplay } = this
-    const { current, isRoundEnd } = this.cycling
+    const { current, hasLoopedToFirst } = this.cycling
     const currentPlan: EligibilityPlanToDisplay | undefined = plansToDisplay[current]
     return plansContentTemplate(
       {
@@ -296,7 +296,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
         monochrome: this.monochrome,
         hideBorder: this.hideBorder,
         fullWidth: this.fullWidth,
-        transition: isRoundEnd ? 'fade' : 'slide',
+        transition: hasLoopedToFirst ? 'fade' : 'slide',
         info: this.renderInfo(currentPlan, intl),
         announceText: this.announcer.text,
         canOpenModal: eligiblePlans.length > 0,
