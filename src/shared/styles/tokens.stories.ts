@@ -18,6 +18,7 @@ const USAGE_COLORS = [
   { token: 'surface-page-background', primitive: 'gray-page' },
   { token: 'surface-strong', primitive: 'gray-600' },
   { token: 'border-focus', primitive: 'blue-600' },
+  { token: 'border-hover', primitive: 'orange-alma' },
   { token: 'text-colored', primitive: 'orange-600' },
 ]
 
@@ -61,6 +62,7 @@ const meta: Meta = {
       <p class="sample argent">Argent CF DemiBold, h2</p>
       <p class="sample inter-regular">Inter Regular, paragraph sm</p>
       <p class="sample inter-semi-bold">Inter SemiBold, paragraph sm</p>
+      <p class="sample inter-bold">Inter Bold, paragraph sm</p>
     </div>
   `,
 }

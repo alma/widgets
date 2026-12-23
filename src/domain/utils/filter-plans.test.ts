@@ -12,7 +12,6 @@ import {
   mockP4XEligiblePlanWithFees,
   mockP4XIneligiblePlan,
   mockPayLater30DaysEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
   mockPlansAllEligible,
 } from '@/test/fixtures/plans'
 
@@ -32,7 +31,7 @@ describe('filterEligibility', () => {
       const result = filterEligibility(mockPlansAllEligible)
 
       expect(result).toEqual([
-        mockPayLaterOneMonthEligiblePlan,
+        mockPayLater30DaysEligiblePlan,
         mockP2XEligiblePlan,
         mockP3XEligiblePlanWithFees,
         mockP4XEligiblePlanWithFees,
@@ -41,13 +40,9 @@ describe('filterEligibility', () => {
     })
 
     it('should keep the Pay Later plans, which are not P1X', () => {
-      const result = filterEligibility([
-        mockP1XEligiblePlan,
-        mockPayLaterOneMonthEligiblePlan,
-        mockPayLater30DaysEligiblePlan,
-      ])
+      const result = filterEligibility([mockP1XEligiblePlan, mockPayLater30DaysEligiblePlan])
 
-      expect(result).toEqual([mockPayLaterOneMonthEligiblePlan, mockPayLater30DaysEligiblePlan])
+      expect(result).toEqual([mockPayLater30DaysEligiblePlan])
     })
 
     it('should return an empty list when there is no plan', () => {
@@ -156,7 +151,7 @@ describe('filterEligibility', () => {
 
       it('should match a plan deferred by one month with a config deferred by 30 days', () => {
         const [plan] = filterEligibility(
-          [mockPayLaterOneMonthEligiblePlan],
+          [mockP1XEligiblePlan.withDeferredMonths(1)],
           [planConfig({ installmentsCount: 1, deferredDays: 30 })],
         )
 
@@ -174,7 +169,7 @@ describe('filterEligibility', () => {
 
       it('should not match a Pay Later plan with the P1X config', () => {
         const result = filterEligibility(
-          [mockPayLaterOneMonthEligiblePlan],
+          [mockPayLater30DaysEligiblePlan],
           [planConfig({ installmentsCount: 1 })],
         )
 

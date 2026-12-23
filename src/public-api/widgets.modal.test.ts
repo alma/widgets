@@ -23,7 +23,7 @@ const modalHosts = () => [...document.querySelectorAll(ELIGIBILITY_MODAL_TAG)]
 const portals = () =>
   modalHosts().flatMap((host) => [...(host.shadowRoot?.querySelectorAll('dialog') ?? [])])
 const screen = () => shadowScreen(ELIGIBILITY_MODAL_TAG)
-const whenOpen = () => screen().findByText('M+1')
+const whenOpen = () => screen().findByText('J+30')
 
 describe('the add(Modal) handle', () => {
   let container: HTMLElement

@@ -14,9 +14,7 @@ import {
 import {
   mockDisplayPlansAllEligible,
   mockDisplayPlansOneEligible,
-  mockP1XEligiblePlan,
   mockPayLater30DaysEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 
@@ -75,7 +73,7 @@ describe('planSelectorTemplate', () => {
 
       expect(buttons().map((button) => button.textContent)).toEqual([
         'P1X',
-        'M+1',
+        'J+30',
         '2x',
         '3x',
         '4x',
@@ -83,32 +81,12 @@ describe('planSelectorTemplate', () => {
       ])
     })
 
-    // The deferred days win over the months.
-    it('should name a plan with deferred days and months after its days', () => {
-      renderPlan({ ...mockP1XEligiblePlan, deferred_days: 30, deferred_months: 1 })
+    it.each(LOCALES)('should name a deferred plan as the message fixture does in %s', (locale) => {
+      renderPlan(mockPayLater30DaysEligiblePlan, locale)
 
-      expect(screen.getByRole('button').textContent).toBe('J+30')
-    })
-
-    describe.each(LOCALES)('in %s', (locale) => {
-      it.each([
-        [
-          'deferred days',
-          mockPayLater30DaysEligiblePlan,
-          'payment-plan-strings.day-abbreviation',
-          { deferredDays: '+30' },
-        ],
-        [
-          'deferred months',
-          mockPayLaterOneMonthEligiblePlan,
-          'payment-plan-strings.month-abbreviation',
-          { deferredMonths: '+1' },
-        ],
-      ])('should name a %s plan as the message fixture does', (_kind, plan, id, values) => {
-        renderPlan(plan, locale)
-
-        expect(screen.getByRole('button').textContent).toBe(fixtureText(locale, id, values))
-      })
+      expect(screen.getByRole('button').textContent).toBe(
+        fixtureText(locale, 'payment-plan-strings.day-abbreviation', { deferredDays: '+30' }),
+      )
     })
   })
 

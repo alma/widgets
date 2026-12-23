@@ -124,7 +124,7 @@ describe('AlmaEligibilityModal', () => {
   it('should name the dialog from its title and describe it with the subtitle', async () => {
     server.use(eligibilityPlans(mockButtonPlans))
     appendModal()
-    await screen().findByText('M+1')
+    await screen().findByText('J+30')
 
     const dialog = modalPortal()
     expect(dialog).toHaveAccessibleName(screen().getByTestId('modal-title-element').textContent)
@@ -138,7 +138,7 @@ describe('AlmaEligibilityModal', () => {
     appendModal()
 
     expect(screen().getByRole('status')).toContainElement(screen().getByTestId('loader'))
-    await screen().findByText('M+1')
+    await screen().findByText('J+30')
     expect(screen().queryByRole('status')).not.toBeInTheDocument()
   })
 })

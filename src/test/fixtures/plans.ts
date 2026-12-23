@@ -12,10 +12,6 @@ const baseEligiblePlan = eligiblePlanBuilder().withPurchaseAmount(45000)
 
 export const mockP1XEligiblePlan = baseEligiblePlan.withInstallmentsCount(1)
 
-export const mockPayLaterOneMonthEligiblePlan = baseEligiblePlan
-  .withInstallmentsCount(1)
-  .withDeferredMonths(1)
-
 export const mockPayLater30DaysEligiblePlan = baseEligiblePlan
   .withInstallmentsCount(1)
   .withDeferredDays(30)
@@ -51,7 +47,7 @@ export const mockDeferredMultiInstallmentPlanWithFees = baseEligiblePlan
 
 export const mockPlansAllEligible: EligibilityPlan[] = [
   mockP1XEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockP4XEligiblePlanWithFees,
@@ -59,7 +55,7 @@ export const mockPlansAllEligible: EligibilityPlan[] = [
 ]
 
 export const mockButtonPlans: EligibilityPlan[] = [
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
   mockP1XEligiblePlan,
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,

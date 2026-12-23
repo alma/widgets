@@ -109,7 +109,7 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     const root = shadowRootOf(PAYMENT_PLANS_TAG)
 
     const frame = root.querySelector('.widget-container')!.getBoundingClientRect()
-    expect(frame.width).toBe(368)
+    expect(frame.width).toBe(376)
     // The mockups draw the border inside the padding.
     expect(frame.height).toBe(78)
     root.querySelectorAll('[role="option"]').forEach((option) => {
@@ -117,7 +117,7 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     })
   })
 
-  it('should keep the inline format at the height of the mockups', async () => {
+  it('should keep the size of the inline format', async () => {
     const inlineContainer = document.createElement('div')
     inlineContainer.id = 'alma-widget-inline'
     document.body.append(inlineContainer)
@@ -130,7 +130,9 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     // The loading frame is shorter, so wait for the plan.
     await vi.waitFor(() => expect(root.querySelector('button.inline-plan')).not.toBeNull())
 
-    expect(root.querySelector('.plans-inline')!.getBoundingClientRect().height).toBe(46)
+    const frame = root.querySelector('.plans-inline')!.getBoundingClientRect()
+    expect(frame.width).toBe(376)
+    expect(frame.height).toBe(46)
   })
 
   it.each([

@@ -10,7 +10,7 @@ import {
   mockP1XEligiblePlan,
   mockP2XEligiblePlan,
   mockP4XEligiblePlanWithFees,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import { scheduleTemplate } from '@/widgets/eligibility-modal/templates/schedule/schedule.template'
@@ -121,7 +121,7 @@ describe('scheduleTemplate', () => {
   })
 
   it.each([
-    ['a Pay Later plan', mockPayLaterOneMonthEligiblePlan],
+    ['a Pay Later plan', mockPayLater30DaysEligiblePlan],
     ['a 2x plan', mockP2XEligiblePlan],
   ])('should render the warning after the total for %s', (_, plan) => {
     const container = renderSchedule(plan)

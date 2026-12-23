@@ -12,7 +12,7 @@ import {
   plansInlineTemplate,
 } from '@/widgets/payment-plans/templates/plans-inline/plans-inline.template'
 
-const P1M_INDEX = 1
+const PAY_LATER_INDEX = 1
 const P2X_INDEX = 2
 const P10X_INDEX = 5
 
@@ -145,7 +145,7 @@ export const WithFees: Story = {
 }
 
 export const PayLater: Story = {
-  args: { current: P1M_INDEX },
+  args: { current: PAY_LATER_INDEX },
 }
 
 export const PayLaterWithFees: Story = {

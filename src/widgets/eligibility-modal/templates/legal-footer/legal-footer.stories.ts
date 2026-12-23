@@ -8,7 +8,6 @@ import {
   mockP3XEligiblePlanWithFees,
   mockPayLater30DaysEligiblePlan,
   mockPayLater30DaysEligiblePlanWithFees,
-  mockPayLaterOneMonthEligiblePlan,
 } from '@/test/fixtures/plans'
 import {
   type LegalFooterParams,
@@ -49,8 +48,6 @@ export const PayLaterWithoutFees: Story = { args: { currentPlan: mockPayLater30D
 export const PayLaterWithFees: Story = {
   args: { currentPlan: mockPayLater30DaysEligiblePlanWithFees },
 }
-
-export const PayLaterInMonths: Story = { args: { currentPlan: mockPayLaterOneMonthEligiblePlan } }
 
 // Shows the epoch as the due date.
 export const PayLaterWithoutDueDate: Story = {
