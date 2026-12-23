@@ -9,9 +9,10 @@ const plan = (installmentsCount: number, deferredDays = 0, deferredMonths = 0) =
   }) as EligibilityPlanToDisplay
 
 describe('sortEligibility', () => {
-  it('sorts by installments count, then deferred days before deferred months', () => {
+  it('sorts by installments count, then by deferred days, where a month counts as 30', () => {
     const plans = [
       plan(4),
+      plan(1, 45),
       plan(1, 0, 1),
       plan(1, 30),
       plan(10),
@@ -28,6 +29,7 @@ describe('sortEligibility', () => {
       plan(1, 18),
       plan(1, 30),
       plan(1, 0, 1),
+      plan(1, 45),
       plan(2),
       plan(3),
       plan(4),
