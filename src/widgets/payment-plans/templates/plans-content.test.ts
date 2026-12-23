@@ -8,6 +8,7 @@ import { renderTemplate } from '@/test/utils/render-template'
 import {
   type PlansContentParams,
   plansContentTemplate,
+  plansLoadingTemplate,
 } from '@/widgets/payment-plans/templates/plans-content.template'
 
 const p2x = mockP2XEligiblePlan as EligibilityPlanToDisplay
@@ -34,6 +35,20 @@ const renderContent = (overrides: Partial<PlansContentParams> = {}) =>
 const knowMore = () => document.querySelector<HTMLButtonElement>('.know-more')
 
 const options = () => screen.getAllByRole('option')
+
+describe('plansLoadingTemplate', () => {
+  // The width must not change when the plans load.
+  it.each([
+    [true, true],
+    [false, false],
+    [undefined, false],
+  ])('should mark the loader full width when fullWidth is %s: %s', (fullWidth, marked) => {
+    const container = renderTemplate(plansLoadingTemplate({ fullWidth }))
+
+    const frame = container.querySelector('.widget-container.pending')
+    expect(frame?.classList.contains('full-width')).toBe(marked)
+  })
+})
 
 describe('plansContentTemplate', () => {
   describe('structure', () => {
@@ -68,6 +83,16 @@ describe('plansContentTemplate', () => {
       renderContent({ hideBorder: false })
 
       expect(screen.getByTestId('widget-container')).not.toHaveClass('hide-border')
+    })
+
+    it.each([
+      [true, true],
+      [false, false],
+      [undefined, false],
+    ])('should mark the badge full width when fullWidth is %s: %s', (fullWidth, marked) => {
+      renderContent({ fullWidth })
+
+      expect(screen.getByTestId('widget-container').classList.contains('full-width')).toBe(marked)
     })
 
     it('should render the announcement next to the widget, with its text', () => {

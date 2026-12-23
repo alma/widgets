@@ -71,6 +71,7 @@ export interface AlmaPaymentPlansProperties {
   onModalClose?: (event: MouseEvent | KeyboardEvent) => void
   locale: string
   inline?: boolean
+  fullWidth?: boolean
 }
 
 @safeCustomElement(PAYMENT_PLANS_TAG)
@@ -107,6 +108,8 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
 
   // One line instead of the badge.
   @property({ attribute: false }) inline = false
+
+  @property({ attribute: false }) fullWidth = false
 
   @state() private isOpen = false
 
@@ -251,7 +254,10 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     const { intl } = this
     const { status } = this.eligibility
     if (status === StatusResponse.PENDING) {
-      return this.inline ? plansInlineLoadingTemplate() : plansLoadingTemplate()
+      const { fullWidth } = this
+      return this.inline
+        ? plansInlineLoadingTemplate({ fullWidth })
+        : plansLoadingTemplate({ fullWidth })
     }
     const { eligiblePlans, plansToDisplay } = this
     if (
@@ -289,6 +295,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
         current,
         monochrome: this.monochrome,
         hideBorder: this.hideBorder,
+        fullWidth: this.fullWidth,
         transition: hasLoopedToFirst ? 'fade' : 'slide',
         info: this.renderInfo(currentPlan, intl),
         announceText: this.announcer.text,
@@ -319,6 +326,7 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
         step: stepCount,
         monochrome: this.monochrome,
         hideBorder: this.hideBorder,
+        fullWidth: this.fullWidth,
         announceText: this.announcer.text,
         ineligibleAmount,
         planRef: this.inlinePlan,

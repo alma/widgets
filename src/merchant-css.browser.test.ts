@@ -133,6 +133,26 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     expect(root.querySelector('.plans-inline')!.getBoundingClientRect().height).toBe(46)
   })
 
+  it.each([
+    ['badge', false, '.widget-container:not(.pending)'],
+    ['inline format', true, '.plans-inline:not(.pending)'],
+  ])('should fit the %s to its container with fullWidth: true', async (_format, inline, frame) => {
+    container.style.width = '600px'
+    const { host } = await mountWidget('PaymentPlans', {
+      purchaseAmount: 40000,
+      container: '#alma-widget',
+      inline,
+      fullWidth: true,
+    })
+    const root = host!.shadowRoot!
+    await vi.waitFor(() => expect(root.querySelector(frame)).not.toBeNull())
+    const width = () => root.querySelector(frame)!.getBoundingClientRect().width
+
+    expect(width()).toBe(600)
+    container.style.width = '300px'
+    expect(width()).toBe(300)
+  })
+
   it('should draw the text without the thickening of macOS, whatever the page sets', () => {
     const root = shadowRootOf(PAYMENT_PLANS_TAG)
 

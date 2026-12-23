@@ -1,4 +1,6 @@
 .skeleton-line {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   background-color: var(--alma-surface-default);
   border-radius: var(--alma-border-radius-sm);
@@ -14,4 +16,25 @@
 
 .skeleton-line-width-short {
   width: 60%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Moved with transform, so it stays smooth while the merchant's page is still loading. */
+  .skeleton-line::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--alma-surface-strong), transparent);
+    content: '';
+    animation: alma-skeleton-line-slide 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes alma-skeleton-line-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
 }

@@ -35,15 +35,27 @@ export const plansContentStyles: CSSResultGroup = [
 
 const INFO_ID = 'payment-info-text'
 
+export interface PlansLoadingParams {
+  fullWidth?: boolean
+}
+
 // No ID, no alma-* class, no hideBorder and no alert region.
-export const plansLoadingTemplate = (): TemplateResult =>
-  html`<div class="root widget-container pending">${loaderTemplate()}</div>`
+export const plansLoadingTemplate = ({ fullWidth }: PlansLoadingParams = {}): TemplateResult => {
+  const rootClasses = classMap({
+    root: true,
+    'widget-container': true,
+    pending: true,
+    'full-width': !!fullWidth,
+  })
+  return html`<div class=${rootClasses}>${loaderTemplate()}</div>`
+}
 
 export interface PlansContentParams {
   plans: EligibilityPlanToDisplay[]
   current: number
   monochrome?: boolean
   hideBorder?: boolean
+  fullWidth?: boolean
   // The automatic step from the last plan to the first fades.
   transition?: PlanSelectorTransition
   info: TemplateResult | typeof nothing
@@ -94,11 +106,12 @@ export const plansContentTemplate = (
   params: PlansContentParams,
   intl: IntlShape,
 ): TemplateResult => {
-  const { monochrome, hideBorder, announceText, onPlansEnter } = params
+  const { monochrome, hideBorder, fullWidth, announceText, onPlansEnter } = params
   const rootClasses = classMap({
     root: true,
     'widget-container': true,
     'hide-border': !!hideBorder,
+    'full-width': !!fullWidth,
   })
   const title = intl.formatMessage(plansContentMessages.sectionTitle)
   const logo = almaLogoPillTemplate({ monochrome: !!monochrome, size: 'md', testId: 'Alma-Logo' })
