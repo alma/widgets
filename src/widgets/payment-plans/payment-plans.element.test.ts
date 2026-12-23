@@ -561,7 +561,7 @@ describe('AlmaPaymentPlans behaviour', () => {
         expect(selector).not.toHaveClass('fade')
 
         await advance(1000)
-        expect(activePlan()).toBe('M+1')
+        expect(activePlan()).toBe('J+30')
         expect(selector).toHaveClass('fade')
 
         await advance(1000)
