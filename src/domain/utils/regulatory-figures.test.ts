@@ -13,7 +13,7 @@ import {
   mockP1XEligiblePlan,
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
 } from '@/test/fixtures/plans'
 
 describe('regulatoryFigures', () => {
@@ -174,14 +174,14 @@ describe('regulatoryFigures', () => {
   describe('shouldNotifyCustomerOfNoFees', () => {
     it.each([
       ['p1x', mockP1XEligiblePlan],
-      ['pay later', mockPayLaterOneMonthEligiblePlan],
+      ['pay later', mockPayLater30DaysEligiblePlan],
       ['PNX', mockP2XEligiblePlan],
     ])('should return true for a %s plan without fees', (_, plan) => {
       expect(shouldNotifyCustomerOfNoFees(plan)).toBe(true)
     })
     it.each([
       ['p1x', mockP1XEligiblePlan],
-      ['pay later', mockPayLaterOneMonthEligiblePlan],
+      ['pay later', mockPayLater30DaysEligiblePlan],
       ['PNX', mockP2XEligiblePlan],
     ])('should return false for a %s plan without fees booked in Belgium', (_, plan) => {
       expect(shouldNotifyCustomerOfNoFees(plan.withCountry('BE'))).toBe(false)

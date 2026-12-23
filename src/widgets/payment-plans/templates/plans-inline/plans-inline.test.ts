@@ -9,7 +9,7 @@ import {
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockPayLater30DaysEligiblePlanWithFees,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import {
@@ -22,9 +22,9 @@ const p1x = mockP1XEligiblePlan as EligibilityPlanToDisplay
 const p2x = mockP2XEligiblePlan as EligibilityPlanToDisplay
 const p3x = mockP3XEligiblePlanWithFees as EligibilityPlanToDisplay
 const p10x = mockP10XEligiblePlan as EligibilityPlanToDisplay
-const payLater = mockPayLaterOneMonthEligiblePlan as EligibilityPlanToDisplay
+const payLater = mockPayLater30DaysEligiblePlan as EligibilityPlanToDisplay
 const payLaterWithFees = mockPayLater30DaysEligiblePlanWithFees as EligibilityPlanToDisplay
-const payLaterInBelgium = mockPayLaterOneMonthEligiblePlan.withCountry(
+const payLaterInBelgium = mockPayLater30DaysEligiblePlan.withCountry(
   'BE',
 ) as EligibilityPlanToDisplay
 const p2xInBelgium = mockP2XEligiblePlan.withCountry('BE') as EligibilityPlanToDisplay

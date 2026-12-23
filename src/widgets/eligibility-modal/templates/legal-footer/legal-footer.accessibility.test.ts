@@ -7,7 +7,7 @@ import { Locale } from '@/shared/i18n/i18n.const'
 import {
   mockP10XEligiblePlan,
   mockP2XEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import { legalFooterTemplate } from '@/widgets/eligibility-modal/templates/legal-footer/legal-footer.template'
@@ -19,7 +19,7 @@ describe('legalFooterTemplate', () => {
   it.each([
     ['a 2x plan', mockP2XEligiblePlan],
     ['a credit plan', mockP10XEligiblePlan],
-    ['a Pay Later plan', mockPayLaterOneMonthEligiblePlan],
+    ['a Pay Later plan', mockPayLater30DaysEligiblePlan],
   ])('should have no axe violation with %s', async (_, plan) => {
     const container = renderFooter(plan)
 

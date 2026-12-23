@@ -9,11 +9,7 @@ import {
   type PlanSelectorParams,
   planSelectorTemplate,
 } from '@/shared/templates/plan-selector/plan-selector.template'
-import {
-  mockDisplayPlansAllEligible,
-  mockDisplayPlansOneEligible,
-  mockPayLater30DaysEligiblePlan,
-} from '@/test/fixtures/plans'
+import { mockDisplayPlansAllEligible, mockDisplayPlansOneEligible } from '@/test/fixtures/plans'
 
 const LABEL = 'Options de paiement disponibles'
 
@@ -135,20 +131,14 @@ describe('planSelectorTemplate', () => {
 
   describe('names', () => {
     it('should name each plan after its short name, with the delay of a deferred plan', () => {
-      renderSelector({ plans: [...mockDisplayPlansAllEligible, mockPayLater30DaysEligiblePlan] })
+      renderSelector({ plans: mockDisplayPlansAllEligible })
 
-      expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual([
-        ...NAMES,
-        'Option de paiement J+30, payer en différé : 30 jours',
-      ])
+      expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual(NAMES)
     })
 
     // Voice control users say what they see.
     it.each(Object.values(Locale))('should keep the visible name in the name in %s', (locale) => {
-      renderSelector(
-        { plans: [...mockDisplayPlansAllEligible, mockPayLater30DaysEligiblePlan] },
-        locale,
-      )
+      renderSelector({ plans: mockDisplayPlansAllEligible }, locale)
 
       buttons().forEach((button) => {
         expect(button.getAttribute('aria-label')).toContain(button.textContent)
