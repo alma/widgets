@@ -45,8 +45,8 @@ export default meta
 type Story = StoryObj<Args>
 
 // The fade from the last plan to the first, which a snapshot can't catch.
-export const RoundEnd: Story = {
-  args: { transitionDelay: 1000 },
+export const LoopToFirst: Story = {
+  args: { transitionDelay: 1000, suggestedPaymentPlan: 2 },
   parameters: { chromatic: { disableSnapshot: true } },
 }
 
