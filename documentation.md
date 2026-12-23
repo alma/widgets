@@ -99,6 +99,8 @@ Each widget renders inside a custom element that it adds to your container. Paym
 
 The widget renders in a shadow root inside that element, with its own styles. You can't override them: your page's CSS rules and custom properties don't change the widget. To change how it looks, use the options of `add()`, such as `inline`, `monochrome`, `hideBorder` and `fullWidth`.
 
+The payment plans are 376px wide, or as wide as the container with `fullWidth`. They shrink with the container down to 300px, and overflow a narrower one.
+
 The classes, the IDs and the structure inside the shadow root can change in any release, so don't rely on them in your scripts either.
 
 The modal opens inside its container. If the container, or an element around it, has `display: none`, the modal doesn't open and the console shows a warning.

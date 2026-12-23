@@ -35,6 +35,8 @@
             <div id="alma-widget-inline"></div>
             <p>Inline widget, polychrome and without border</p>
             <div id="alma-widget-inline-polychrome"></div>
+            <p>Inline widget, full width</p>
+            <div id="alma-widget-inline-full-width"></div>
             <div class="add-to-cart">
               <button>Ajouter au panier</button>
             </div>
@@ -60,6 +62,7 @@
       function renderPaymentPlans() {
         renderInline('#alma-widget-inline')
         renderInline('#alma-widget-inline-polychrome', { monochrome: false, hideBorder: true })
+        renderInline('#alma-widget-inline-full-width', { fullWidth: true })
       }
       renderPaymentPlans()
     </script>

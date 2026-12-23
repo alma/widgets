@@ -48,18 +48,22 @@ Use the options of `add()` instead:
 |:---------------------------|:--------------------------------------|
 | The border                 | `hideBorder: true`                    |
 | The colour of the logo     | `monochrome: false` for Alma's orange |
-| The space the widget takes | `inline: true`, which shows one line  |
+| The width                  | `fullWidth: true`                     |
+| The height                 | `inline: true`, which shows one line  |
 
 Your CSS still applies to the container, the element you pass to `add()`, so use it to place the widget. For example, this centers it and adds space above and below:
 
 ```css
 #alma-widget {
-  max-width: 368px;
-  margin: 16px auto;
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
 }
 ```
 
-The widget is 368px wide, as in 4.x, and narrower when its container is. It can't be wider: an override such as `width: 100%` on `.alma-payment-plans-container` has no replacement.
+The widget is 376px wide, 8px more than in 4.x. If you stretched it with an override such as `width: 100%` on `.alma-payment-plans-container`, set `fullWidth: true` instead, and it takes the width of its container.
+
+In a narrower container, the widget shrinks to 300px at least, then overflows.
 
 These are the selectors to search for in your CSS and your scripts.
 
@@ -169,6 +173,7 @@ The widgets look different, so check the pages that show them.
 - The badge has rounded corners, Alma's logo in a pill and the plans on one row.
 - A link, "En savoir plus" in French, replaces "Cliquez pour en savoir plus". The logo no longer opens the modal.
 - The button of the pay now plan shows "P1X" instead of "Payer maintenant". As in 4.x, the widget shows this plan only if your `plans` option includes it.
+- A plan deferred by a month shows "J+30" in French instead of "M+1".
 - With `monochrome: false`, the selected plan is no longer orange. The logo still is.
 
 **The modal**
