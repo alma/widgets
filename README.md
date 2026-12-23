@@ -4,13 +4,17 @@
 
 View all [Changelog](https://github.com/alma/widgets/releases)
 
+Coming from 4.x? Follow the [migration guide](./MIGRATION.md).
+
 ## Setup
 
 ### Add the widget to your page
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@alma/widgets@4.x/dist/widgets.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@alma/widgets@5.x/dist/widgets.umd.js"></script>
 ```
+
+The script holds the styles too, so there is no stylesheet to add.
 
 ### Create the container
 
@@ -54,7 +58,7 @@ The package includes its TypeScript declarations. Import `@alma/widgets`, not `@
 
 ## Browser support
 
-The widgets run in Chrome 80, Firefox 74, Safari 13.1, Safari on iOS 13.4 and their later versions. See [Browser support](./documentation.md#browser-support), [Content Security Policy](./documentation.md#content-security-policy) if your page enforces Trusted Types, and [Files](./documentation.md#files) for the files the package ships.
+The widgets run in Chrome 80, Firefox 74, Safari 13.1, Safari on iOS 13.4 and their later versions. The modal needs Firefox 98 or Safari 15.4. See [Browser support](./documentation.md#browser-support), [Content Security Policy](./documentation.md#content-security-policy) if your page has one, and [Files](./documentation.md#files) for the files the package ships.
 
 ## Going further
 
