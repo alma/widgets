@@ -1,7 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
-import { isCredit, isP1X } from '@/domain/utils/plan-kind'
+import { isCredit, isP1X, isPayLater } from '@/domain/utils/plan-kind'
 import { shouldNotifyCustomerOfNoFees } from '@/domain/utils/regulatory-figures'
 import { secondsToMilliseconds } from '@/lib/date'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
@@ -39,8 +39,6 @@ export const paymentPlanInfoTextTemplate = ({
   intl,
 }: PaymentPlanInfoTextParams): TemplateResult | typeof nothing => {
   const {
-    deferred_days: deferredDays,
-    deferred_months: deferredMonths,
     installments_count: installmentsCount,
     eligible,
     purchase_amount: purchaseAmount,
@@ -48,7 +46,6 @@ export const paymentPlanInfoTextTemplate = ({
     maxAmount = 0,
     payment_plan: paymentPlan,
   } = plan
-  const deferredDaysCount = deferredDays + deferredMonths * 30
 
   if (!eligible) {
     const text =
@@ -70,7 +67,7 @@ export const paymentPlanInfoTextTemplate = ({
 
   const noFee = noFeeTemplate(plan, intl)
 
-  if (deferredDaysCount !== 0 && installmentsCount === 1) {
+  if (isPayLater(plan)) {
     const text = formatRichText(intl, paymentPlanInfoTextMessages.deferred, {
       totalAmount: eurosTemplate(intl, paymentPlan[0].total_amount),
       dueDate: dueDateTemplate(intl, paymentPlan[0].due_date),

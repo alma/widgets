@@ -125,7 +125,7 @@ describe('P1X Pay Later variant', () => {
       "Crédit de 450,00 € au taux débiteur fixe de 0 % sur 15 jours. Permettant de financer un achat de 450,00 €. Montant total dû : 450,00 €, prélevés le 16 décembre 2021. Le coût du crédit est porté par l'enseigne. Sous réserve d'acceptation par Alma SAS (almapay.com), société de financement agréée par l'ACPR (code CIB : 17408). RCS Nanterre 839100575. Contact: support@almapay.com",
     ],
     [
-      'M+1',
+      'one month',
       mockPayLaterOneMonthEligiblePlan,
       "Crédit de 450,00 € au taux débiteur fixe de 0 % sur 1 mois. Permettant de financer un achat de 450,00 €. Montant total dû : 450,00 €, prélevés le 1 janvier 2022. Le coût du crédit est porté par l'enseigne. Sous réserve d'acceptation par Alma SAS (almapay.com), société de financement agréée par l'ACPR (code CIB : 17408). RCS Nanterre 839100575. Contact: support@almapay.com",
     ],

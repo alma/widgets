@@ -58,11 +58,11 @@ describe('plansInlineTemplate', () => {
       ['no fees', p2x, 'Payez en 2x sans frais avec'],
       ['fees', p3x, 'Payez en 3x avec'],
       ['credit', p10x, 'Payez en 10x avec'],
-      ['pay later with no fees', payLater, 'Payez dans M+1 sans frais avec'],
+      ['pay later with no fees', payLater, 'Payez dans J+30 sans frais avec'],
       ['pay later with fees', payLaterWithFees, 'Payez dans J+30 avec'],
       ['P1X', p1x, 'Payez en P1X sans frais avec'],
       ['no fees in Belgium', p2xInBelgium, 'Payez en 2x avec'],
-      ['pay later with no fees in Belgium', payLaterInBelgium, 'Payez dans M+1 avec'],
+      ['pay later with no fees in Belgium', payLaterInBelgium, 'Payez dans J+30 avec'],
     ])('should say the sentence of a plan with %s', (_kind, plan, sentence) => {
       const container = renderInline({ plans: [plan] })
 
@@ -83,7 +83,7 @@ describe('plansInlineTemplate', () => {
       expect(ghosts(container).map((ghost) => ghost.textContent?.trim())).toEqual([
         'Payez en 2x sans frais avec',
         'Payez en 3x avec',
-        'Payez dans M+1 sans frais avec',
+        'Payez dans J+30 sans frais avec',
       ])
       expect(container.querySelectorAll('.ghost button')).toHaveLength(0)
     })
@@ -154,11 +154,14 @@ describe('plansInlineTemplate', () => {
       expect(screen.getByText('En savoir plus').classList.contains('monochrome')).toBe(isBlack)
     })
 
-    it('should call onPlanChange with the current plan on a click', () => {
+    it.each([
+      ['the plan', planButton],
+      ['the sentence', shownSentence],
+    ])('should call onPlanChange once with the current plan on a click on %s', (_, target) => {
       const onPlanChange = vi.fn()
       const container = renderInline({ current: 1, onPlanChange })
 
-      fireEvent.click(planButton(container))
+      fireEvent.click(target(container))
 
       expect(onPlanChange).toHaveBeenCalledExactlyOnceWith(1, 'activate', expect.any(MouseEvent))
     })
@@ -209,6 +212,7 @@ describe('plansInlineTemplate', () => {
       expect(shownSentence(container)).toHaveTextContent(sentence)
       expect(shownSentence(container).querySelector('svg')).toHaveAttribute('width', '44')
       expect(container.querySelectorAll('button')).toHaveLength(0)
+      expect(shownSentence(container)).not.toHaveClass('clickable')
       expect(ghosts(container)).toHaveLength(0)
     })
 

@@ -90,6 +90,10 @@
   background: var(--alma-border-focus);
 }
 
+.border-hover {
+  background: var(--alma-border-hover);
+}
+
 .text-colored {
   background: var(--alma-text-colored);
 }
@@ -112,6 +116,10 @@
 
 .inter-semi-bold {
   font-weight: var(--alma-font-weight-semi-bold);
+}
+
+.inter-bold {
+  font-weight: var(--alma-font-weight-bold);
 }
 
 .spacings,

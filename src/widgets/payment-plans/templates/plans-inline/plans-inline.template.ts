@@ -87,15 +87,9 @@ const planClasses = ({ monochrome }: PlansInlineParams) =>
   classMap({ 'inline-plan': true, monochrome: !!monochrome })
 
 const planButtonTemplate = (params: PlansInlineParams, intl: IntlShape): TemplateResult => {
-  const { plans, current, planRef, onPlanChange } = params
+  const { plans, current, planRef } = params
   const plan = plans[current]
   const shortName = getPlanShortName(plan, intl)
-  const handleKeyDown = (event: KeyboardEvent) => {
-    const target = getKeyTarget(event.key, current, plans.length)
-    if (target === undefined) return
-    event.preventDefault()
-    if (target !== current) onPlanChange(target, 'key', event)
-  }
   // No whitespace around the name, which Prettier would add: the button's textContent is the name.
   // prettier-ignore
   return html`<button
@@ -104,8 +98,6 @@ const planButtonTemplate = (params: PlansInlineParams, intl: IntlShape): Templat
     aria-label=${getPlanOptionLabel(plan, shortName, intl)}
     aria-haspopup="dialog"
     ${ref(planRef)}
-    @keydown=${handleKeyDown}
-    @click=${(event: MouseEvent) => onPlanChange(current, 'activate', event)}
   >${shortName}</button>`
 }
 
@@ -128,7 +120,7 @@ const ghostSentenceTemplate = (
 }
 
 const sentencesTemplate = (params: PlansInlineParams, intl: IntlShape): TemplateResult => {
-  const { plans, current, previous, step = 0 } = params
+  const { plans, current, previous, step = 0, onPlanChange } = params
   const fading = previous !== undefined
   const text = formatRichText(intl, sentenceMessage(plans[current]), {
     plan: planButtonTemplate(params, intl),
@@ -139,10 +131,24 @@ const sentencesTemplate = (params: PlansInlineParams, intl: IntlShape): Template
   )
   const classes = classMap({
     sentence: true,
+    clickable: true,
     entering: fading,
     'odd-step': fading && step % 2 === 1,
   })
-  return html`<div class="sentences">${ghosts}<span class=${classes}>${text}</span></div>`
+  // The whole sentence opens the modal. The plan button's own clicks and keys bubble up here.
+  const handleClick = (event: MouseEvent) => onPlanChange(current, 'activate', event)
+  const handleKeyDown = (event: KeyboardEvent) => {
+    const target = getKeyTarget(event.key, current, plans.length)
+    if (target === undefined) return
+    event.preventDefault()
+    if (target !== current) onPlanChange(target, 'key', event)
+  }
+  // Focusable by a click only. Without a focus first, the browser shows the modal's keyboard ring.
+  return html`<div class="sentences">
+    ${ghosts}<span class=${classes} tabindex="-1" @click=${handleClick} @keydown=${handleKeyDown}
+      >${text}</span
+    >
+  </div>`
 }
 
 const ineligibleText = (limit: IneligibleAmount, logo: TemplateResult, intl: IntlShape) => {

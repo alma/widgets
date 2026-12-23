@@ -19,7 +19,7 @@ const LABEL = 'Options de paiement disponibles'
 
 const NAMES = [
   'Option de paiement P1X, Payer maintenant',
-  'Option de paiement M+1, payer en différé : 1 mois',
+  'Option de paiement J+30, payer en différé : 30 jours',
   'Option de paiement 2x',
   'Option de paiement 3x',
   'Option de paiement 4x',

@@ -26,6 +26,7 @@
   /* Hover and focus aren't in the mockups, so they come from the Design System. */
   --alma-surface-strong: var(--alma-gray-600);
   --alma-border-focus: var(--alma-blue-600);
+  --alma-border-hover: var(--alma-orange-alma);
   --alma-text-colored: var(--alma-orange-600);
   --alma-border-radius-xl: 100px;
   --alma-border-radius-md: 20px;
@@ -46,6 +47,7 @@
   --alma-font-weight-regular: 400;
   --alma-font-weight-demi-bold: 600;
   --alma-font-weight-semi-bold: 600;
+  --alma-font-weight-bold: 700;
 
   /* As in the mockups. The Design System file now says 18px, but that change isn't published. */
   --alma-h2-font-size: 32px;

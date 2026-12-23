@@ -85,7 +85,7 @@ describe('AlmaEligibilityModal', () => {
     it('should render only the modal, in an open shadow root', async () => {
       const host = appendModal()
 
-      await screen().findByText('M+1')
+      await screen().findByText('J+30')
 
       expect(host.shadowRoot?.mode).toBe('open')
       expect(host.children).toHaveLength(0)
@@ -97,7 +97,7 @@ describe('AlmaEligibilityModal', () => {
       appendModal()
 
       expect(screen().getByTestId('loader')).toBeInTheDocument()
-      await screen().findByText('M+1')
+      await screen().findByText('J+30')
       expect(screen().queryByTestId('loader')).not.toBeInTheDocument()
     })
   })
@@ -277,7 +277,7 @@ describe('AlmaEligibilityModal', () => {
     it('should call onClose once for Escape, with the keydown event', async () => {
       const onClose = vi.fn()
       appendModal({ onClose })
-      await screen().findByText('M+1')
+      await screen().findByText('J+30')
 
       const dialog = shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog') as HTMLElement
       dialog.dispatchEvent(
@@ -311,7 +311,7 @@ describe('AlmaEligibilityModal', () => {
       const host = appendModal({ locale: locale as string })
 
       host.locale = 'fr'
-      await screen().findByText('M+1')
+      await screen().findByText('J+30')
 
       expect(portals()).toHaveLength(1)
       expect(request).toHaveBeenCalledOnce()
