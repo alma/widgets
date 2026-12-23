@@ -19,6 +19,10 @@
   border: none;
 }
 
+.plans-inline.full-width {
+  width: 100%;
+}
+
 /* Every sentence in one cell, so the line doesn't change height when a long one wraps. */
 .sentences {
   display: grid;
