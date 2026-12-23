@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: var(--alma-spacing-xs);
   width: 376px;
+  min-width: 300px;
   max-width: 100%;
 
   /* The mockups draw the border inside the padding. */
@@ -15,6 +16,10 @@
 .widget-container.hide-border {
   padding: var(--alma-spacing-sm);
   border: none;
+}
+
+.widget-container.full-width {
+  width: 100%;
 }
 
 .pending {

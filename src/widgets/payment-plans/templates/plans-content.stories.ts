@@ -36,6 +36,7 @@ const meta: Meta<Args> = {
     current: P2X_INDEX,
     monochrome: true,
     hideBorder: false,
+    fullWidth: false,
     announceText: '',
     canOpenModal: true,
     onOpenModal: fn(),
@@ -58,6 +59,10 @@ export const SeveralPlans: Story = {
 
 export const HideBorder: Story = {
   args: { hideBorder: true },
+}
+
+export const FullWidth: Story = {
+  args: { fullWidth: true },
 }
 
 // Without an eligible plan, the modal has nothing to show.

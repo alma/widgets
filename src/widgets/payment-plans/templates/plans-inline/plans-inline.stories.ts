@@ -110,6 +110,7 @@ const meta: Meta<PlansInlineParams> = {
     current: P2X_INDEX,
     monochrome: true,
     hideBorder: false,
+    fullWidth: false,
     announceText: '',
     onOpenModal: fn(),
     onLineEnter: fn(),
@@ -162,6 +163,10 @@ export const AboveMaximum: Story = {
 
 export const HideBorder: Story = {
   args: { hideBorder: true },
+}
+
+export const FullWidth: Story = {
+  args: { fullWidth: true },
 }
 
 type RotationArgs = PlansInlineParams & {

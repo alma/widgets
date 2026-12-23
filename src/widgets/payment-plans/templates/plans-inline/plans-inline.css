@@ -5,6 +5,7 @@
   align-items: center;
   gap: var(--alma-spacing-2xs);
   width: 376px;
+  min-width: 300px;
   max-width: 100%;
 
   /* The mockups draw the border inside the padding. */
@@ -17,6 +18,10 @@
 .plans-inline.hide-border {
   padding: var(--alma-spacing-sm);
   border: none;
+}
+
+.plans-inline.full-width {
+  width: 100%;
 }
 
 /* Every sentence in one cell, so the line doesn't change height when a long one wraps. */
