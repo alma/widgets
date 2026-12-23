@@ -14,7 +14,6 @@ import {
   mockP4XEligiblePlanWithFees,
   mockP10XEligiblePlan,
   mockPayLater30DaysEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
   mockPlansAllEligible,
 } from '@/test/fixtures/plans'
 
@@ -110,7 +109,7 @@ describe('EligibilityController', () => {
       expect(host.eligibility.status).toBe(StatusResponse.SUCCESS)
       // Without a plans option, the P1X plan is dropped.
       expect(host.eligibility.plans).toEqual([
-        mockPayLaterOneMonthEligiblePlan,
+        mockPayLater30DaysEligiblePlan,
         mockP2XEligiblePlan,
         mockP3XEligiblePlanWithFees,
         mockP4XEligiblePlanWithFees,
@@ -132,24 +131,25 @@ describe('EligibilityController', () => {
     })
   })
 
-  it('filters the plans in the API order, then sorts them with days before months', async () => {
+  it('filters the plans in the API order, then sorts them', async () => {
     const api = stubApi()
     const host = mountHost()
 
+    const payLater15Days = mockP1XEligiblePlan.withDeferredDays(15)
     const apiOrder: EligibilityPlan[] = [
       mockP3XEligiblePlanWithFees,
-      mockPayLaterOneMonthEligiblePlan,
+      mockPayLater30DaysEligiblePlan,
       mockP1XEligiblePlan,
       mockP2XEligiblePlan,
-      mockPayLater30DaysEligiblePlan,
+      payLater15Days,
     ]
     api.answer(apiOrder)
     await settled(host)
 
     // Without plans, the filter drops P1X.
     expect(host.eligibility.plans).toEqual([
+      payLater15Days,
       mockPayLater30DaysEligiblePlan,
-      mockPayLaterOneMonthEligiblePlan,
       mockP2XEligiblePlan,
       mockP3XEligiblePlanWithFees,
     ])

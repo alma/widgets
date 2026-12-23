@@ -17,16 +17,8 @@ export const planSelectorMessages = defineMessages({
     id: 'payment-plan-strings.deferred.days',
     defaultMessage: '{days, number} {days, plural, one {jour} other {jours}}',
   },
-  deferredMonths: {
-    id: 'payment-plan-strings.deferred.months',
-    defaultMessage: '{months, number} {months, plural, one {mois} other {mois}}',
-  },
   dayAbbreviation: {
     id: 'payment-plan-strings.day-abbreviation',
     defaultMessage: 'J{deferredDays}',
-  },
-  monthAbbreviation: {
-    id: 'payment-plan-strings.month-abbreviation',
-    defaultMessage: 'M{deferredMonths}',
   },
 })

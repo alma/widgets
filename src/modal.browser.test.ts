@@ -587,6 +587,70 @@ describe('the focus ring of the dialog', () => {
   )
 })
 
+describe('the modal opened from the sentence of the inline', () => {
+  const inline = (selector: string) =>
+    shadowRootOf(PAYMENT_PLANS_TAG).querySelector<HTMLElement>(selector)!
+  const dialog = () => shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector('dialog')!
+
+  beforeEach(async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000, inline: true })
+    await vi.waitFor(() => expect(inline('.clickable')).not.toBeNull())
+    // On the first word, outside the plan button.
+    await userEvent.click(inline('.clickable'), { position: { x: 5, y: 10 } })
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(dialog()))
+  })
+
+  // A browser takes the dialog's focus for a keyboard one when nothing had the focus before.
+  it('should not show the ring of the dialog', () => {
+    expect(window.getComputedStyle(dialog()).outlineColor).toBe('rgba(0, 0, 0, 0)')
+  })
+
+  it('should give the focus back to the plan button, where Enter opens the modal again', async () => {
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(inline(ELIGIBILITY_MODAL_TAG)).toBeNull())
+    expect(deepActiveElement()).toBe(inline('button.inline-plan'))
+
+    await userEvent.keyboard('{Enter}')
+
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(dialog()))
+  })
+})
+
+describe('the close button of the modal', () => {
+  const closeButton = () =>
+    shadowRootOf(ELIGIBILITY_MODAL_TAG).querySelector<HTMLButtonElement>('.close-button')!
+  const outline = () => {
+    const { outlineStyle, outlineWidth, outlineColor } = window.getComputedStyle(closeButton())
+    return outlineStyle === 'none' ? 'none' : `${outlineWidth} ${outlineColor}`
+  }
+
+  beforeEach(async () => {
+    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))
+    await mountWidget('PaymentPlans', { purchaseAmount: 40000 })
+    const root = shadowRootOf(PAYMENT_PLANS_TAG)
+    await vi.waitFor(() => expect(root.querySelector('.know-more')).not.toBeNull())
+    await userEvent.click(root.querySelector('.know-more')!)
+    await vi.waitFor(() => expect(closeButton()).not.toBeNull())
+  })
+
+  it('should get an orange outline on hover', async () => {
+    expect(outline()).toBe('none')
+
+    await userEvent.hover(closeButton())
+
+    expect(outline()).toBe('1px rgb(250, 80, 34)')
+  })
+
+  it('should keep the focus ring of the keyboard on hover', async () => {
+    await userEvent.hover(closeButton())
+    await userEvent.tab()
+
+    expect(deepActiveElement()).toBe(closeButton())
+    expect(outline()).toBe('2px rgb(27, 118, 128)')
+  })
+})
+
 describe('Tab through the PaymentPlans widget', () => {
   it('should go from the page into the shadow root: the selected plan, then the know-more link', async () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(mockButtonPlans))

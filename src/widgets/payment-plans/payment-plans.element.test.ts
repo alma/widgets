@@ -185,7 +185,7 @@ describe('AlmaPaymentPlans behaviour', () => {
     it('should render in the locale it is given', async () => {
       await mount(mockButtonPlans, { locale: Locale.de })
 
-      expect(widget().getByText('M+1')).toBeInTheDocument()
+      expect(widget().getByText('T+30')).toBeInTheDocument()
       expect(widget().getByText(/zu zahlen am/)).toBeInTheDocument()
       expect(widget().getByText(/\(0% Finanzierung\)/)).toBeInTheDocument()
     })

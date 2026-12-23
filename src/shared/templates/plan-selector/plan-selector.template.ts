@@ -4,7 +4,7 @@ import { ifDefined } from 'lit/directives/if-defined.js'
 import { repeat } from 'lit/directives/repeat.js'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
-import { isP1X, isPayLaterInDays, isPayLaterInMonths } from '@/domain/utils/plan-kind'
+import { getDeferredDays, isP1X, isPayLater } from '@/domain/utils/plan-kind'
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import planSelectorCss from '@/shared/templates/plan-selector/plan-selector.css?inline'
 import { planSelectorMessages } from '@/shared/templates/plan-selector/plan-selector.messages'
@@ -42,28 +42,12 @@ export const getPlanShortName = (plan: EligibilityPlanToDisplay, intl: IntlShape
   if (isP1X(plan)) {
     return 'P1X'
   }
-  if (isPayLaterInDays(plan)) {
+  if (isPayLater(plan)) {
     return intl.formatMessage(planSelectorMessages.dayAbbreviation, {
-      deferredDays: `+${plan.deferred_days}`,
-    })
-  }
-  if (isPayLaterInMonths(plan)) {
-    return intl.formatMessage(planSelectorMessages.monthAbbreviation, {
-      deferredMonths: `+${plan.deferred_months}`,
+      deferredDays: `+${getDeferredDays(plan)}`,
     })
   }
   return `${plan.installments_count}x`
-}
-
-// Days before months, as the short name.
-const getDeferredTime = (plan: EligibilityPlanToDisplay, intl: IntlShape): string | undefined => {
-  if (isPayLaterInDays(plan)) {
-    return intl.formatMessage(planSelectorMessages.deferredDays, { days: plan.deferred_days })
-  }
-  if (isPayLaterInMonths(plan)) {
-    return intl.formatMessage(planSelectorMessages.deferredMonths, { months: plan.deferred_months })
-  }
-  return undefined
 }
 
 // Keeps the visible name, for voice control. The inline's plan button reads the same.
@@ -72,11 +56,12 @@ export const getPlanOptionLabel = (
   shortName: string,
   intl: IntlShape,
 ): string => {
-  const deferredTime = getDeferredTime(plan, intl)
-  if (deferredTime) {
+  if (isPayLater(plan)) {
     return intl.formatMessage(planSelectorMessages.deferredOptionAriaLabel, {
       planName: shortName,
-      deferredTime,
+      deferredTime: intl.formatMessage(planSelectorMessages.deferredDays, {
+        days: getDeferredDays(plan),
+      }),
     })
   }
   // "P1X" alone doesn't say what the plan does.

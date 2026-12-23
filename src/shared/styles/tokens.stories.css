@@ -90,6 +90,10 @@
   background: var(--alma-border-focus);
 }
 
+.border-hover {
+  background: var(--alma-border-hover);
+}
+
 .text-colored {
   background: var(--alma-text-colored);
 }
@@ -101,7 +105,7 @@
 .argent {
   font-family: var(--alma-font-family-argent);
   font-size: var(--alma-h2-font-size);
-  font-weight: var(--alma-font-weight-demi-bold);
+  font-weight: var(--alma-font-weight-semi-bold);
   line-height: var(--alma-h2-line-height);
   letter-spacing: var(--alma-h2-letter-spacing);
 }
@@ -112,6 +116,10 @@
 
 .inter-semi-bold {
   font-weight: var(--alma-font-weight-semi-bold);
+}
+
+.inter-bold {
+  font-weight: var(--alma-font-weight-bold);
 }
 
 .spacings,

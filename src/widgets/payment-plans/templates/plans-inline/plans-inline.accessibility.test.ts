@@ -8,7 +8,7 @@ import {
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockP4XEligiblePlanWithFees,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import {
@@ -20,7 +20,7 @@ import {
 const p2x = mockP2XEligiblePlan as EligibilityPlanToDisplay
 const p3x = mockP3XEligiblePlanWithFees as EligibilityPlanToDisplay
 const p4x = mockP4XEligiblePlanWithFees as EligibilityPlanToDisplay
-const payLater = mockPayLaterOneMonthEligiblePlan as EligibilityPlanToDisplay
+const payLater = mockPayLater30DaysEligiblePlan as EligibilityPlanToDisplay
 
 const params = (overrides: Partial<PlansInlineParams> = {}): PlansInlineParams => ({
   plans: [p2x, p3x, p4x],

@@ -1,12 +1,13 @@
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
+import { getDeferredDays } from '@/domain/utils/plan-kind'
 
-// Sort by installments count, then deferred days before deferred months (P1X, J+15, J+30, M+1, 2x…)
+// Sort by installments count, then by deferred days, as the names show them (P1X, J+15, J+30, 2x…)
 const sortEligibility = (plans: EligibilityPlanToDisplay[]): EligibilityPlanToDisplay[] =>
   [...plans].sort(
     (a, b) =>
       a.installments_count - b.installments_count ||
-      a.deferred_months - b.deferred_months ||
-      a.deferred_days - b.deferred_days,
+      getDeferredDays(a) - getDeferredDays(b) ||
+      a.deferred_months - b.deferred_months,
   )
 
 export default sortEligibility

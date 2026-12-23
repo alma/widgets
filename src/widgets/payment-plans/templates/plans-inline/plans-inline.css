@@ -1,10 +1,10 @@
-/* The badge's frame, as in the mockups. */
+/* The badge's frame. The mockups say 368px, which is too tight for a deferred plan. */
 .plans-inline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--alma-spacing-2xs);
-  width: 368px;
+  width: 376px;
   min-width: 300px;
   max-width: 100%;
 
@@ -46,6 +46,11 @@
 
 .sentence.ghost {
   visibility: hidden;
+}
+
+/* Opens the modal, as its plan button does. */
+.clickable {
+  cursor: pointer;
 }
 
 /* Without motion the line changes at once. The new line waits until the old one is gone. */
@@ -115,7 +120,7 @@ it's half visible, so a tap never opens a plan the shopper can't see yet. */
   color: var(--alma-icon-inverted);
   font-family: var(--alma-font-family-inter);
   font-size: var(--alma-paragraph-sm-font-size);
-  font-weight: var(--alma-font-weight-semi-bold);
+  font-weight: var(--alma-font-weight-bold);
   line-height: var(--alma-paragraph-sm-line-height);
   letter-spacing: var(--alma-paragraph-sm-letter-spacing);
   white-space: nowrap;
@@ -126,11 +131,13 @@ it's half visible, so a tap never opens a plan the shopper can't see yet. */
   background: var(--alma-surface-black);
 }
 
+.clickable:focus,
 .inline-plan:focus {
   outline: 2px solid var(--alma-border-focus);
 }
 
 /* A browser without :focus-visible drops this rule and keeps the ring on every focus. */
+.clickable:focus:not(:focus-visible),
 .inline-plan:focus:not(:focus-visible) {
   outline-color: transparent;
 }

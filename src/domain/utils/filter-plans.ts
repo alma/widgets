@@ -1,5 +1,5 @@
 import type { ConfigPlan, EligibilityPlan, EligibilityPlanToDisplay } from '@/domain/plans.types'
-import { isP1X } from '@/domain/utils/plan-kind'
+import { getDeferredDays, isP1X, toDeferredDays } from '@/domain/utils/plan-kind'
 
 type AmountRange = { minAmount?: number; maxAmount?: number }
 
@@ -25,14 +25,11 @@ const getConstraintsAmountRange = (plan: EligibilityPlan): AmountRange | undefin
   return { minAmount: constraints.minimum, maxAmount: constraints.maximum }
 }
 
-const deferredDaysOf = (months = 0, days = 0) => months * 30 + days
-
 const findConfigPlan = (plan: EligibilityPlan, configPlans: ConfigPlan[]) =>
   configPlans.find(
     (configPlan) =>
       plan.installments_count === configPlan.installmentsCount &&
-      deferredDaysOf(plan.deferred_months, plan.deferred_days) ===
-        deferredDaysOf(configPlan.deferredMonths, configPlan.deferredDays),
+      getDeferredDays(plan) === toDeferredDays(configPlan.deferredDays, configPlan.deferredMonths),
   )
 
 const getConfigAmountRange = (

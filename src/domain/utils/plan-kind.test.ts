@@ -1,10 +1,9 @@
 import {
+  getDeferredDays,
   isCredit,
   isDeferred,
   isP1X,
   isPayLater,
-  isPayLaterInDays,
-  isPayLaterInMonths,
   isPNX,
   requiresLegalDisclosure,
 } from '@/domain/utils/plan-kind'
@@ -14,8 +13,6 @@ const predicates = {
   isP1X,
   isDeferred,
   isPayLater,
-  isPayLaterInDays,
-  isPayLaterInMonths,
   isPNX,
   isCredit,
   requiresLegalDisclosure,
@@ -32,21 +29,8 @@ describe('planKind', () => {
   // The predicates that return true for each plan.
   it.each([
     ['P1X', buildPlan(1), 'isP1X'],
-    [
-      'Pay Later by months',
-      buildPlan(1, 1),
-      'isDeferred isPayLater isPayLaterInMonths requiresLegalDisclosure',
-    ],
-    [
-      'Pay Later by days',
-      buildPlan(1, 0, 30),
-      'isDeferred isPayLater isPayLaterInDays requiresLegalDisclosure',
-    ],
-    [
-      'Pay Later by days and months',
-      buildPlan(1, 1, 30),
-      'isDeferred isPayLater isPayLaterInDays isPayLaterInMonths requiresLegalDisclosure',
-    ],
+    ['Pay Later by months', buildPlan(1, 1), 'isDeferred isPayLater requiresLegalDisclosure'],
+    ['Pay Later by days', buildPlan(1, 0, 30), 'isDeferred isPayLater requiresLegalDisclosure'],
     ['2x', buildPlan(2), 'isPNX requiresLegalDisclosure'],
     ['4x', buildPlan(4), 'isPNX requiresLegalDisclosure'],
     ['deferred 2x', buildPlan(2, 1), 'isDeferred isPNX requiresLegalDisclosure'],
@@ -60,5 +44,13 @@ describe('planKind', () => {
       .map(([name]) => name)
 
     expect(matching.join(' ')).toBe(kinds)
+  })
+
+  it.each([
+    ['days', buildPlan(1, 0, 15), 15],
+    ['months', buildPlan(1, 3), 90],
+    ['days and months', buildPlan(1, 1, 15), 45],
+  ])('should count the deferred days of a plan with %s', (_, plan, days) => {
+    expect(getDeferredDays(plan)).toBe(days)
   })
 })

@@ -12,7 +12,7 @@ import {
   mockP10XEligiblePlan,
   mockP10XIneligiblePlan,
   mockP1XEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
   toConfigPlan,
 } from '@/test/fixtures/plans'
 import {
@@ -26,7 +26,7 @@ import {
 // No two with the same installments count and deferral, or ticking one would show both.
 const PLANS = {
   'Pay now': mockP1XEligiblePlan,
-  'Pay later': mockPayLaterOneMonthEligiblePlan,
+  'Pay later': mockPayLater30DaysEligiblePlan,
   '2x': mockP2XEligiblePlan,
   '3x': mockP3XEligiblePlanWithFees,
   '3x deferred': mockDeferredMultiInstallmentPlanWithFees,

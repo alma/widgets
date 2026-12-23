@@ -18,6 +18,14 @@
   cursor: pointer;
 }
 
+/* The hover of the Design System's modal. The a11y lint asks for :focus too, whose rule below wins. */
+@media (hover: hover) {
+  .close-button:hover,
+  .close-button:focus {
+    outline: 1px solid var(--alma-border-hover);
+  }
+}
+
 .close-button:focus {
   outline: 2px solid var(--alma-border-focus);
   outline-offset: 2px;

@@ -14,10 +14,9 @@ import {
   mockDisplayPlansAllEligible,
   mockP4XAboveMaxDisplayPlan,
   mockP10XBelowMinDisplayPlan,
-  mockPayLater30DaysEligiblePlan,
 } from '@/test/fixtures/plans'
 
-const [p1x, m1, p2x, p3x, p4x, p10x] = mockDisplayPlansAllEligible
+const [p1x, payLater, p2x, p3x, p4x, p10x] = mockDisplayPlansAllEligible
 
 // The plans of the modal's Figma frame.
 const MODAL_PLANS = [p2x, p3x, p4x, p10x]
@@ -133,7 +132,7 @@ export const SomeNotEligible: Story = {
 /** The name of each kind of plan. */
 export const ShortNames: Story = {
   args: {
-    plans: [p1x, mockPayLater30DaysEligiblePlan, m1, p3x, p10x],
+    plans: [p1x, payLater, p3x, p10x],
     current: 0,
   },
 }

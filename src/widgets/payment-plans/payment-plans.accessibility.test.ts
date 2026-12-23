@@ -13,7 +13,7 @@ import {
   mockP3XEligiblePlanWithFees,
   mockP4XEligiblePlanWithFees,
   mockP4XIneligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
 } from '@/test/fixtures/plans'
 import { eligibilityPending, eligibilityPlans } from '@/test/msw/eligibility-handlers'
 import { server } from '@/test/msw/msw-server'
@@ -57,7 +57,7 @@ const PLANS_WITH_INELIGIBLE_LAST = [
 const NO_ELIGIBLE_PLAN = [mockP4XIneligiblePlan, mockP10XIneligiblePlan]
 
 const PAY_LATER_3X_4X = [
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockP4XEligiblePlanWithFees,
 ]
