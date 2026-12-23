@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: var(--alma-spacing-xs);
   width: 368px;
+  min-width: 300px;
   max-width: 100%;
 
   /* The mockups draw the border inside the padding. */
