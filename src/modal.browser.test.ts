@@ -606,14 +606,14 @@ describe('the modal opened from the sentence of the inline', () => {
     expect(window.getComputedStyle(dialog()).outlineColor).toBe('rgba(0, 0, 0, 0)')
   })
 
-  it('should give the focus back to the sentence, just before the plan', async () => {
+  it('should give the focus back to the plan button, where Enter opens the modal again', async () => {
     await userEvent.keyboard('{Escape}')
-    await vi.waitFor(() => expect(document.querySelector(ELIGIBILITY_MODAL_TAG)).toBeNull())
-    expect(deepActiveElement()).toBe(inline('.clickable'))
-
-    await userEvent.tab()
-
+    await vi.waitFor(() => expect(inline(ELIGIBILITY_MODAL_TAG)).toBeNull())
     expect(deepActiveElement()).toBe(inline('button.inline-plan'))
+
+    await userEvent.keyboard('{Enter}')
+
+    await vi.waitFor(() => expect(deepActiveElement()).toBe(dialog()))
   })
 })
 

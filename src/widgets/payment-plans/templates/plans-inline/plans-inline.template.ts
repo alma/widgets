@@ -120,7 +120,7 @@ const ghostSentenceTemplate = (
 }
 
 const sentencesTemplate = (params: PlansInlineParams, intl: IntlShape): TemplateResult => {
-  const { plans, current, previous, step = 0, onPlanChange } = params
+  const { plans, current, previous, step = 0, planRef, onPlanChange } = params
   const fading = previous !== undefined
   const text = formatRichText(intl, sentenceMessage(plans[current]), {
     plan: planButtonTemplate(params, intl),
@@ -136,7 +136,11 @@ const sentencesTemplate = (params: PlansInlineParams, intl: IntlShape): Template
     'odd-step': fading && step % 2 === 1,
   })
   // The whole sentence opens the modal. The plan button's own clicks and keys bubble up here.
-  const handleClick = (event: MouseEvent) => onPlanChange(current, 'activate', event)
+  const handleClick = (event: MouseEvent) => {
+    // The modal gives the focus back to what had it, and only the button answers Enter.
+    planRef?.value?.focus()
+    onPlanChange(current, 'activate', event)
+  }
   const handleKeyDown = (event: KeyboardEvent) => {
     const target = getKeyTarget(event.key, current, plans.length)
     if (target === undefined) return
