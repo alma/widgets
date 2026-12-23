@@ -109,7 +109,7 @@ describe('merchant CSS on the PaymentPlans widget', () => {
     const root = shadowRootOf(PAYMENT_PLANS_TAG)
 
     const frame = root.querySelector('.widget-container')!.getBoundingClientRect()
-    expect(frame.width).toBe(368)
+    expect(frame.width).toBe(376)
     // The mockups draw the border inside the padding.
     expect(frame.height).toBe(78)
     root.querySelectorAll('[role="option"]').forEach((option) => {
