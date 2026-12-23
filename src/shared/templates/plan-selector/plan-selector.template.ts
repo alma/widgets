@@ -30,7 +30,8 @@ export interface PlanSelectorParams {
   // Hover and focus come only with selectionFollowsFocus, and never for the current plan.
   // The event lets the parent stop a click.
   onChange: (index: number, reason: PlanSelectorChangeReason, event: Event) => void
-  // The end of the badge's round fades. Keep it until `current` changes again, or the fade stops.
+  // The badge's step from the last plan to the first fades.
+  // Keep it until `current` changes again, or the fade stops.
   transition?: PlanSelectorTransition
 }
 

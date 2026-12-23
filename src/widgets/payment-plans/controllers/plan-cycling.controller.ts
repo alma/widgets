@@ -33,7 +33,7 @@ export class PlanCyclingController implements ReactiveController {
 
   private chosen = false
 
-  private roundEnd = false
+  private loopedToFirst = false
 
   private stepFrom: number | undefined
 
@@ -60,9 +60,9 @@ export class PlanCyclingController implements ReactiveController {
     return this.chosen
   }
 
-  // The last step of the round, back to the start, until the value changes again.
-  get isRoundEnd(): boolean {
-    return this.roundEnd
+  // True after a step from the last value to the first, until the value changes again.
+  get hasLoopedToFirst(): boolean {
+    return this.loopedToFirst
   }
 
   // The value that the last step of the rotation replaced, until the value changes another way.
@@ -164,21 +164,22 @@ export class PlanCyclingController implements ReactiveController {
     const { iterateValues } = this.getInputs()
     this.iterationCount += 1
     // A value that isn't in the list gives -1, so the next one is the first.
-    const next = iterateValues[(iterateValues.indexOf(this.value) + 1) % iterateValues.length]
+    const index = iterateValues.indexOf(this.value)
+    const next = iterateValues[(index + 1) % iterateValues.length]
     if (next === this.value) {
       // With one plan, no update comes to end the round.
       this.start()
       return
     }
     this.steps += 1
-    this.setValue(next, this.iterationCount === iterateValues.length + 1, this.value)
+    this.setValue(next, index === iterateValues.length - 1, this.value)
     this.start()
   }
 
-  private setValue(value: number, roundEnd = false, stepFrom?: number): void {
+  private setValue(value: number, loopedToFirst = false, stepFrom?: number): void {
     if (value !== this.value) {
       this.value = value
-      this.roundEnd = roundEnd
+      this.loopedToFirst = loopedToFirst
       this.stepFrom = stepFrom
       this.host.requestUpdate()
     }

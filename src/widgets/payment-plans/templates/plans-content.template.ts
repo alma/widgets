@@ -44,7 +44,7 @@ export interface PlansContentParams {
   current: number
   monochrome?: boolean
   hideBorder?: boolean
-  // The end of the automatic round fades.
+  // The automatic step from the last plan to the first fades.
   transition?: PlanSelectorTransition
   info: TemplateResult | typeof nothing
   announceText: string

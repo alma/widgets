@@ -90,7 +90,7 @@ const meta: Meta<PlanSelectorParams> = {
     },
     transition: {
       description:
-        "How the white pill moves: `'slide'`, or `'fade'` at the end of the badge's round.",
+        "How the white pill moves: `'slide'`, or `'fade'` from the badge's last plan to its first.",
       control: 'inline-radio',
       options: ['slide', 'fade'],
       table: { defaultValue: { summary: "'slide'" } },
