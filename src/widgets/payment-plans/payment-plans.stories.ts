@@ -58,6 +58,7 @@ export const Playground: Story = {
     monochrome: true,
     hideBorder: false,
     inline: false,
+    fullWidth: false,
     hideIfNotEligible: false,
     suggestedPaymentPlan: 1,
     cards: ['cb', 'visa', 'mastercard', 'amex'],

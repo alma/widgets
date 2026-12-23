@@ -49,6 +49,7 @@ export interface PlansInlineParams {
   step?: number
   monochrome?: boolean
   hideBorder?: boolean
+  fullWidth?: boolean
   announceText: string
   // The sentence when no plan is eligible.
   ineligibleAmount?: IneligibleAmount
@@ -167,9 +168,22 @@ const ineligibleSentenceTemplate = (
   return html`<div class="sentences"><span class="sentence">${text}</span></div>`
 }
 
+export interface PlansInlineLoadingParams {
+  fullWidth?: boolean
+}
+
 // The badge's loader on one line. No hideBorder and no alert region, as the badge's.
-export const plansInlineLoadingTemplate = (): TemplateResult =>
-  html`<div class="root plans-inline pending">${loaderTemplate({ inline: true })}</div>`
+export const plansInlineLoadingTemplate = ({
+  fullWidth,
+}: PlansInlineLoadingParams = {}): TemplateResult => {
+  const rootClasses = classMap({
+    root: true,
+    'plans-inline': true,
+    pending: true,
+    'full-width': !!fullWidth,
+  })
+  return html`<div class=${rootClasses}>${loaderTemplate({ inline: true })}</div>`
+}
 
 // Without an eligible plan, no link and no plan button: the modal would have nothing to show.
 export const plansInlineTemplate = (params: PlansInlineParams, intl: IntlShape): TemplateResult => {
@@ -177,13 +191,19 @@ export const plansInlineTemplate = (params: PlansInlineParams, intl: IntlShape):
     plans,
     monochrome,
     hideBorder,
+    fullWidth,
     announceText,
     ineligibleAmount,
     onOpenModal,
     onLineEnter,
   } = params
   const hasPlans = plans.length > 0
-  const rootClasses = classMap({ root: true, 'plans-inline': true, 'hide-border': !!hideBorder })
+  const rootClasses = classMap({
+    root: true,
+    'plans-inline': true,
+    'hide-border': !!hideBorder,
+    'full-width': !!fullWidth,
+  })
   const title = intl.formatMessage(plansInlineMessages.sectionTitle)
   let sentences: TemplateResult | typeof nothing = nothing
   if (hasPlans) {

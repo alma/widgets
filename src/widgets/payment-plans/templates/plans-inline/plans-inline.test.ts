@@ -170,6 +170,16 @@ describe('plansInlineTemplate', () => {
       expect(line(renderInline({ hideBorder: true }))).toHaveClass('hide-border')
     })
 
+    it.each([
+      [true, true],
+      [false, false],
+      [undefined, false],
+    ])('should mark the line full width when fullWidth is %s: %s', (fullWidth, marked) => {
+      const container = renderInline({ fullWidth })
+
+      expect(line(container).classList.contains('full-width')).toBe(marked)
+    })
+
     it('should call onLineEnter when the mouse enters the line, but not a touch', () => {
       const onLineEnter = vi.fn()
       const container = renderInline({ onLineEnter })
@@ -227,5 +237,16 @@ describe('plansInlineLoadingTemplate', () => {
     expect(line(container)).toHaveClass('root', 'pending')
     expect(line(container).querySelectorAll('.skeleton-line')).toHaveLength(1)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  // The width must not change when the plans load.
+  it.each([
+    [true, true],
+    [false, false],
+    [undefined, false],
+  ])('should mark the loader full width when fullWidth is %s: %s', (fullWidth, marked) => {
+    const container = renderTemplate(plansInlineLoadingTemplate({ fullWidth }))
+
+    expect(line(container).classList.contains('full-width')).toBe(marked)
   })
 })
