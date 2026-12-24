@@ -46,8 +46,6 @@ const ANNOUNCE_DURATION_MS = 1000
 // each update, as the cycling reads reduced motion: the widget keeps no listener.
 const isTouchScreen = (): boolean => window.matchMedia?.('(hover: none)')?.matches ?? false
 
-type ModalCloseEvent = MouseEvent | KeyboardEvent
-
 interface PlanLists {
   eligiblePlans: EligibilityPlanToDisplay[]
   eligiblePlanKeys: number[]
@@ -68,7 +66,7 @@ export interface AlmaPaymentPlansProperties {
   suggestedPaymentPlan?: number | number[]
   cards?: AlmaEligibilityModalProperties['cards']
   hideBorder: boolean
-  onModalClose?: (event: MouseEvent | KeyboardEvent) => void
+  onModalClose?: (event: Event) => void
   locale: string
   inline?: boolean
   fullWidth?: boolean
@@ -357,16 +355,17 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
   }
 
   // State first: the modal closes even if the callback throws.
-  private closeModal(event: ModalCloseEvent): void {
+  private closeModal(event: Event): void {
     this.isOpen = false
     this.onModalClose?.(event)
   }
 
-  private readonly handleModalClose = (event: ModalCloseEvent): void => {
+  private readonly handleModalClose = (event: Event): void => {
     this.closeModal(event)
   }
 
-  // Closed by a disconnect or closeModalOf(), or refused. It stays closed when the host comes back.
+  // Closed by the browser, a disconnect or closeModalOf(), or refused. It stays closed when the
+  // host comes back.
   private readonly handleModalDismiss = (): void => {
     this.isOpen = false
   }

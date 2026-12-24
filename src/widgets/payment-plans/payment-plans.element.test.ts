@@ -834,6 +834,18 @@ describe('AlmaPaymentPlans behaviour', () => {
       },
     )
 
+    it('should call onModalClose once with the close event when the browser closes the dialog', async () => {
+      const onModalClose = vi.fn()
+      await mount(undefined, { onModalClose })
+      await openModal()
+
+      portals()[0].close()
+      await vi.waitFor(() => expect(modalHosts()).toHaveLength(0))
+
+      expect(onModalClose).toHaveBeenCalledOnce()
+      expect(onModalClose.mock.calls[0][0]).toHaveProperty('type', 'close')
+    })
+
     it('should close when onModalClose throws, and let the error reach the page', async () => {
       const error = new Error('merchant callback')
       const pageErrors: unknown[] = []

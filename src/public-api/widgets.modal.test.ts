@@ -61,6 +61,19 @@ describe('the add(Modal) handle', () => {
       expect(event).toBeInstanceOf(MouseEvent)
       expect(event.type).toBe('click')
     })
+
+    it('should remove the host and call onClose once when the browser closes the dialog', async () => {
+      const onClose = vi.fn()
+      addModal({ onClose }).open()
+      await whenOpen()
+
+      portals()[0].close()
+      await Promise.resolve()
+
+      expect(modalHosts()).toHaveLength(0)
+      expect(onClose).toHaveBeenCalledOnce()
+      expect(onClose.mock.calls[0][0]).toHaveProperty('type', 'close')
+    })
   })
 
   describe('clickableSelector', () => {

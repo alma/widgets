@@ -129,7 +129,7 @@ The [Content Security Policy](./documentation.md#content-security-policy) sectio
 
 ## 5. Check your callbacks and scripts
 
-**The event of `onClose` and `onModalClose`.** It is now the browser's own `MouseEvent` or `KeyboardEvent`, without the members that 4.x added to it:
+**The event of `onClose` and `onModalClose`.** It is now the browser's own `MouseEvent` or `KeyboardEvent`, without the members that 4.x added to it. When the browser closes the modal itself, such as with Android's back gesture, it is the dialog's `close` event, a plain `Event`:
 
 | 4.x                            | 5.0                          |
 |:-------------------------------|:-----------------------------|
