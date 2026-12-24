@@ -1,64 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/web-components-vite'
-import { userEvent, waitFor, within } from 'storybook/test'
+import type { Meta, StoryContext, StoryObj } from '@storybook/web-components-vite'
+import { waitFor } from 'storybook/test'
 
-import type { ConfigPlan } from '@/domain/plans.types'
 import { ApiMode, Widgets } from '@/index'
 import type { ModalOptions } from '@/public-api/public-api.types'
 import { Locale } from '@/shared/i18n/i18n.const'
 import {
-  configPlans,
-  mockDeferredMultiInstallmentPlanWithFees,
-  mockDeferredMultiInstallmentPlanWithoutFees,
-  mockP10XEligiblePlan,
-  mockP10XIneligiblePlan,
-  mockP1XEligiblePlan,
-  mockP2XEligiblePlan,
-  mockP3XEligiblePlanWithFees,
-  mockP4XEligiblePlanWithFees,
-  mockP4XIneligiblePlan,
-  mockPayLater30DaysEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
-  mockPlansAllEligible,
-  mockPlansWithoutDeferred,
-} from '@/test/fixtures/plans'
-import {
-  eligibilityError,
-  eligibilityPending,
-  eligibilityPlans,
-} from '@/test/msw/eligibility-handlers'
-import {
-  MERCHANT_CSS_MODES,
-  MOBILE_MERCHANT_CSS_MODES,
-  MOBILE_MODES,
-} from '@/test/storybook/storybook-modes.const'
+  mockPlaygroundApi,
+  type PlaygroundArgs,
+  playgroundArgs,
+  playgroundArgTypes,
+  toConfigPlans,
+} from '@/test/storybook/playground'
 
-// Only the public API, as merchants use it.
+// Only the public API, as merchants use it. The template stories show each state of the modal,
+// so this file keeps the playground alone.
 
-const PLANS = {
-  'Pay now (P1X)': mockP1XEligiblePlan,
-  'Pay later (M+1)': mockPayLaterOneMonthEligiblePlan,
-  'Pay later (D+30)': mockPayLater30DaysEligiblePlan,
-  '2x without fees': mockP2XEligiblePlan,
-  '3x with fees': mockP3XEligiblePlanWithFees,
-  '4x with fees': mockP4XEligiblePlanWithFees,
-  '10x credit': mockP10XEligiblePlan,
-  '3x deferred without fees': mockDeferredMultiInstallmentPlanWithoutFees,
-  '3x deferred with fees': mockDeferredMultiInstallmentPlanWithFees,
-}
-
-type Args = Omit<ModalOptions, 'container' | 'clickableSelector'> & {
-  plan?: keyof typeof PLANS
-  transactionCountry?: string
-}
-
-// Every plan of the fixtures, P1X and the deferred 3x included
-const MERCHANT_PLANS: ConfigPlan[] = [
-  ...configPlans,
-  { installmentsCount: 3, deferredDays: 30, minAmount: 90_00, maxAmount: 3350_00 },
-]
-
-// Both out of the purchase amount range
-const NO_ELIGIBLE_PLAN = [mockP4XIneligiblePlan, mockP10XIneligiblePlan]
+type Args = Omit<ModalOptions, 'container' | 'clickableSelector' | 'plans'> & PlaygroundArgs
 
 const CONTAINER_ID = 'alma-modal'
 const OPEN_BUTTON_ID = 'alma-modal-open'
@@ -67,34 +24,26 @@ const OPEN_BUTTON_ID = 'alma-modal-open'
 const container = document.createElement('div')
 container.id = CONTAINER_ID
 
-// The modal opens in a portal at the end of the body
-const isModalOpen = () => !!document.querySelector('[data-testid="modal-close-button"]')
+const queryModal = <E extends Element = Element>(selector: string) =>
+  document.querySelector('alma-eligibility-modal')?.shadowRoot?.querySelector<E>(selector)
 
-const waitForModal = () =>
+const isModalOpen = () => !!queryModal('[data-testid="modal-close-button"]')
+
+const waitForModal = ({ args }: StoryContext<Args>) =>
   waitFor(() => {
-    if (!isModalOpen() || document.querySelector('[data-testid="loader"]')) {
+    const isLoading = !!queryModal('[data-testid="loader"]')
+    if (!isModalOpen() || (isLoading && args.apiResponse !== 'Request never answers')) {
       throw new Error('Still loading')
     }
   })
 
-const selectPlan = (label: string) => async () => {
-  await waitForModal()
-  const planButtons = document.querySelector<HTMLElement>(
-    '.alma-eligibility-modal-eligibility-options',
-  )
-  if (!planButtons) throw new Error('No plan buttons in the modal')
-  await userEvent.click(within(planButtons).getByText(label))
-}
-
 const meta = {
-  title: 'Widgets/EligibilityModal',
   args: {
     purchaseAmount: 45000,
     locale: Locale.fr,
-    plans: MERCHANT_PLANS,
   },
-  parameters: { msw: { handlers: [eligibilityPlans(mockPlansAllEligible)] } },
-  render: ({ plan, transactionCountry, ...options }) => {
+  parameters: { fullViewport: true },
+  render: ({ apiResponse, transactionCountry, plans, ...options }) => {
     const openButton = document.createElement('button')
     openButton.id = OPEN_BUTTON_ID
     openButton.textContent = 'Open the modal'
@@ -107,6 +56,7 @@ const meta = {
       Widgets.initialize('merchant_storybook', ApiMode.TEST)
         .add(Widgets.Modal, {
           ...options,
+          plans: toConfigPlans(plans),
           container: `#${CONTAINER_ID}`,
           clickableSelector: `#${OPEN_BUTTON_ID}`,
         })
@@ -121,98 +71,10 @@ export default meta
 
 type Story = StoryObj<Args>
 
-export const Loading: Story = {
-  parameters: { msw: { handlers: [eligibilityPending()] } },
-  play: () =>
-    waitFor(() => {
-      if (!isModalOpen()) throw new Error('Modal not open')
-    }),
-}
-
-// The request fails, so the modal shows no plan and no message.
-export const Failed: Story = {
-  parameters: { msw: { handlers: [eligibilityError()] } },
-}
-
-export const NoEligiblePlan: Story = {
-  parameters: { msw: { handlers: [eligibilityPlans(NO_ELIGIBLE_PLAN)] } },
-}
-
-// No deferred plan, so the title has its "pay now" version
-export const PayNow: Story = {
-  parameters: {
-    msw: { handlers: [eligibilityPlans([mockP1XEligiblePlan, ...mockPlansWithoutDeferred])] },
-  },
-}
-
-export const ThreeTimesWithFees: Story = {
-  parameters: { chromatic: { modes: { ...MERCHANT_CSS_MODES, ...MOBILE_MERCHANT_CSS_MODES } } },
-  play: selectPlan('3x'),
-}
-
-export const Credit: Story = {
-  parameters: { chromatic: { modes: MOBILE_MODES } },
-  play: selectPlan('10x'),
-}
-
-export const DeferredInstallmentsWithFees: Story = {
-  parameters: {
-    msw: {
-      handlers: [eligibilityPlans([mockP2XEligiblePlan, mockDeferredMultiInstallmentPlanWithFees])],
-    },
-  },
-  play: selectPlan('3x'),
-}
-
-export const CardLogos: Story = {
-  args: { cards: ['cb', 'visa', 'mastercard', 'amex'] },
-  parameters: { chromatic: { modes: MOBILE_MODES } },
-}
-
-export const SkipLinks: Story = {
-  play: async () => {
-    await waitForModal()
-    // The close button comes first, then the first skip link
-    await userEvent.tab()
-    await userEvent.tab()
-  },
-}
-
 // Not snapshotted
 export const Playground: Story = {
-  args: {
-    plan: '3x deferred with fees',
-    transactionCountry: 'FR',
-    cards: [],
-  },
-  argTypes: {
-    plan: {
-      description: 'Plan returned by the eligibility API',
-      control: 'select',
-      options: Object.keys(PLANS),
-    },
-    transactionCountry: {
-      description: 'Country the transaction is booked in (`transaction_country`)',
-      control: 'select',
-      options: ['FR', 'BE', 'LU', 'NL', 'IT', 'DE', 'PT', 'ES', 'GB'],
-    },
-    locale: {
-      description: "Visitor's language",
-      control: 'select',
-      options: Object.values(Locale),
-    },
-    cards: {
-      description: 'Card logos shown in the modal',
-      control: 'check',
-      options: ['cb', 'visa', 'mastercard', 'amex'],
-    },
-  },
-  parameters: {
-    controls: { include: ['plan', 'transactionCountry', 'locale', 'cards', 'purchaseAmount'] },
-    chromatic: { disableSnapshot: true },
-  },
-  beforeEach: ({ args, msw }) => {
-    const plan = PLANS[args.plan ?? '3x deferred with fees']
-    msw.use(eligibilityPlans([plan.withCountry(args.transactionCountry ?? 'FR')]))
-  },
+  args: { ...playgroundArgs, cards: [] },
+  argTypes: playgroundArgTypes,
+  parameters: { chromatic: { disableSnapshot: true } },
+  beforeEach: mockPlaygroundApi,
 }

@@ -116,7 +116,7 @@ export class EligibilityController implements ReactiveController {
       return
     }
     this.started = true
-    // LightDomElement renders while connecting, so wait for the properties
+    // ShadowDomElement renders while connecting, so wait for the properties
     // that the caller sets right after it appends the host.
     queueMicrotask(() => {
       this.task.run().catch((error: unknown) => {

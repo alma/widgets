@@ -5,7 +5,7 @@ import { createKey } from '@/domain/api/eligibility-cache'
 import { StatusResponse } from '@/domain/api/eligibility.const'
 import type { ConfigPlan, EligibilityPlan } from '@/domain/plans.types'
 import { EligibilityController } from '@/shared/controllers/eligibility.controller'
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import {
   configPlans,
   mockP1XEligiblePlan,
@@ -14,13 +14,12 @@ import {
   mockP4XEligiblePlanWithFees,
   mockP10XEligiblePlan,
   mockPayLater30DaysEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
   mockPlansAllEligible,
 } from '@/test/fixtures/plans'
 
 const SANDBOX = 'https://api.sandbox.getalma.eu'
 
-class TestEligibilityHost extends LightDomElement {
+class TestEligibilityHost extends ShadowDomElement {
   purchaseAmount = 45000
 
   apiData = { domain: SANDBOX, merchantId: 'test_id' }
@@ -101,7 +100,7 @@ describe('EligibilityController', () => {
       const host = mountHost({ merchantCoversAllFees: true })
 
       expect(host.eligibility.status).toBe(StatusResponse.PENDING)
-      expect(host.textContent).toBe('pending:0')
+      expect(host.shadowRoot?.textContent).toBe('pending:0')
       await vi.waitFor(() => expect(api.fetchMock).toHaveBeenCalledTimes(1))
 
       api.answer(mockPlansAllEligible)
@@ -110,14 +109,14 @@ describe('EligibilityController', () => {
       expect(host.eligibility.status).toBe(StatusResponse.SUCCESS)
       // Without a plans option, the P1X plan is dropped.
       expect(host.eligibility.plans).toEqual([
-        mockPayLaterOneMonthEligiblePlan,
+        mockPayLater30DaysEligiblePlan,
         mockP2XEligiblePlan,
         mockP3XEligiblePlanWithFees,
         mockP4XEligiblePlanWithFees,
         mockP10XEligiblePlan,
       ])
       await host.updateComplete
-      expect(host.textContent).toBe(`success:${host.eligibility.plans.length}`)
+      expect(host.shadowRoot?.textContent).toBe(`success:${host.eligibility.plans.length}`)
     })
 
     it('should returns a FAILED status if the API response contains `error_code`', async () => {
@@ -132,24 +131,25 @@ describe('EligibilityController', () => {
     })
   })
 
-  it('filters the plans in the API order, then sorts them with days before months', async () => {
+  it('filters the plans in the API order, then sorts them', async () => {
     const api = stubApi()
     const host = mountHost()
 
+    const payLater15Days = mockP1XEligiblePlan.withDeferredDays(15)
     const apiOrder: EligibilityPlan[] = [
       mockP3XEligiblePlanWithFees,
-      mockPayLaterOneMonthEligiblePlan,
+      mockPayLater30DaysEligiblePlan,
       mockP1XEligiblePlan,
       mockP2XEligiblePlan,
-      mockPayLater30DaysEligiblePlan,
+      payLater15Days,
     ]
     api.answer(apiOrder)
     await settled(host)
 
     // Without plans, the filter drops P1X.
     expect(host.eligibility.plans).toEqual([
+      payLater15Days,
       mockPayLater30DaysEligiblePlan,
-      mockPayLaterOneMonthEligiblePlan,
       mockP2XEligiblePlan,
       mockP3XEligiblePlanWithFees,
     ])
@@ -169,7 +169,7 @@ describe('EligibilityController', () => {
       await settled(host)
       await host.updateComplete
       expect(host.eligibility.status).toBe(StatusResponse.SUCCESS)
-      expect(host.textContent).toBe(`success:${host.eligibility.plans.length}`)
+      expect(host.shadowRoot?.textContent).toBe(`success:${host.eligibility.plans.length}`)
       expect(api.fetchMock).toHaveBeenCalledTimes(1)
     })
 
@@ -228,14 +228,9 @@ describe('EligibilityController', () => {
 
       host.configPlans = [first]
 
-      // Only the P1X plan has a matching config plan, so only it stays shown.
-      expect(host.eligibility.plans.map(({ hidden }) => hidden)).toEqual([
-        false,
-        true,
-        true,
-        true,
-        true,
-        true,
+      // Only the P1X plan has a matching config plan, so only it stays.
+      expect(host.eligibility.plans).toEqual([
+        expect.objectContaining({ installments_count: 1, deferred_days: 0, deferred_months: 0 }),
       ])
       expect(api.fetchMock).toHaveBeenCalledTimes(1)
     })
@@ -262,7 +257,7 @@ describe('EligibilityController', () => {
       await host.updateComplete
 
       expect(host.eligibility.status).toBe(StatusResponse.FAILED)
-      expect(host.textContent).toBe('failed:0')
+      expect(host.shadowRoot?.textContent).toBe('failed:0')
       expect(api.fetchMock).not.toHaveBeenCalled()
       expect(warn).toHaveBeenCalledTimes(1)
     })

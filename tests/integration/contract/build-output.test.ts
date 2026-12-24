@@ -7,15 +7,7 @@ import { bundlePath, importEsm, readBundleFile } from './support/load-bundle'
 
 const MEMBERS = ['ApiMode', 'Utils', 'Widgets']
 
-const FILES = [
-  'widgets.js',
-  'widgets.umd.js',
-  'widgets-wc.umd.js',
-  'widgets.css',
-  'widgets.min.css',
-  'widgets.js.map',
-  'widgets.umd.js.map',
-]
+const FILES = ['widgets.js', 'widgets.umd.js', 'widgets.js.map', 'widgets.umd.js.map']
 
 type WindowWithGlobals = Window & Record<string, unknown>
 
@@ -84,23 +76,6 @@ describe('widgets.umd.js', () => {
   })
 })
 
-describe('widgets-wc.umd.js', () => {
-  it('sets window.Alma as a classic script', () => {
-    const window = runInFreshWindow('widgets-wc.umd.js')
-    expect(Object.keys(window.Alma as object).sort()).toEqual(MEMBERS)
-  })
-
-  // In-page can set window.Alma.InPage before widgets loads.
-  it('keeps what window.Alma already holds as a classic script', () => {
-    const InPage = {}
-    const Alma = { InPage }
-    const window = runInFreshWindow('widgets-wc.umd.js', { Alma })
-    expect(window.Alma).toBe(Alma)
-    expect((window.Alma as typeof Alma).InPage).toBe(InPage)
-    expect(Object.keys(window.Alma as object).sort()).toEqual([...MEMBERS, 'InPage'].sort())
-  })
-})
-
 describe('widgets.js', () => {
   it('exports Widgets, Utils and ApiMode', async () => {
     const esm = await importEsm()
@@ -109,7 +84,7 @@ describe('widgets.js', () => {
 })
 
 describe('development build of Lit', () => {
-  ;['widgets.js', 'widgets.umd.js', 'widgets-wc.umd.js'].forEach((file) => {
+  ;['widgets.js', 'widgets.umd.js'].forEach((file) => {
     it(`is not in ${file}`, () => {
       expect(readBundleFile(file)).not.toContain('Lit is in dev mode')
     })

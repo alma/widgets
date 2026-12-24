@@ -1,10 +1,11 @@
-import { html, nothing, type TemplateResult } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
+import { type CSSResult, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
+import warningMessageCss from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.css?inline'
 import { warningMessages } from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.messages'
-import styles from '@/widgets/eligibility-modal/templates/schedule/warning-message/warning-message.module.css'
+
+export const warningMessageStyles: CSSResult = unsafeCSS(warningMessageCss)
 
 export interface WarningMessageParams {
   currentPlan: EligibilityPlanToDisplay
@@ -42,5 +43,5 @@ export const warningMessageTemplate = ({
     return nothing
   }
 
-  return html`<p class=${classMap({ [styles.warning]: true })}>${intl.formatMessage(warning)}</p>`
+  return html`<p class="warning">${intl.formatMessage(warning)}</p>`
 }

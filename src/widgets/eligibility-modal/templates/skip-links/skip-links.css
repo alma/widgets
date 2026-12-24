@@ -1,0 +1,53 @@
+/* Skip links for RGAA accessibility */
+.skip-links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 100%;
+}
+
+.skip-links-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skip-link-item {
+  margin: 0;
+  padding: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -999px;
+  left: -999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+
+  /* Visible styles when the link receives focus */
+  &:focus {
+    position: static;
+
+    /* Else its padding goes above the dialog, which cuts it. */
+    display: inline-block;
+    width: auto;
+    height: auto;
+    padding: 8px 16px;
+    margin: 4px;
+    background: #000;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: var(--alma-paragraph-sm-font-size);
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    outline: 2px solid var(--alma-border-focus);
+    z-index: 10000;
+  }
+}
+
+.skip-link:hover:focus {
+  background: #333;
+}

@@ -10,7 +10,7 @@ import {
   mockP10XEligiblePlan,
   mockP1XEligiblePlan,
   mockP4XEligiblePlanWithFees,
-  mockPayLaterOneMonthEligiblePlan,
+  mockPayLater30DaysEligiblePlan,
 } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import { totalBlockTemplate } from '@/widgets/eligibility-modal/templates/schedule/total-block/total-block.template'
@@ -26,13 +26,7 @@ type MessageFixture = {
 }
 
 const { locales }: MessageFixture = JSON.parse(
-  readFileSync(
-    resolve(
-      __dirname,
-      '../../../../../../tests/integration/contract/fixtures/messages.output.json',
-    ),
-    'utf8',
-  ),
+  readFileSync(resolve(__dirname, '../../../../../test/fixtures/messages.output.json'), 'utf8'),
 )
 
 // Whether Intl puts U+202F, U+00A0 or a space depends on the ICU version.
@@ -82,7 +76,7 @@ describe.each(Object.values(Locale))('the total block in %s, like the fixtures',
 
 describe('the total block in fr, with the figures of the modal', () => {
   it.each([
-    ['a Pay Later plan', mockPayLaterOneMonthEligiblePlan, '450,00 €', '0,00 € (TAEG 0,00 %)'],
+    ['a Pay Later plan', mockPayLater30DaysEligiblePlan, '450,00 €', '0,00 € (TAEG 0,00 %)'],
     [
       'a 4x plan with fees',
       // The API sends the APR of the fees for a PNX plan with fees.

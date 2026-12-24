@@ -1,0 +1,26 @@
+.installment {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--alma-spacing-xs);
+  padding: var(--alma-spacing-sm) var(--alma-spacing-lg);
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-sm-font-size);
+  font-weight: var(--alma-font-weight-regular);
+  line-height: var(--alma-paragraph-sm-line-height);
+  letter-spacing: var(--alma-paragraph-sm-letter-spacing);
+}
+
+.installment strong {
+  font-weight: var(--alma-font-weight-semi-bold);
+}
+
+.amount {
+  color: var(--alma-text-secondary);
+}
+
+.amount.bold {
+  color: var(--alma-text-default);
+  font-weight: var(--alma-font-weight-semi-bold);
+}

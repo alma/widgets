@@ -1,47 +1,36 @@
-import { html, type TemplateResult } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
+import { type CSSResult, html, nothing, type TemplateResult, unsafeCSS } from 'lit'
 
 import type { IntlShape } from '@/shared/i18n/i18n.types'
 import { crossTemplate } from '@/shared/templates/icons/cross.template'
-import { withClassName } from '@/shared/utils/class-name'
-import STATIC_CUSTOMISATION_CLASSES from '@/widgets/eligibility-modal/eligibility-modal.const'
+import modalShellCss from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.css?inline'
 import { modalShellMessages } from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.messages'
-import styles from '@/widgets/eligibility-modal/templates/modal-shell/modal-shell.module.css'
+
+export const modalShellStyles: CSSResult = unsafeCSS(modalShellCss)
 
 export interface ModalShellParams {
   children?: unknown
+  // Below the content, and scrolls with it.
+  footer?: unknown
   onClose: (event: MouseEvent) => void
-  contentClassName?: string
-  scrollable?: boolean
   intl: IntlShape
 }
 
 export const modalShellTemplate = ({
   children,
+  footer,
   onClose,
-  contentClassName,
-  scrollable = false,
   intl,
 }: ModalShellParams): TemplateResult => {
-  const closeButtonClasses = classMap({
-    [styles.closeButton]: true,
-    [STATIC_CUSTOMISATION_CLASSES.closeButton]: true,
-  })
-  const contentClasses = classMap({
-    ...withClassName(styles.content, contentClassName),
-    [styles.contentScrollable]: scrollable,
-  })
   const closeLabel = intl.formatMessage(modalShellMessages.closeButtonAriaLabel)
-  return html`<div class=${classMap({ [styles.header]: true })}>
-      <button
-        type="button"
-        @click=${onClose}
-        class=${closeButtonClasses}
-        data-testid="modal-close-button"
-        aria-label=${closeLabel}
-      >
-        ${crossTemplate()}
-      </button>
-    </div>
-    <div class=${contentClasses}>${children}</div>`
+  return html`<button
+      type="button"
+      @click=${onClose}
+      class="close-button"
+      data-testid="modal-close-button"
+      aria-label=${closeLabel}
+    >
+      ${crossTemplate()}
+    </button>
+    <div class="content">${children}</div>
+    ${footer ?? nothing}`
 }

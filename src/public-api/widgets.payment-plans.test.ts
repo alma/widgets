@@ -26,7 +26,10 @@ describe('add(PaymentPlans)', () => {
   let container: HTMLElement
   let requestBodies: unknown[]
 
-  const planButtons = () => container.querySelectorAll('[role="option"]')
+  const planButtons = () =>
+    container
+      .querySelector('alma-payment-plans')
+      ?.shadowRoot?.querySelectorAll('[role="option"]') ?? []
   const whenRendered = () => vi.waitFor(() => expect(planButtons()).toHaveLength(3))
 
   beforeEach(() => {

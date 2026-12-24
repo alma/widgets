@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alma Widgets inline example</title>
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="body">
+      <div>
+        <img src="./alma.svg" class="alma-logo" alt="alma" />
+      </div>
+      <div class="menu">
+        <a href="./basic.html">Basic page</a>
+        <a href="./multiple.html">Multiple widgets</a>
+      </div>
+      <div class="main">
+        <div class="image">
+          <img src="./sac-a-main.jpeg" alt="product" />
+        </div>
+
+        <div>
+          <div class="product">
+            <h1>Sac à main</h1>
+            <select onchange="renderPaymentPlans()" id="quantity">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="10">10</option>
+            </select>
+            <h3>450 €</h3>
+            <p>Inline widget</p>
+            <div id="alma-widget-inline"></div>
+            <p>Inline widget, polychrome and without border</p>
+            <div id="alma-widget-inline-polychrome"></div>
+            <p>Inline widget, full width</p>
+            <div id="alma-widget-inline-full-width"></div>
+            <div class="add-to-cart">
+              <button>Ajouter au panier</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="./load-build.js"></script>
+
+    <script>
+      var widgets = Alma.Widgets.initialize('11gKoO333vEXacMNMUMUSc4c4g68g2Les4', Alma.ApiMode.TEST)
+
+      function renderInline(container, config) {
+        widgets.add(Alma.Widgets.PaymentPlans, {
+          container,
+          locale: 'fr',
+          purchaseAmount: 450 * 100 * document.getElementById('quantity').value,
+          inline: true,
+          ...config,
+        })
+      }
+
+      function renderPaymentPlans() {
+        renderInline('#alma-widget-inline')
+        renderInline('#alma-widget-inline-polychrome', { monochrome: false, hideBorder: true })
+        renderInline('#alma-widget-inline-full-width', { fullWidth: true })
+      }
+      renderPaymentPlans()
+    </script>
+  </body>
+</html>

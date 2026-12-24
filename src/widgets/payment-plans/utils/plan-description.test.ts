@@ -6,7 +6,6 @@ import {
   mockP1XEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockPayLater30DaysEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
 } from '@/test/fixtures/plans'
 import { getPlanDescription } from '@/widgets/payment-plans/utils/plan-description'
 
@@ -15,10 +14,7 @@ type MessageFixture = {
 }
 
 const { locales }: MessageFixture = JSON.parse(
-  readFileSync(
-    resolve(__dirname, '../../../../tests/integration/contract/fixtures/messages.output.json'),
-    'utf8',
-  ),
+  readFileSync(resolve(__dirname, '../../../test/fixtures/messages.output.json'), 'utf8'),
 )
 
 // The fixture's text for a message, with each [placeholder] replaced by its value.
@@ -51,11 +47,6 @@ describe('getPlanDescription', () => {
     it('should match the message fixture for each branch', () => {
       expect(getPlanDescription(mockP1XEligiblePlan, intl)).toBe(
         fixtureText(locale, 'payment-plan-strings.pay.now.button', {}),
-      )
-      expect(getPlanDescription(mockPayLaterOneMonthEligiblePlan, intl)).toBe(
-        fixtureText(locale, 'payment-plan-strings.pay.deferred.button', {
-          deferredTime: fixtureText(locale, 'payment-plan-strings.deferred.months', {}, 1),
-        }),
       )
       expect(getPlanDescription(twoDays, intl)).toBe(
         fixtureText(locale, 'payment-plan-strings.pay.deferred.button', {

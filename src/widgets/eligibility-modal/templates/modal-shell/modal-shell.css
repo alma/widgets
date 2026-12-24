@@ -1,0 +1,52 @@
+/* Over the content, which scrolls under it. */
+.close-button {
+  position: absolute;
+  top: var(--alma-spacing-md);
+  right: var(--alma-spacing-md);
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--alma-border-radius-xl);
+  background-color: var(--alma-surface-white);
+  box-shadow: var(--alma-shadow-md);
+  cursor: pointer;
+}
+
+/* The hover of the Design System's modal. The a11y lint asks for :focus too, whose rule below wins. */
+@media (hover: hover) {
+  .close-button:hover,
+  .close-button:focus {
+    outline: 1px solid var(--alma-border-hover);
+  }
+}
+
+.close-button:focus {
+  outline: 2px solid var(--alma-border-focus);
+  outline-offset: 2px;
+}
+
+/* A browser without :focus-visible drops this rule and keeps the ring on every focus. */
+.close-button:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
+
+/* Takes the free space, so the footer sits at the bottom of the modal under a short schedule. */
+.content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--alma-spacing-md);
+  padding: var(--alma-spacing-2xl) var(--alma-spacing-md) var(--alma-spacing-xl);
+}
+
+@media (min-width: 800px) {
+  .content {
+    padding: var(--alma-spacing-2xl) var(--alma-spacing-2xl) var(--alma-spacing-xl);
+  }
+}

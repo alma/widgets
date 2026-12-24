@@ -7,13 +7,9 @@ import { renderTemplate } from '@/test/utils/render-template'
 import { scheduleTemplate } from '@/widgets/eligibility-modal/templates/schedule/schedule.template'
 
 describe('scheduleTemplate', () => {
-  it('should render a region with the given ID, named by its heading and described by the schedule', () => {
+  it('should render the region that the skip link targets, named by its heading and described by the schedule', () => {
     renderTemplate(
-      scheduleTemplate({
-        currentPlan: mockP2XEligiblePlan,
-        id: 'payment-schedule',
-        intl: createIntl(Locale.fr),
-      }),
+      scheduleTemplate({ currentPlan: mockP2XEligiblePlan, intl: createIntl(Locale.fr) }),
     )
 
     const region = screen.getByRole('region', { name: 'Calendrier de paiement' })

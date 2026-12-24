@@ -1,7 +1,7 @@
 import type { ConfigPlan } from '@/domain/plans.types'
 import type { ApiMode, WidgetTypes } from '@/public-api/public-api.const'
 import type { Locale } from '@/shared/i18n/i18n.const'
-import type { Card } from '@/widgets/eligibility-modal/templates/modal-layout/cards/cards.types'
+import type { Card } from '@/widgets/eligibility-modal/eligibility-modal.types'
 
 export type ApiConfig = { domain: ApiMode; merchantId: string }
 
@@ -16,15 +16,17 @@ export type PaymentPlanWidgetOptions = {
   suggestedPaymentPlan?: number | number[]
   transitionDelay?: number
   hideBorder?: boolean
+  fullWidth?: boolean
+  inline?: boolean
   customerBillingCountry?: string
   customerShippingCountry?: string
   merchantCoversAllFees?: boolean
-  onModalClose?: (event: MouseEvent | KeyboardEvent) => void
+  onModalClose?: (event: Event) => void
 }
 
 export type ModalOptions = {
   container: string
-  clickableSelector: string
+  clickableSelector?: string
   purchaseAmount: number
   customerBillingCountry?: string
   customerShippingCountry?: string
@@ -32,9 +34,21 @@ export type ModalOptions = {
   plans?: ConfigPlan[]
   locale?: Locale
   cards?: Card[]
-  onClose?: (event: MouseEvent | KeyboardEvent) => void
+  onClose?: (event: Event) => void
 }
 
 export type WidgetNames = keyof typeof WidgetTypes
 
 export type WidgetOptions = PaymentPlanWidgetOptions | ModalOptions
+
+export type ModalHandle = {
+  open: () => void
+  close: (event?: Event) => void
+}
+
+export type AddReturnType = ModalHandle | undefined
+
+export type WidgetsHandle = {
+  add(widget: typeof WidgetTypes.PaymentPlans, options: PaymentPlanWidgetOptions): undefined
+  add(widget: typeof WidgetTypes.Modal, options: ModalOptions): ModalHandle
+}

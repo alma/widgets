@@ -1,20 +1,15 @@
-import { fireEvent, screen, within } from '@testing-library/dom'
-import { html, render } from 'lit'
+import { fireEvent, screen } from '@testing-library/dom'
+import { html, nothing, render } from 'lit'
 
 import type { EligibilityPlanToDisplay } from '@/domain/plans.types'
 import { createIntl } from '@/shared/i18n/create-intl'
-import {
-  mockP2XEligiblePlan,
-  mockP3XEligiblePlanWithFees,
-  mockP4XAboveMaxDisplayPlan,
-} from '@/test/fixtures/plans'
+import { mockP2XEligiblePlan, mockP3XEligiblePlanWithFees } from '@/test/fixtures/plans'
 import { renderTemplate } from '@/test/utils/render-template'
 import {
   type PlansContentParams,
   plansContentTemplate,
+  plansLoadingTemplate,
 } from '@/widgets/payment-plans/templates/plans-content.template'
-
-const KNOW_MORE_NAME = 'Ouvrir les options de paiement Alma pour en savoir plus'
 
 const p2x = mockP2XEligiblePlan as EligibilityPlanToDisplay
 const p3x = mockP3XEligiblePlanWithFees as EligibilityPlanToDisplay
@@ -25,42 +20,43 @@ const params = (
 ): PlansContentParams => ({
   plans,
   current: 0,
-  isInfoClickable: false,
   info: html``,
   announceText: '',
+  canOpenModal: true,
   onOpenModal: () => {},
-  onPlanHover: () => {},
-  onPlanLeave: () => {},
-  onPlanKeyDown: () => {},
-  onPlanClick: () => {},
+  onPlansEnter: () => {},
+  onPlanChange: () => {},
   ...overrides,
 })
 
 const renderContent = (overrides: Partial<PlansContentParams> = {}) =>
   renderTemplate(plansContentTemplate(params([p2x, p3x], overrides), createIntl('fr')))
 
-const knowMore = () => screen.getByRole('button', { name: KNOW_MORE_NAME })
+const knowMore = () => document.querySelector<HTMLButtonElement>('.know-more')
 
-const infoLine = () => document.getElementById('payment-info-text') as HTMLElement
+const options = () => screen.getAllByRole('option')
+
+describe('plansLoadingTemplate', () => {
+  // The width must not change when the plans load.
+  it.each([
+    [true, true],
+    [false, false],
+    [undefined, false],
+  ])('should mark the loader full width when fullWidth is %s: %s', (fullWidth, marked) => {
+    const container = renderTemplate(plansLoadingTemplate({ fullWidth }))
+
+    const frame = container.querySelector('.widget-container.pending')
+    expect(frame?.classList.contains('full-width')).toBe(marked)
+  })
+})
 
 describe('plansContentTemplate', () => {
-  it('should keep each plan button with its plan when the plans change', () => {
-    const intl = createIntl('fr')
-    const container = renderTemplate(plansContentTemplate(params([p2x, p3x]), intl))
-    const [button2x, button3x] = container.querySelectorAll('[role="option"]')
-
-    render(plansContentTemplate(params([p3x, p2x]), intl), container)
-
-    expect([...container.querySelectorAll('[role="option"]')]).toEqual([button3x, button2x])
-  })
-
   describe('structure', () => {
     it('should render the main container and the sr-only titles', () => {
       renderContent()
 
       const widgetContainer = screen.getByTestId('widget-container')
       expect(widgetContainer.tagName).toBe('DIV')
-      expect(widgetContainer).toHaveAttribute('id', 'alma-widget-payment-plans-main-container')
 
       for (const id of ['payment-plans-title', 'payment-info-title']) {
         const title = document.getElementById(id)
@@ -80,87 +76,139 @@ describe('plansContentTemplate', () => {
     it('should hide the border with hideBorder: true', () => {
       renderContent({ hideBorder: true })
 
-      expect(screen.getByTestId('widget-container')).toHaveClass('hideBorder')
+      expect(screen.getByTestId('widget-container')).toHaveClass('hide-border')
     })
 
     it('should keep the border with hideBorder: false', () => {
       renderContent({ hideBorder: false })
 
-      expect(screen.getByTestId('widget-container')).not.toHaveClass('hideBorder')
+      expect(screen.getByTestId('widget-container')).not.toHaveClass('hide-border')
     })
 
-    it('should put no monochrome class anywhere, and paint the logo orange, with monochrome: false', () => {
-      const container = renderContent({ monochrome: false })
+    it.each([
+      [true, true],
+      [false, false],
+      [undefined, false],
+    ])('should mark the badge full width when fullWidth is %s: %s', (fullWidth, marked) => {
+      renderContent({ fullWidth })
 
-      expect(container.querySelector('.monochrome')).toBeNull()
-      expect(within(knowMore()).getByTestId('Alma-Logo').querySelector('path')).toHaveAttribute(
-        'fill',
-        '#fa5022',
-      )
+      expect(screen.getByTestId('widget-container').classList.contains('full-width')).toBe(marked)
     })
 
-    it('should give the announcement region its class', () => {
-      renderContent()
+    it('should render the announcement next to the widget, with its text', () => {
+      renderContent({ announceText: 'Plan sélectionné : 3x' })
 
       const alertRegion = screen.getByRole('alert')
-      expect(alertRegion).toHaveClass('announceText')
+      expect(alertRegion).toHaveTextContent('Plan sélectionné : 3x')
+      expect(screen.getByTestId('widget-container').contains(alertRegion)).toBe(false)
     })
   })
 
-  describe('know-more button', () => {
-    it('should render a button of type button', () => {
+  describe('logo', () => {
+    it('should render the badge-sized pill, which keeps the Alma-Logo test ID', () => {
       renderContent()
 
-      expect(knowMore()).toHaveAttribute('type', 'button')
+      const logo = screen.getByTestId('Alma-Logo')
+      expect(logo.tagName.toLowerCase()).toBe('svg')
+      expect(logo).toHaveAttribute('width', '60')
+      expect(logo).toHaveAttribute('height', '30')
     })
 
-    it('should render the Alma logo', () => {
-      renderContent()
+    it.each([
+      [true, 'var(--alma-surface-black)'],
+      [false, 'var(--alma-icon-alma)'],
+      [undefined, 'var(--alma-icon-alma)'],
+    ])('should fill the pill with %s monochrome as %s', (monochrome, fill) => {
+      renderContent({ monochrome })
 
-      expect(within(knowMore()).getByTestId('Alma-Logo')).toBeInTheDocument()
+      expect(screen.getByTestId('Alma-Logo').querySelector('rect')).toHaveAttribute('fill', fill)
+    })
+  })
+
+  describe('plans', () => {
+    it('should render the plan selector with the class that the badge styles', () => {
+      const container = renderContent()
+
+      expect(container.querySelector('.plan-selector')).toHaveClass('badge')
     })
 
-    it('should be monochrome with monochrome: true', () => {
-      renderContent({ monochrome: true })
+    it('should slide by default and fade when asked to', () => {
+      const container = renderContent()
+      expect(container.querySelector('.plan-selector')).not.toHaveClass('fade')
 
-      expect(knowMore()).toHaveClass('monochrome')
+      render(
+        plansContentTemplate(params([p2x, p3x], { transition: 'fade' }), createIntl('fr')),
+        container,
+      )
+      expect(container.querySelector('.plan-selector')).toHaveClass('fade')
     })
 
+    it('should call onPlanChange with the plan of a mouse hover', () => {
+      const onPlanChange = vi.fn()
+      renderContent({ onPlanChange })
+
+      fireEvent.pointerEnter(options()[1], { pointerType: 'mouse' })
+
+      expect(onPlanChange).toHaveBeenCalledExactlyOnceWith(1, 'hover', expect.any(PointerEvent))
+    })
+  })
+
+  // The round stops even on the current plan, for which the selector sends nothing.
+  describe('round stop', () => {
+    it('should call onPlansEnter when the mouse enters the badge, but not a touch', () => {
+      const onPlansEnter = vi.fn()
+      renderContent({ onPlansEnter })
+      const badge = screen.getByTestId('widget-container')
+
+      fireEvent.pointerEnter(badge, { pointerType: 'touch' })
+      expect(onPlansEnter).not.toHaveBeenCalled()
+
+      fireEvent.pointerEnter(badge, { pointerType: 'mouse' })
+      expect(onPlansEnter).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('info line', () => {
+    it('should render the info of the current plan', () => {
+      renderContent({ info: html`<p>3 x 150€ (sans frais)</p>` })
+
+      expect(document.getElementById('payment-info-text')).toHaveTextContent(
+        '3 x 150€ (sans frais)',
+      )
+    })
+
+    // The CSS spaces the link only after a line that isn't :empty. A whitespace text node would break it.
+    it('should leave the info line empty without info, as for a credit plan', () => {
+      renderContent({ info: nothing })
+
+      expect(document.getElementById('payment-info-text')?.matches(':empty')).toBe(true)
+    })
+  })
+
+  describe('know-more link', () => {
     it('should call onOpenModal on a click', () => {
       const onOpenModal = vi.fn()
       renderContent({ onOpenModal })
 
-      fireEvent.click(knowMore())
+      fireEvent.click(knowMore() as HTMLButtonElement)
 
-      expect(onOpenModal).toHaveBeenCalledOnce()
+      expect(onOpenModal).toHaveBeenCalledExactlyOnceWith(expect.any(MouseEvent))
     })
-  })
 
-  describe('info line of a plan that is not eligible', () => {
-    it('should give it the not-eligible class and open nothing on a click', () => {
-      const onOpenModal = vi.fn()
-      // The element makes the info line clickable only when the current plan is eligible.
-      renderTemplate(
-        plansContentTemplate(
-          params([mockP4XAboveMaxDisplayPlan, p2x], { isInfoClickable: false, onOpenModal }),
-          createIntl('fr'),
-        ),
-      )
+    it('should not render when the modal has nothing to show', () => {
+      renderContent({ canOpenModal: false })
 
-      expect(infoLine()).toHaveClass('alma-payment-plans-not-eligible-option')
-      fireEvent.click(infoLine())
-      expect(onOpenModal).not.toHaveBeenCalled()
+      expect(knowMore()).toBeNull()
     })
-  })
 
-  describe('clickable info line', () => {
-    it('should call onOpenModal on a click', () => {
-      const onOpenModal = vi.fn()
-      renderContent({ isInfoClickable: true, onOpenModal })
+    // The CSS keeps a monochrome link neutral on hover and keyboard focus.
+    it.each([
+      [true, true],
+      [false, false],
+    ])('should mark the link monochrome when monochrome is %s', (monochrome, marked) => {
+      renderContent({ monochrome })
 
-      fireEvent.click(infoLine())
-
-      expect(onOpenModal).toHaveBeenCalledOnce()
+      expect(knowMore()?.classList.contains('monochrome')).toBe(marked)
     })
   })
 })

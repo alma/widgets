@@ -3,7 +3,6 @@ import {
   mockP1XEligiblePlan,
   mockP2XEligiblePlan,
   mockPayLater30DaysEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
   mockPlansAllEligible,
 } from '@/test/fixtures/plans'
 import { getIndexOfActivePlan } from '@/widgets/payment-plans/utils/active-plan'
@@ -32,7 +31,7 @@ describe('getIndexOfActivePlan', () => {
     expect(getIndexOfActivePlan({ suggestedPaymentPlan: 3, eligibilityPlans: [] })).toBe(0)
   })
 
-  // Known quirk: a numeric string matches no plan, as the contract tests pin.
+  // Known 4.x quirk: a numeric string matches no plan.
   it('should return 0 for a numeric string', () => {
     expect(
       getIndexOfActivePlan({ suggestedPaymentPlan: '4' as unknown as number, eligibilityPlans }),
@@ -82,7 +81,7 @@ describe('getIndexOfActivePlan', () => {
 
     it('should not target a Pay Later plan with one installment', () => {
       // The Pay Later plan comes before the P1X plan.
-      const plans = [mockPayLaterOneMonthEligiblePlan, mockP1XEligiblePlan]
+      const plans = [mockPayLater30DaysEligiblePlan, mockP1XEligiblePlan]
 
       expect(getIndexOfActivePlan({ suggestedPaymentPlan: 1, eligibilityPlans: plans })).toBe(1)
     })

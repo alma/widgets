@@ -6,10 +6,10 @@
 const LAYERS = [['lib', 'config'], 'domain', 'shared', 'widgets', 'public-api']
 // The Crowdin catalogues, which only createIntl reads.
 const EXTRA_IMPORTS = { shared: ['intl'] }
-// Each widget stays private to its folder, except the controller that payment-plans opens the
-// modal with.
+// Each widget stays private to its folder,
+// except the modal element, which payment-plans renders.
 const WIDGET_IMPORTS = {
-  'payment-plans': ['eligibility-modal/controllers/plans-modal.controller.ts'],
+  'payment-plans': ['eligibility-modal/eligibility-modal.element.ts'],
   'eligibility-modal': [],
 }
 const PLAIN_TS_LAYERS = ['lib', 'config', 'domain']
@@ -51,12 +51,10 @@ const WIDGET_ZONES = Object.entries(WIDGET_IMPORTS).map(([widget, allowed]) => {
 const ENTRY_ZONE = {
   target: './src/index.ts',
   from: './src',
-  except: ['./main.css', './public-api'],
-  message: `src/index.ts imports only main.css and public-api/. ${RULES_DOC}`,
+  except: ['./public-api'],
+  message: `src/index.ts imports only public-api/. ${RULES_DOC}`,
 }
 
-const LINKED_CSS =
-  'CSS stays in the linked stylesheet, so merchant overrides keep winning. Import the CSS module and bind its classes with classMap.'
 const SAFE_CUSTOM_ELEMENT =
   'Register the tag with safeCustomElement from @/shared/custom-elements/safe-custom-element, so the first bundle on the page wins.'
 const INNER_HTML_BAN = {
@@ -72,19 +70,15 @@ const SRC_BANS = [
   {
     selector: ':matches(ClassDeclaration, ClassExpression)[superClass.name="LitElement"]',
     message:
-      'No LitElement subclass: extend LightDomElement from @/shared/custom-elements/light-dom-element, which renders in light DOM so merchant CSS applies.',
+      'No LitElement subclass: extend ShadowDomElement from @/shared/custom-elements/shadow-dom-element.',
   },
   {
     selector: 'CallExpression[callee.property.name="attachShadow"]',
-    message: 'No attachShadow: a shadow root stops merchant CSS.',
-  },
-  {
-    selector: ':matches(PropertyDefinition, MethodDefinition)[static=true][key.name="styles"]',
-    message: `No static styles: ${LINKED_CSS}`,
+    message: 'No attachShadow: extend ShadowDomElement, which Lit gives an open shadow root.',
   },
   {
     selector: 'MemberExpression[property.name="adoptedStyleSheets"]',
-    message: `No adoptedStyleSheets: ${LINKED_CSS}`,
+    message: 'No adoptedStyleSheets: put the CSS in static styles, which Lit adopts into the shadow root.',
   },
   {
     selector: 'Decorator > CallExpression.expression[callee.name="customElement"]',
@@ -180,10 +174,7 @@ module.exports = {
         alphabetize: { order: 'asc', caseInsensitive: true },
         'newlines-between': 'always',
         groups: ['builtin', 'external', 'parent', 'internal', 'sibling', 'index'],
-        pathGroups: [
-          { pattern: '@/**', group: 'internal' },
-          { pattern: '^@/**/*.module.css', group: 'sibling', position: 'before' },
-        ],
+        pathGroups: [{ pattern: '@/**', group: 'internal' }],
         pathGroupsExcludedImportTypes: ['builtin'],
       },
     ],
@@ -247,7 +238,7 @@ module.exports = {
               {
                 group: ['@/*', 'src', 'src/*', '**/src', '**/src/*'],
                 message:
-                  'Contract tests run on the built bundles in dist/. They never import from src/.',
+                  'Contract tests run on the built bundle in dist/. They never import from src/.',
               },
             ],
           },

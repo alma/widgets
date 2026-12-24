@@ -1,7 +1,7 @@
 import { html } from 'lit'
 
 import { StatusResponse } from '@/domain/api/eligibility.const'
-import { LightDomElement } from '@/shared/custom-elements/light-dom-element'
+import { ShadowDomElement } from '@/shared/custom-elements/shadow-dom-element'
 import { createIntl } from '@/shared/i18n/create-intl'
 import { Locale } from '@/shared/i18n/i18n.const'
 import {
@@ -24,7 +24,7 @@ const defaultProps: AnimationInstructionsInputs = {
   intl,
 }
 
-class AnimationInstructionsHost extends LightDomElement {
+class AnimationInstructionsHost extends ShadowDomElement {
   props: AnimationInstructionsInputs = defaultProps
 
   readonly instructions = new AnimationInstructionsController(this, () => this.props)

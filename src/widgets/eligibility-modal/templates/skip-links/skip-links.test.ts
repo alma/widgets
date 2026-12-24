@@ -13,20 +13,10 @@ import {
 const intl = createIntl(Locale.fr)
 
 const mockSkipLinks = [
-  {
-    href: '#payment-plans',
-    labelId: modalContentMessages.skipToPaymentPlans.id,
-    defaultMessage: modalContentMessages.skipToPaymentPlans.defaultMessage,
-  },
-  {
-    href: '#payment-info',
-    labelId: modalContentMessages.skipToPaymentInfo.id,
-    defaultMessage: modalContentMessages.skipToPaymentInfo.defaultMessage,
-  },
+  { href: '#payment-plans', label: intl.formatMessage(modalContentMessages.skipToPaymentPlans) },
   {
     href: '#payment-schedule',
-    labelId: modalContentMessages.skipToPaymentSchedule.id,
-    defaultMessage: modalContentMessages.skipToPaymentSchedule.defaultMessage,
+    label: intl.formatMessage(modalContentMessages.skipToPaymentSchedule),
   },
 ]
 
@@ -41,29 +31,19 @@ describe('SkipLinks', () => {
       'href',
       '#payment-plans',
     )
-    expect(
-      screen.getByRole('link', { name: 'Aller aux informations de paiement' }),
-    ).toHaveAttribute('href', '#payment-info')
     expect(screen.getByRole('link', { name: 'Aller au calendrier de paiement' })).toHaveAttribute(
       'href',
       '#payment-schedule',
     )
   })
 
-  it('should add the custom class to the navigation', () => {
-    const container = renderSkipLinks({ className: 'custom-class' })
-
-    const navigation = container.querySelector('[role="navigation"]')
-    expect(navigation).toHaveClass('custom-class')
-  })
-
-  it('should leave the focus on the skip link when its target does not exist', async () => {
-    const user = userEvent.setup()
+  it("should leave the URL of the merchant's page as it is", async () => {
+    const { href } = window.location
+    onTestFinished(() => window.history.replaceState(null, '', href))
     renderSkipLinks()
-    const skipLink = screen.getByRole('link', { name: 'Aller aux options de paiement' })
 
-    await user.click(skipLink)
+    await userEvent.click(screen.getByRole('link', { name: 'Aller au calendrier de paiement' }))
 
-    expect(skipLink).toHaveFocus()
+    expect(window.location.href).toBe(href)
   })
 })

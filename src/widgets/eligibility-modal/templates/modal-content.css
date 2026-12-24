@@ -1,0 +1,25 @@
+/* The white card of the plans and their schedule, and of the skeleton. */
+.plan-card {
+  overflow: hidden;
+  border-radius: var(--alma-border-radius-md);
+  background-color: var(--alma-surface-white);
+  box-shadow: var(--alma-shadow-md);
+}
+
+.plans {
+  padding: var(--alma-spacing-md) var(--alma-spacing-lg);
+  border-bottom: 1px solid var(--alma-border-default);
+}
+
+.plans:focus {
+  outline: 2px solid var(--alma-border-focus);
+  outline-offset: -2px;
+
+  /* The corners of the card, which would cut the ring. */
+  border-radius: var(--alma-border-radius-md) var(--alma-border-radius-md) 0 0;
+}
+
+/* A click beside the plans focuses them too. */
+.plans:focus:not(:focus-visible) {
+  outline-color: transparent;
+}

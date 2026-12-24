@@ -1,0 +1,9 @@
+.warning {
+  margin: 0;
+  color: var(--alma-text-secondary);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-xs-font-size);
+  font-weight: var(--alma-font-weight-regular);
+  line-height: var(--alma-paragraph-xs-line-height);
+  letter-spacing: var(--alma-paragraph-xs-letter-spacing);
+}

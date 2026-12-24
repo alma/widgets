@@ -1,0 +1,32 @@
+.schedule-container:focus {
+  outline: 2px solid var(--alma-border-focus);
+  outline-offset: -2px;
+
+  /* The corners of the card, which would cut the ring. */
+  border-radius: 0 0 var(--alma-border-radius-md) var(--alma-border-radius-md);
+}
+
+/* A click in the schedule focuses it too. */
+.schedule-container:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
+
+.schedule {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-item {
+  border-bottom: 1px solid var(--alma-border-default);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--alma-spacing-2xs);
+  padding: var(--alma-spacing-sm) var(--alma-spacing-lg);
+  border-bottom: 1px solid var(--alma-border-default);
+  text-align: center;
+}

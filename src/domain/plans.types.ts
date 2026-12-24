@@ -59,5 +59,4 @@ export type EligibilityPlanToDisplay = EligibilityPlanBase &
     eligible: boolean
     minAmount?: number
     maxAmount?: number
-    hidden?: boolean
   }

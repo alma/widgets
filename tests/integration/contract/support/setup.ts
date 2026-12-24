@@ -1,9 +1,9 @@
-import { MOBILE_WIDTH, matchesQuery, setViewportWidth } from './viewport'
+import { stubDialogMethods } from './dialog'
+import { matchesQuery } from './viewport'
 
-// The reference bundle reads window.matchMedia once, when it loads, and jsdom has none. This stub
-// is installed before any bundle loads and stays the same function. What it matches depends on the
-// width of support/viewport.ts: mobile by default, which matches no query. A reduced-motion query
-// never matches.
+// The bundle may read window.matchMedia once, when it loads, and jsdom has none. This stub
+// is installed before any bundle loads and stays the same function. It answers for a mobile width,
+// and a reduced-motion query never matches.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   configurable: true,
@@ -19,8 +19,9 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 })
 
+stubDialogMethods(HTMLDialogElement.prototype)
+
 afterEach(() => {
-  setViewportWidth(MOBILE_WIDTH)
   document.body.replaceChildren()
   // The eligibility cache lives in sessionStorage and would answer the next test without a request.
   sessionStorage.clear()

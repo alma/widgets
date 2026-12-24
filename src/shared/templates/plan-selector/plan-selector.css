@@ -1,0 +1,101 @@
+.plan-selector {
+  position: relative;
+  display: grid;
+
+  /* An absolutely positioned item can only sit in a cell of the explicit grid. */
+  grid-template-columns: repeat(var(--alma-plan-count), minmax(0, 1fr));
+  height: 40px;
+  padding: var(--alma-spacing-2xs);
+  border-radius: var(--alma-border-radius-xl);
+  background: var(--alma-surface-default);
+}
+
+/* In the first cell, then moved by --alma-plan-at cells, since the cells have the same width and no gap. */
+.indicator {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  grid-row: 1 / 2;
+  grid-column: 1 / 2;
+  border-radius: var(--alma-border-radius-xl);
+  background: var(--alma-surface-white);
+  box-shadow: var(--alma-shadow-sm);
+  transform: translateX(calc(var(--alma-plan-at) * 100%));
+
+  /* The speed of the Design System's Tab. */
+  transition: transform 0.2s ease-in;
+}
+
+/* Fades out where it is, moves once hidden, then fades in. */
+.fade > .indicator {
+  animation: alma-plan-selector-fade 0.4s ease-in-out;
+  transition: transform 0.2s step-end;
+}
+
+@keyframes alma-plan-selector-fade {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator {
+    transition: none;
+  }
+
+  .fade > .indicator {
+    animation: none;
+    transition: none;
+  }
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--alma-spacing-xs);
+  border: 0;
+  border-radius: var(--alma-border-radius-xl);
+  background: transparent;
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-sm-font-size);
+  font-weight: var(--alma-font-weight-semi-bold);
+  line-height: var(--alma-paragraph-sm-line-height);
+  letter-spacing: var(--alma-paragraph-sm-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* A sticky hover after a tap would look like a second selected plan. */
+@media (hover: hover) {
+  .selectable:hover,
+  .selectable:focus {
+    background: var(--alma-surface-strong);
+  }
+}
+
+.selectable:active {
+  background: var(--alma-surface-strong);
+}
+
+.plan:focus {
+  outline: 2px solid var(--alma-border-focus);
+  outline-offset: -2px;
+}
+
+/* A browser without :focus-visible drops this rule and keeps the ring on every focus. */
+.plan:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
+
+/* Until Design gives the greyed-out style. */
+.not-eligible {
+  color: var(--alma-text-secondary);
+  cursor: not-allowed;
+}

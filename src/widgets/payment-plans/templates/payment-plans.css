@@ -1,0 +1,86 @@
+.widget-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--alma-spacing-xs);
+  width: 376px;
+  min-width: 300px;
+  max-width: 100%;
+
+  /* The mockups draw the border inside the padding. */
+  padding: calc(var(--alma-spacing-sm) - 1px);
+  border: 1px solid var(--alma-border-default);
+  border-radius: var(--alma-border-radius-md);
+  background: var(--alma-surface-white);
+}
+
+.widget-container.hide-border {
+  padding: var(--alma-spacing-sm);
+  border: none;
+}
+
+.widget-container.full-width {
+  width: 100%;
+}
+
+.pending {
+  align-items: center;
+}
+
+.primary-container {
+  display: flex;
+  align-items: center;
+  gap: var(--alma-spacing-sm);
+}
+
+.primary-container > svg {
+  flex: none;
+}
+
+/* The plan selector at 75 %. */
+.plan-selector.badge {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: calc(var(--alma-spacing-2xs) * 0.75);
+  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
+}
+
+.badge > .plan {
+  /* At 75 %, the text sits 1px high. 2px on top moves it down a whole pixel. */
+  padding: 2px calc(var(--alma-spacing-xs) * 0.75) 0;
+  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
+  font-size: calc(var(--alma-paragraph-sm-font-size) * 0.75);
+  line-height: calc(var(--alma-paragraph-sm-line-height) * 0.75);
+  letter-spacing: calc(var(--alma-paragraph-sm-letter-spacing) * 0.75);
+}
+
+.badge > .indicator {
+  border-radius: calc(var(--alma-border-radius-xl) * 0.75);
+
+  /* The small shadow at 75 %. */
+  box-shadow: 0 1.5px 2.25px #00000014;
+}
+
+.info-container {
+  display: flex;
+  align-items: flex-start;
+}
+
+.info {
+  min-width: 0;
+  color: var(--alma-text-default);
+  font-family: var(--alma-font-family-inter);
+  font-size: var(--alma-paragraph-xs-font-size);
+  font-weight: var(--alma-font-weight-regular);
+  line-height: var(--alma-paragraph-xs-line-height);
+  letter-spacing: var(--alma-paragraph-xs-letter-spacing);
+}
+
+.info p {
+  margin: 0;
+}
+
+/* Not a gap: a credit plan has no info, and the gap would push its link. */
+.info:not(:empty) {
+  margin-right: var(--alma-spacing-2xs);
+}

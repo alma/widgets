@@ -1,12 +1,12 @@
 ---
 name: lit-review
-description: Reviews the current branch with three read-only agents, for architecture, CSS and the merchant contract, and accessibility, then merges their findings, lets the developer accept or reject each one and writes the PR checklist and a findings table into the PR description. It checks the changes against the ARCH, LAYER, NAME, STYLE and A11Y rules and the code at the merge base, not generic bugs. Use it whenever someone asks to review a branch, a diff or a PR of this repo before it merges, such as "review my changes", "run the review agents" or "is this ready to merge".
+description: Reviews the current branch with three read-only agents, for architecture and the merchant contract, CSS and the contract tests, and accessibility, then merges their findings and reports them to the developer in the conversation. It checks the changes against the ARCH, LAYER, NAME, STYLE and A11Y rules and the code at the merge base, not generic bugs. Use it whenever someone asks to review a branch, a diff or a PR of this repo before it merges, such as "review my changes", "run the review agents" or "is this ready to merge".
 ---
 
 # Review a branch of the Lit widgets
 
-Lint and the tests can't see a timer that never stops, a lost ARIA state, a renamed contract class,
-a business rule written in a template or a helper in the wrong folder. Three agents of
+Lint and the tests can't see a timer that never stops, a lost ARIA state, CSS that leaks out of a
+shadow root, a business rule written in a template or a helper in the wrong folder. Three agents of
 `.claude/agents/` look for these, each with its own rules, and compare the changes with the code at
 the merge base:
 
@@ -16,8 +16,8 @@ the merge base:
 | `css-contract-reviewer` | STYLE, and the contract tests |
 | `a11y-reviewer` | A11Y |
 
-The agents edit nothing, and neither does this skill until the developer confirms the write to the
-PR description in step 5. Fixing a finding is a separate request.
+The agents edit nothing, and neither does this skill: it changes no file and writes nothing to the
+PR. Fixing a finding is a separate request.
 
 Write each SHA, branch and path in full in each command, with no `$`, variable or loop, because
 Claude Code asks before it runs a command that holds `$`.
@@ -25,7 +25,7 @@ Claude Code asks before it runs a command that holds `$`.
 ## 1. Find the base and the changes
 
 1. Look for the PR of the branch: `gh pr view --json number,url,title,body,baseRefName`. When it
-   fails, there is no PR, or `gh` isn't logged in: go on without a PR, and say so in step 5.
+   fails, there is no PR, or `gh` isn't logged in: go on without a PR, and say so in step 4.
 2. The base is the PR's `baseRefName`. With no PR, ask the developer which branch this one will
    merge into, and stop until they answer.
 3. Check that `origin/<base>` is current: compare `git rev-parse origin/<base>` with the SHA that
@@ -73,65 +73,17 @@ lines, such as the `Searched:` line.
 2. Sort by severity, CRITICAL, then HIGH, then MEDIUM, then by path and line.
 3. Number them from 1.
 
-## 4. Let the developer decide
+## 4. Report the findings
 
-Show the findings as a table, with the number, severity, rule, `path:line`, problem and fix, and
-the count for each agent, "no findings" included. Then end your turn with:
+Report in the conversation only:
 
-> Reply with the numbers of the findings you reject, each with a reason, or "all accepted".
+1. The range: `<merge base, first 7 characters>`..`<HEAD, first 7 characters>` and uncommitted
+   changes, against the merge base with `<base>`. When step 1 found no PR, say so.
+2. `Missing review: <agent>` for each agent that failed twice in step 2, so the report never reads
+   as clean when a review didn't run.
+3. The count for each agent, "no findings" included.
+4. The findings, or `No findings.` instead of the table:
 
-A finding the developer doesn't reject is accepted. Don't change any code in this step.
-
-## 5. Write the checklist and the findings
-
-Build the section from the block of `.github/pull_request_template.md` that runs from
-`<!-- lit-review:start -->` to `<!-- lit-review:end -->`, both markers included.
-
-1. Copy the checklist. When a checklist item covers the rule of an accepted finding, add
-   `(findings 2, 5)` at its end. Leave every box as it is in the PR description, and unticked when
-   the PR description doesn't have the item yet, because the developer ticks them. Match an item
-   by its text without a trailing `(findings …)`, and replace that suffix rather than adding a
-   second one. A finding whose rule no item lists stays in the table only.
-2. The checklist sits in a collapsed `<details>` block, because it mostly serves the agents. After
-   `</details>`, add this, before the end marker, so the findings stay visible:
-
-   ```markdown
-   ## Review findings
-
-   `<merge base, first 7 characters>`..`<HEAD, first 7 characters>` and uncommitted changes, against the merge base with `<base>`.
-
-   | # | Severity | Rule | Location | Problem | Fix | Decision |
-   | --- | --- | --- | --- | --- | --- | --- |
-   | 1 | HIGH | ARCH-12 | `src/...:41` | ... | ... | Accepted |
-   ```
-
-   The Decision column says `Accepted`, or `Rejected: <reason>`. With no finding, write
-   `No findings.` instead of the table. For each agent that failed twice in step 2, add
-   `Missing review: <agent>` after the range line, so the PR never reads as clean when a review
-   didn't run.
-
-The section holds the code findings only, and the `Missing review:` lines: no summary of this
-conversation, no test results and no other notes.
-
-**With a PR**, show the section and ask: "Write this section into the description of PR #<number>?"
-Write nothing until the developer says yes. Then:
-
-1. Read the current body again with `gh pr view <number> --json body`, because someone may have
-   edited it since step 1.
-2. Replace everything from `<!-- lit-review:start -->` to `<!-- lit-review:end -->` with the new
-   section. When the body has no markers, add the section at its end, after a blank line. Keep
-   every other line of the body as it is.
-3. Pass the new body on standard input, in a quoted heredoc so the shell expands nothing in it:
-
-   ```bash
-   gh pr edit <number> --body-file - <<'LIT_REVIEW_BODY'
-   <new body>
-   LIT_REVIEW_BODY
-   ```
-
-   Claude Code asks before it runs `gh pr edit`, because `settings.json` leaves it out of the
-   allowed commands on purpose. The developer sees the whole body in that prompt.
-4. Give the developer the PR URL.
-
-**With no PR**, print the section in a fenced `markdown` block, so the developer can paste it into
-the PR description later.
+   | # | Severity | Rule | Location | Problem | Fix |
+   | --- | --- | --- | --- | --- | --- |
+   | 1 | HIGH | ARCH-12 | `src/...:41` | ... | ... |

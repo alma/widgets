@@ -10,8 +10,8 @@ import {
   mockP2XEligiblePlan,
   mockP3XEligiblePlanWithFees,
   mockP4XEligiblePlanWithFees,
+  mockP4XIneligiblePlan,
   mockPayLater30DaysEligiblePlan,
-  mockPayLaterOneMonthEligiblePlan,
   mockPlansAllEligible,
 } from '@/test/fixtures/plans'
 
@@ -31,7 +31,7 @@ describe('filterEligibility', () => {
       const result = filterEligibility(mockPlansAllEligible)
 
       expect(result).toEqual([
-        mockPayLaterOneMonthEligiblePlan,
+        mockPayLater30DaysEligiblePlan,
         mockP2XEligiblePlan,
         mockP3XEligiblePlanWithFees,
         mockP4XEligiblePlanWithFees,
@@ -40,23 +40,32 @@ describe('filterEligibility', () => {
     })
 
     it('should keep the Pay Later plans, which are not P1X', () => {
-      const result = filterEligibility([
-        mockP1XEligiblePlan,
-        mockPayLaterOneMonthEligiblePlan,
-        mockPayLater30DaysEligiblePlan,
-      ])
+      const result = filterEligibility([mockP1XEligiblePlan, mockPayLater30DaysEligiblePlan])
 
-      expect(result).toEqual([mockPayLaterOneMonthEligiblePlan, mockPayLater30DaysEligiblePlan])
-    })
-
-    it('should not add the hidden flag', () => {
-      const result = filterEligibility(mockPlansAllEligible)
-
-      result.forEach((plan) => expect(plan).not.toHaveProperty('hidden'))
+      expect(result).toEqual([mockPayLater30DaysEligiblePlan])
     })
 
     it('should return an empty list when there is no plan', () => {
       expect(filterEligibility([])).toEqual([])
+    })
+
+    it('should take the amounts of an ineligible plan from the constraints of the API', () => {
+      const [plan] = filterEligibility([mockP4XIneligiblePlan])
+
+      expect(plan).toMatchObject({ eligible: false, minAmount: 9000, maxAmount: 20000 })
+    })
+
+    it('should remove an ineligible plan without constraints', () => {
+      const result = filterEligibility(mockEligibilityWithHiddenPlan)
+
+      expect(findByInstallments(result, 4)).toBeUndefined()
+    })
+
+    it('should not add amounts to an eligible plan', () => {
+      const [plan] = filterEligibility([mockP2XEligiblePlan])
+
+      expect(plan).not.toHaveProperty('minAmount')
+      expect(plan).not.toHaveProperty('maxAmount')
     })
   })
 
@@ -68,7 +77,6 @@ describe('filterEligibility', () => {
       result.forEach((plan) => {
         expect(plan).toMatchObject({
           eligible: true,
-          hidden: false,
           minAmount: 9000,
           maxAmount: 335000,
         })
@@ -86,6 +94,13 @@ describe('filterEligibility', () => {
       })
     })
 
+    it('should not copy the other fields of the configuration plan', () => {
+      const [plan] = filterEligibility([mockP2XEligiblePlan], [planConfig({ deferredDays: 0 })])
+
+      expect(plan).not.toHaveProperty('installmentsCount')
+      expect(plan).not.toHaveProperty('deferredDays')
+    })
+
     it('should keep the order of the eligibility plans', () => {
       const result = filterEligibility(mockPlansAllEligible, configPlans)
 
@@ -98,13 +113,13 @@ describe('filterEligibility', () => {
       it('should flag an eligible plan as not eligible when the purchase amount is below the minimum', () => {
         const [plan] = filterEligibility([mockP2XEligiblePlan], [planConfig({ minAmount: 45001 })])
 
-        expect(plan).toMatchObject({ eligible: false, hidden: false })
+        expect(plan).toMatchObject({ eligible: false, minAmount: 45001 })
       })
 
       it('should flag an eligible plan as not eligible when the purchase amount is above the maximum', () => {
         const [plan] = filterEligibility([mockP2XEligiblePlan], [planConfig({ maxAmount: 44999 })])
 
-        expect(plan).toMatchObject({ eligible: false, hidden: false })
+        expect(plan).toMatchObject({ eligible: false, maxAmount: 44999 })
       })
 
       it('should include the bounds of the range', () => {
@@ -123,34 +138,24 @@ describe('filterEligibility', () => {
     })
 
     describe('matching the configuration plan', () => {
-      it('should hide the plans that have no configuration plan', () => {
+      it('should remove the plans that have no configuration plan', () => {
         const result = filterEligibility(mockPlansAllEligible, [planConfig()])
 
-        const [matching] = result.filter((plan) => plan.installments_count === 2)
-        expect(matching).toMatchObject({ eligible: true, hidden: false })
-
-        const others = result.filter((plan) => plan.installments_count !== 2)
-        expect(others).toHaveLength(mockPlansAllEligible.length - 1)
-        others.forEach((plan) => {
-          expect(plan).toMatchObject({ eligible: false, hidden: true })
-          expect(plan).not.toHaveProperty('minAmount')
-          expect(plan).not.toHaveProperty('maxAmount')
-        })
+        expect(result).toHaveLength(1)
+        expect(result[0]).toMatchObject({ installments_count: 2, eligible: true })
       })
 
-      it('should hide every plan when the list of configuration plans is empty', () => {
-        const result = filterEligibility(mockPlansAllEligible, [])
-
-        result.forEach((plan) => expect(plan).toMatchObject({ eligible: false, hidden: true }))
+      it('should remove every plan when the list of configuration plans is empty', () => {
+        expect(filterEligibility(mockPlansAllEligible, [])).toEqual([])
       })
 
       it('should match a plan deferred by one month with a config deferred by 30 days', () => {
         const [plan] = filterEligibility(
-          [mockPayLaterOneMonthEligiblePlan],
+          [mockP1XEligiblePlan.withDeferredMonths(1)],
           [planConfig({ installmentsCount: 1, deferredDays: 30 })],
         )
 
-        expect(plan).toMatchObject({ eligible: true, hidden: false })
+        expect(plan).toMatchObject({ eligible: true })
       })
 
       it('should match a plan deferred by 30 days with a config deferred by one month', () => {
@@ -159,25 +164,25 @@ describe('filterEligibility', () => {
           [planConfig({ installmentsCount: 1, deferredMonths: 1 })],
         )
 
-        expect(plan).toMatchObject({ eligible: true, hidden: false })
+        expect(plan).toMatchObject({ eligible: true })
       })
 
       it('should not match a Pay Later plan with the P1X config', () => {
-        const [plan] = filterEligibility(
-          [mockPayLaterOneMonthEligiblePlan],
+        const result = filterEligibility(
+          [mockPayLater30DaysEligiblePlan],
           [planConfig({ installmentsCount: 1 })],
         )
 
-        expect(plan).toMatchObject({ eligible: false, hidden: true })
+        expect(result).toEqual([])
       })
 
       it('should not match a P1X plan with a Pay Later config', () => {
-        const [plan] = filterEligibility(
+        const result = filterEligibility(
           [mockP1XEligiblePlan],
           [planConfig({ installmentsCount: 1, deferredDays: 15 })],
         )
 
-        expect(plan).toMatchObject({ eligible: false, hidden: true })
+        expect(result).toEqual([])
       })
     })
 
@@ -185,8 +190,8 @@ describe('filterEligibility', () => {
       it('should gray out an ineligible plan that has purchase amount constraints', () => {
         const result = filterEligibility(mockEligibilityPaymentPlanWithIneligiblePlan, configPlans)
 
-        expect(findByInstallments(result, 4)).toMatchObject({ eligible: false, hidden: false })
-        expect(findByInstallments(result, 10)).toMatchObject({ eligible: false, hidden: false })
+        expect(findByInstallments(result, 4)).toMatchObject({ eligible: false })
+        expect(findByInstallments(result, 10)).toMatchObject({ eligible: false })
       })
 
       it('should narrow the range of the config to the constraints of the API', () => {
@@ -205,7 +210,6 @@ describe('filterEligibility', () => {
         // Constraints 5000 - 15000, config 9000 - 335000
         expect(findByInstallments(result, 4)).toMatchObject({
           eligible: false,
-          hidden: false,
           minAmount: 9000,
           maxAmount: 15000,
         })
@@ -223,34 +227,25 @@ describe('filterEligibility', () => {
         })
       })
 
-      it('should hide an ineligible plan that has no purchase amount constraints', () => {
+      it('should remove an ineligible plan that has no purchase amount constraints', () => {
         const result = filterEligibility(mockEligibilityWithHiddenPlan, configPlans)
 
-        expect(findByInstallments(result, 4)).toMatchObject({
-          eligible: false,
-          hidden: true,
-          minAmount: 9000,
-          maxAmount: 335000,
-        })
+        expect(findByInstallments(result, 4)).toBeUndefined()
       })
 
       it('should keep the eligible plans eligible next to the ineligible ones', () => {
         const result = filterEligibility(mockEligibilityWithHiddenPlan, configPlans)
 
-        expect(findByInstallments(result, 2)).toMatchObject({ eligible: true, hidden: false })
-        expect(result.find((plan) => plan.deferred_days === 30)).toMatchObject({
-          eligible: true,
-          hidden: false,
-        })
+        expect(findByInstallments(result, 2)).toMatchObject({ eligible: true })
+        expect(result.find((plan) => plan.deferred_days === 30)).toMatchObject({ eligible: true })
       })
 
-      it('should hide an ineligible plan that has no configuration plan', () => {
+      it('should remove an ineligible plan that has no configuration plan', () => {
         const result = filterEligibility(mockEligibilityWithGrayedOutPlan, [
           planConfig({ installmentsCount: 2 }),
         ])
 
-        expect(findByInstallments(result, 4)).toMatchObject({ eligible: false, hidden: true })
-        expect(findByInstallments(result, 4)).not.toHaveProperty('minAmount')
+        expect(findByInstallments(result, 4)).toBeUndefined()
       })
     })
   })

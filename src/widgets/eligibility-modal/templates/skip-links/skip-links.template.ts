@@ -1,60 +1,48 @@
-import { html, type TemplateResult } from 'lit'
-import { classMap } from 'lit/directives/class-map.js'
+import { type CSSResult, html, type TemplateResult, unsafeCSS } from 'lit'
 
-import type { IntlShape, MessageDescriptor } from '@/shared/i18n/i18n.types'
+import type { IntlShape } from '@/shared/i18n/i18n.types'
+import skipLinksCss from '@/widgets/eligibility-modal/templates/skip-links/skip-links.css?inline'
 import { skipLinksMessages } from '@/widgets/eligibility-modal/templates/skip-links/skip-links.messages'
-import styles from '@/widgets/eligibility-modal/templates/skip-links/skip-links.module.css'
+
+export const skipLinksStyles: CSSResult = unsafeCSS(skipLinksCss)
 
 export interface SkipLink {
   href: string
-  labelId: string
-  defaultMessage: string
+  label: string
 }
 
 export interface SkipLinksParams {
   skipLinks: SkipLink[]
-  className?: string
   intl: IntlShape
 }
 
 const handleSkipLinkClick = (event: MouseEvent) => {
-  const href = (event.currentTarget as HTMLAnchorElement).getAttribute('href')
+  const link = event.currentTarget as HTMLAnchorElement
+  const href = link.getAttribute('href')
   if (!href?.startsWith('#')) {
     return
   }
-  const targetElement = document.getElementById(href.substring(1))
+  // Else the browser adds the hash to the URL of the merchant's page.
+  event.preventDefault()
+  // document.getElementById doesn't look inside a shadow root.
+  const root = link.getRootNode() as Document | ShadowRoot
+  const targetElement = root.getElementById(href.substring(1))
   if (!targetElement) {
     return
   }
-  // Small delay to allow browser to scroll first
-  setTimeout(() => {
-    targetElement.focus()
-  }, 0)
+  targetElement.focus()
 }
 
-const skipLinkTemplate = ({ href, labelId, defaultMessage }: SkipLink, intl: IntlShape) => {
-  // A variable, not an object literal, so `formatjs extract` skips this runtime id.
-  const label: MessageDescriptor = { id: labelId, defaultMessage }
-  const linkClasses = classMap({ [styles.skipLink]: true })
-  const text = intl.formatMessage(label)
-  return html`<li class=${classMap({ [styles.skipLinkItem]: true })}>
-    <a href=${href} class=${linkClasses} @click=${handleSkipLinkClick}>${text}</a>
+const skipLinkTemplate = ({ href, label }: SkipLink) =>
+  html`<li class="skip-link-item">
+    <a href=${href} class="skip-link" @click=${handleSkipLinkClick}>${label}</a>
   </li>`
-}
 
-export const skipLinksTemplate = ({
-  skipLinks,
-  className,
-  intl,
-}: SkipLinksParams): TemplateResult => {
-  const classes = classMap({
-    [styles.skipLinks]: true,
-    ...(className ? { [className]: true } : {}),
-  })
+export const skipLinksTemplate = ({ skipLinks, intl }: SkipLinksParams): TemplateResult => {
   const ariaLabel = intl.formatMessage(skipLinksMessages.navigationAriaLabel)
-  return html`<nav class=${classes} role="navigation" aria-label=${ariaLabel}>
-    <ul class=${classMap({ [styles.skipLinksList]: true })}>
-      ${skipLinks.map((skipLink) => skipLinkTemplate(skipLink, intl))}
+  return html`<nav class="skip-links" role="navigation" aria-label=${ariaLabel}>
+    <ul class="skip-links-list">
+      ${skipLinks.map(skipLinkTemplate)}
     </ul>
   </nav>`
 }
