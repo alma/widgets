@@ -16,7 +16,7 @@ export const modalPortalStyles: CSSResult = unsafeCSS(modalPortalCss)
 export type ModalPortalHost = ReactiveControllerHost &
   HTMLElement & { readonly renderRoot: HTMLElement | DocumentFragment }
 
-export type RequestClose = (event: KeyboardEvent | MouseEvent) => void
+export type RequestClose = (event: Event) => void
 
 const modalsByHost = new WeakMap<Element, ModalPortalController>()
 

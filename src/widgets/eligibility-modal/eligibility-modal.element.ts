@@ -35,7 +35,7 @@ export interface AlmaEligibilityModalProperties {
   merchantCoversAllFees?: boolean
   cards?: Card[]
   locale: string
-  onClose?: (event: MouseEvent | KeyboardEvent) => void
+  onClose?: (event: Event) => void
   // Plans already loaded, such as the widget's: the modal sends no request.
   plans?: EligibilityPlanToDisplay[]
   // Among the eligible plans. Read when the modal opens.
@@ -80,7 +80,7 @@ export class AlmaEligibilityModal
     }
   }
 
-  @property({ attribute: false }) onClose?: (event: MouseEvent | KeyboardEvent) => void
+  @property({ attribute: false }) onClose?: (event: Event) => void
 
   @property({ attribute: false }) plans?: EligibilityPlanToDisplay[]
 
@@ -172,7 +172,7 @@ export class AlmaEligibilityModal
     this.currentPlanIndex = index
   }
 
-  private readonly requestClose = (event: MouseEvent | KeyboardEvent): void => {
+  private readonly requestClose = (event: Event): void => {
     // Here, because the close removes the portal's listeners before the click gets to them.
     event.stopPropagation()
     event.preventDefault()

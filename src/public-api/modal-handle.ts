@@ -16,7 +16,7 @@ export const createModalHandle = (
   const close: ModalHandle['close'] = (event) => {
     remove()
     // Only a merchant's bare close() passes no event: the modal's own closes always send one.
-    onClose?.(event as MouseEvent | KeyboardEvent)
+    onClose?.(event as Event)
   }
 
   const open = (): void => render(close)

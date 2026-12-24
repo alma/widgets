@@ -21,7 +21,7 @@ export type PaymentPlanWidgetOptions = {
   customerBillingCountry?: string
   customerShippingCountry?: string
   merchantCoversAllFees?: boolean
-  onModalClose?: (event: MouseEvent | KeyboardEvent) => void
+  onModalClose?: (event: Event) => void
 }
 
 export type ModalOptions = {
@@ -34,7 +34,7 @@ export type ModalOptions = {
   plans?: ConfigPlan[]
   locale?: Locale
   cards?: Card[]
-  onClose?: (event: MouseEvent | KeyboardEvent) => void
+  onClose?: (event: Event) => void
 }
 
 export type WidgetNames = keyof typeof WidgetTypes
@@ -43,7 +43,7 @@ export type WidgetOptions = PaymentPlanWidgetOptions | ModalOptions
 
 export type ModalHandle = {
   open: () => void
-  close: (event?: MouseEvent | KeyboardEvent) => void
+  close: (event?: Event) => void
 }
 
 export type AddReturnType = ModalHandle | undefined
