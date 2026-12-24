@@ -233,7 +233,7 @@ describe('ModalPortalController', () => {
   })
 
   describe('when the browser closes the dialog', () => {
-    it('should close the modal and run onClose, without asking the host to close', async () => {
+    it('should close the modal, then ask the host to close once, with the close event', async () => {
       const host = appendHost()
       hosts.push(host)
       const onRequestClose = vi.fn()
@@ -247,7 +247,9 @@ describe('ModalPortalController', () => {
       expect(modal.isOpen).toBe(false)
       expect(modal.dialog.isConnected).toBe(false)
       expect(onClose).toHaveBeenCalledTimes(1)
-      expect(onRequestClose).not.toHaveBeenCalled()
+      expect(onRequestClose).toHaveBeenCalledOnce()
+      expect(onRequestClose.mock.calls[0][0]).toHaveProperty('type', 'close')
+      expect(onClose).toHaveBeenCalledBefore(onRequestClose)
       expect(noScroll.off).toHaveBeenCalledTimes(1)
     })
 

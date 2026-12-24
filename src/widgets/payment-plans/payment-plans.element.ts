@@ -364,7 +364,8 @@ export class AlmaPaymentPlans extends ShadowDomElement implements AlmaPaymentPla
     this.closeModal(event)
   }
 
-  // Closed by a disconnect or closeModalOf(), or refused. It stays closed when the host comes back.
+  // Closed by the browser, a disconnect or closeModalOf(), or refused. It stays closed when the
+  // host comes back.
   private readonly handleModalDismiss = (): void => {
     this.isOpen = false
   }

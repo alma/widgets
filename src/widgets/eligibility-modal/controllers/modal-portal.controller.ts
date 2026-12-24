@@ -168,10 +168,12 @@ export class ModalPortalController implements ReactiveController {
   }
 
   // The browser closed the dialog itself, such as Android's back gesture.
-  private readonly handleNativeClose = (): void => {
+  private readonly handleNativeClose = (event: Event): void => {
     // Ignores the event of an earlier close() when the modal has opened again since.
     if (this.dialog.open) return
+    // First, so the page gets its scroll and focus back even if the merchant's callback throws.
     this.close()
+    this.onRequestClose?.(event)
   }
 
   private readonly keepOpen = (): void => {

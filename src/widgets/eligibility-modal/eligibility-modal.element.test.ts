@@ -288,6 +288,17 @@ describe('AlmaEligibilityModal', () => {
       const [event] = onClose.mock.calls[0]
       expect(event).toBeInstanceOf(KeyboardEvent)
     })
+
+    it('should call onClose once with the close event when the browser closes the dialog', async () => {
+      const onClose = vi.fn()
+      appendModal({ onClose })
+
+      portals()[0].close()
+      await Promise.resolve()
+
+      expect(onClose).toHaveBeenCalledOnce()
+      expect(onClose.mock.calls[0][0]).toHaveProperty('type', 'close')
+    })
   })
 
   describe.each([['fr_FR'], [null]])('with the locale %s', (locale) => {
