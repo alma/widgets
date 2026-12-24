@@ -95,8 +95,7 @@ need. `git ls-remote` is allowed only as `git ls-remote --exit-code --heads orig
 because its `--upload-pack` option runs any command. `git diff`, `git log` and `git show` still ask
 with `--output`, which writes a file. `git diff` also asks with `--no-index` or with a path that
 starts with `/`, `~` or `../`, or climbs out with `/../`, because git then reads that path even
-outside the repo. A quoted absolute path still gets through, and the agents never need one. `gh pr
-edit` isn't allowed, so Claude Code asks before the skill writes the PR description.
+outside the repo. A quoted absolute path still gets through, and the agents never need one.
 
 It denies edits to `src/intl/messages/`, which Crowdin writes. It also denies `npm publish`,
 `unpublish` and `deprecate`, force pushes and the Crowdin sync commands, and asks before an edit
@@ -123,5 +122,3 @@ instructions for every repo go in `~/.claude/CLAUDE.md`.
 Changes to `.claude/` and to the root `CLAUDE.md` go through a PR, because they change every
 teammate's sessions. Keep a rule's ID once it is merged, and keep the same wording wherever the
 rule appears. The rules name no ticket and no planning document, because neither is in the repo.
-The PR checklist lives only in `.github/pull_request_template.md`, between its `lit-review`
-markers, and `/lit-review` copies it from there.
